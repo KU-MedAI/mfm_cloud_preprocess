@@ -1,6 +1,6 @@
 # 검토용 원문 발췌임. 단독 실행 모듈이 아니며 import/호출 문맥은 전체 전달본을 사용함.
 
-# 원본: scripts/validate_sample_package.py:199-209
+# 원본: scripts/validate_sample_package.py:200-210
 if payload=='pileup_feature':
     from integrate_wgs_rna.pileup_features.schema import SCHEMA, LEGACY_SCHEMA, LEGACY_CHANNELS, resolve_channels
     if manifest.get('schema')==SCHEMA:
@@ -13,7 +13,7 @@ if payload=='pileup_feature':
     if manifest.get('schema')==SCHEMA and (metadata.get('pileup_feature_set')!=a.pileup_feature_set or metadata.get('pileup_feature_schema')!=SCHEMA):
         raise ValueError('pileup metadata/실제 채널 계약 불일치')
 
-# 원본: scripts/validate_sample_package.py:233-235
+# 원본: scripts/validate_sample_package.py:234-236
 if payload=='pileup_feature':
     required=['contig_metadata.json','windows.tsv','hap_sequence.zarr','pileup.zarr','filter_qc.json']
     if sequence_results[index][1] is not None:raise ValueError(sequence_results[index][1])

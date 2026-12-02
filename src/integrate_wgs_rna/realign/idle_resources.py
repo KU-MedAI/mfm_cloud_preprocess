@@ -1,4 +1,6 @@
 """재정렬의 계산 경계에서만 실측 유휴 CPU와 RAM을 함께 대여한다."""
+from integrate_wgs_rna.pool_observations import read_observation
+
 import json
 import math
 import os
@@ -21,7 +23,7 @@ def loan_capacity(root, total, row, others, memory_bytes):
             or (os.environ.get('MFM_WGS_BACKEND','cpu')!='cpu' and not (os.environ.get('MFM_WGS_BACKEND')=='parabricks' and setting.get('gpu_realign_phases') is True))):
         return None
     try:
-        state = json.loads((root / 'watchdog.json').read_text())
+        state = read_observation(root,'watchdog.json')
         observed = state['cpu_backfill']
         if (time.time() - float(state['updated']) > 3 or time.time() < float(state['updated'])
                 or state.get('guard_action') != 'continue' or not observed.get('ready')

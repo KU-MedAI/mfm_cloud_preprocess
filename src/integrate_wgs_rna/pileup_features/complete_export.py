@@ -30,6 +30,7 @@ from ..window_policy import persist_window_annotations, validate_window_annotati
 from .legacy_export import (filter_config, reference_contract, hap_reference_contract, _projection,
                             _inputs as base_inputs, _worker_memory_limits)
 from .variants import VariantLookup
+from .storage import feature_compressor, repack_features
 
 
 def _inputs(root, contig, alignment, reference, alignment_reference, config, variants):
@@ -92,7 +93,8 @@ def _contig(root, layout, contig, rows, window_size, alignment, reference, align
                         block = min(window_size, 1 << 20)
                         chunks = (block, len(CHANNELS)) if name == 'features' else (block,)
                         destinations[hap][name] = g.create_dataset(name, shape=shape, chunks=chunks, dtype=dtype,
-                                                                   order='F' if name == 'features' else 'C', compressor=codec,
+                                                                   order='F' if name == 'features' else 'C',
+                                                                   compressor=feature_compressor(len(CHANNELS)) if name == 'features' else codec,
                                                                    write_empty_chunks=False)
                     for i, row in enumerate(chosen):
                         pending.append((int(row['raw_start']), hap, i, int(row['actual_length'])))
@@ -143,13 +145,17 @@ def _contig(root, layout, contig, rows, window_size, alignment, reference, align
             if temporary.exists():
                 shutil.rmtree(temporary)
             raise
+    metadata = json.loads((directory/'contig_metadata.json').read_text())
+    storage = repack_features(directory, metadata['pileup']['content_sha256'], len(CHANNELS))
+    metadata['pileup']['storage'] = storage
+    atomic_json(directory/'contig_metadata.json', metadata)
     print(f'[PILEUP] sample={root.name} contig={contig} phase=source_trace seconds={time.monotonic()-started:.3f} producer={producer_backend}', flush=True)
     validation = {}
     validate_contig(directory, source=True, metrics=validation)
     print(f'[PILEUP] sample={root.name} contig={contig} phase=complete seconds={time.monotonic()-started:.3f} validator={validation["source_backend"]}', flush=True)
     atomic_json(directory/'filter_qc.json', dict(wgs_payload=MODE, filter_policy=config.to_dict(),
                 window_index_selection='unchanged', feature_policy=POLICY))
-    return dict(record, reused=producer_backend=='reused', production_backend=producer_backend, source_validation=validation)
+    return dict(record, reused=producer_backend=='reused', production_backend=producer_backend, source_validation=validation, storage=storage)
 
 
 def validate_contig(directory, *, source=False, metrics=None):
@@ -310,6 +316,8 @@ def export(root, alignment, reference, alignment_reference, *, contigs, read_typ
 
 
 def stamp(root, layout):
+    from .storage import stamp_storage
+    stamp_storage(root, len(CHANNELS))
     meta_path = root/'metadata/sample.json'
     if os.environ.get('PIPELINE_MANIFEST'):
         import csv
@@ -329,6 +337,7 @@ def stamp(root, layout):
                     rna_coverage_available=False, ase_available=False, cnv_available=False)
     atomic_json(meta_path, meta)
     atomic_json(root/'metadata/preprocess.json', dict(schema=SCHEMA, sample=root.name, wgs_payload=MODE,
-                compact_root=str(layout), channels=CHANNELS, feature_set=FEATURE_SET, feature_policy=POLICY, compressor='zstd', compression_level=5))
+                compact_root=str(layout), channels=CHANNELS, feature_set=FEATURE_SET, feature_policy=POLICY, compressor='zstd', compression_level=5,
+                pileup_feature_compressor=feature_compressor(len(CHANNELS)).get_config()))
 
 

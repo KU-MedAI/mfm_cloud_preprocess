@@ -73,3 +73,19 @@ class Tests(unittest.TestCase):
   self.assertFalse(cleanup_complete(self.root,'S1','wgs'))
   with patch('handoff.completion_cleanup._opened',return_value=[]):self.run_cleanup()
   self.assertTrue(cleanup_complete(self.root,'S1','wgs'))
+
+ def test_원본보존설정에서도개인작업VCF는정리(self):
+  import os
+  with patch.dict(os.environ,{'MFM_REMOVE_OWNED_RAW_INPUTS':'0'}), patch('handoff.completion_cleanup._opened',return_value=[]):
+   result=self.run_cleanup()
+  self.assertEqual(result['status'],'complete')
+  self.assertTrue(self.raw.exists());self.assertTrue(self.private.exists())
+  self.assertTrue(self.shared.exists());self.assertTrue(self.other.exists())
+  self.assertFalse(self.vcf.exists())
+  self.assertEqual({f['kind'] for f in result['files']},{'work_vcf'})
+ def test_명시원본정리설정은기존정책유지(self):
+  import os
+  with patch.dict(os.environ,{'MFM_REMOVE_OWNED_RAW_INPUTS':'1'}), patch('handoff.completion_cleanup._opened',return_value=[]):
+   self.run_cleanup()
+  self.assertFalse(self.raw.exists());self.assertFalse(self.private.exists())
+  self.assertTrue(self.shared.exists())

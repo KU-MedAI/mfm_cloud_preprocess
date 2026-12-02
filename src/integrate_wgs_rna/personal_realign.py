@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from contextlib import nullcontext
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any
@@ -18,7 +19,7 @@ from typing import Any
 import pysam
 from .processing_buffers import minimap_arguments
 
-from .prepare_alignment import bwa_mem2_version, ensure_bwa_mem2_index, reference_fingerprint
+from .prepare_alignment import bwa_mem2_version, ensure_bwa_mem2_index, reference_fingerprint, bwa_mem2_index_files
 from .realign.phases import RealignPhases, reference_bases
 from .realign.config import (
     DEFAULT_BWA_MEM2,
@@ -289,6 +290,7 @@ def process_one_sample(config: PersonalRealignConfig, sample: str, contigs: list
         long_phase=(not illumina_input and str(config.platform).lower() in {'hifi','pacbio_hifi'} and config.jobs==1 and not config.dry_run and phase_enabled!='0')
         count_config=config
         overlapped=None
+        prebuilt = {}
         overlap_flag=os.environ.get('MFM_GPU_BAM_INDEX_OVERLAP','1')
         if overlap_flag not in {'0','1'}:raise ValueError('MFM_GPU_BAM_INDEX_OVERLAP는0/1이어야 함')
         if (overlap_flag=='1' and illumina_input and gpu_wgs_enabled() and config.jobs==1
@@ -300,6 +302,22 @@ def process_one_sample(config: PersonalRealignConfig, sample: str, contigs: list
                 work_dir,log_dir,[hap for hap in (1,2) if needs_realign[hap]],phases,overlap_metrics)
             timing['gpu_prepare_overlap']=overlap_metrics
             timing['steps_sec']['gpu_bam_index_prepare']=round(time.perf_counter()-overlap_started,3)
+        if (illumina_input and not gpu_wgs_enabled() and selected_aligner(config)=='bwa-mem2'
+                and config.jobs==1 and not config.dry_run and phase_enabled!='0'
+                and fuse_input_count and not is_hap_specific_mode(config)):
+            from .realign.gpu_prepare_overlap import prepare as prepare_overlapped, cpu_prepare_enabled
+            phases=phases or RealignPhases()
+            if cpu_prepare_enabled(config,phases):
+                overlap_metrics={};overlap_started=time.perf_counter()
+                overlapped=prepare_overlapped(config,sample,alignment,contigs,hap_dirs,realigned_root,
+                    work_dir,log_dir,[hap for hap in (1,2) if needs_realign[hap]],phases,overlap_metrics,cpu_index=True)
+                timing['cpu_prepare_overlap']=overlap_metrics
+                timing['steps_sec']['cpu_bam_index_prepare']=round(time.perf_counter()-overlap_started,3)
+                if overlapped is not None:
+                    values=overlap_metrics['index_results']
+                    prebuilt={int(name.split('_')[1]):value['index'] for name,value in values.items()}
+                    timing['bwa_index_execution']=[values[name]['execution'] for name in sorted(values)]
+                    timing['bwa_index_jobs']=len(values)
         if illumina_input and config.jobs==1 and not config.dry_run and phase_enabled!='0' and overlapped is None:
             phases=phases or RealignPhases()
             grant=phases.reserve('input_prepare',max_units=phases.total,min_units=min(4,phases.total),
@@ -375,7 +393,6 @@ def process_one_sample(config: PersonalRealignConfig, sample: str, contigs: list
         routing_qc_path.parent.mkdir(parents=True, exist_ok=True)
         if created_prepared or not routing_qc_path.exists():
             routing_qc_path.write_text(json.dumps(routing_qc, indent=2, sort_keys=True) + "\n")
-        prebuilt = {}
         alignment_request_config = config
         phase_enabled = os.environ.get('MFM_REALIGN_PHASE_RESOURCES', 'auto')
         if phase_enabled not in {'auto', '0', '1'}:
@@ -388,37 +405,23 @@ def process_one_sample(config: PersonalRealignConfig, sample: str, contigs: list
                 phases = RealignPhases()
             lengths = reference_bases(hap_dirs, contigs)
             required = [hap for hap in (1, 2) if needs_realign[hap]]
-            jobs = phases.index_jobs({hap: lengths[hap] for hap in required},
-                                     os.environ.get('MFM_BWA_INDEX_HAP_JOBS', 'auto'))
-            # HAP별 cache flock은 유지함. 서로 다른 HAP의 전역 생성 lock만 우회함.
-            def build_index(hap):
-                target = realigned_root / f'HAP{hap}' / 'target.fa'
-                target.parent.mkdir(parents=True, exist_ok=True)
-                began = time.time()
-                build_target_fasta(config, hap_dirs[hap], target, contigs, ' '.join(contigs))
-                prepared_at = time.time()
-                resource_output = log_dir / f'{sample}.HAP{hap}.bwa_index.resource.json'
-                with (log_dir / f'{sample}.HAP{hap}.bwa_index.err').open('ab') as handle:
-                    index = ensure_bwa_mem2_index(target, bwa_mem2=config.bwa_mem2_bin,
-                        index_root=config.bwa_mem2_index_root or (work_dir / 'bwa_mem2_index'), log=handle,
-                        resource_output=resource_output, address_space_bytes=phases.index_address_space)
-                execution = {'hap': hap, 'started_at': began, 'finished_at': time.time(),
-                             'target_seconds': prepared_at - began, 'index_status': index['status']}
-                if index['status'] == 'created':
-                    measured = json.loads(resource_output.read_text())
-                    execution.update(command_started_at=measured['started_at_unix'],
-                        command_finished_at=measured['started_at_unix'] + measured['elapsed_sec'],
-                        actual_cpu_seconds=measured['user_cpu_sec'] + measured['system_cpu_sec'],
-                        max_rss_bytes=measured['max_rss_kib'] * 1024)
-                return hap, index, execution
-            executions = []
-            with ThreadPoolExecutor(max_workers=jobs) as executor:
-                for future in as_completed([executor.submit(build_index, hap) for hap in required]):
-                    hap, index, execution = future.result()
-                    prebuilt[hap] = index
-                    executions.append(execution)
-            timing['bwa_index_execution'] = sorted(executions, key=lambda row: row['hap'])
-            timing['bwa_index_jobs'] = jobs
+            if not prebuilt:
+                jobs = phases.index_jobs({hap: lengths[hap] for hap in required},
+                                         os.environ.get('MFM_BWA_INDEX_HAP_JOBS', 'auto'))
+                def build_index(hap):
+                    return build_personal_bwa_index(config,sample,hap,hap_dirs[hap],realigned_root,
+                                                    work_dir,log_dir,contigs,phases.index_address_space)
+                executions = []
+                with ThreadPoolExecutor(max_workers=jobs) as executor:
+                    for future in as_completed([executor.submit(build_index, hap) for hap in required]):
+                        hap, index, execution = future.result()
+                        prebuilt[hap] = index
+                        executions.append(execution)
+                timing['bwa_index_execution'] = sorted(executions, key=lambda row: row['hap'])
+                timing['bwa_index_jobs'] = jobs
+            index_bytes = max(sum(path.stat().st_size for path in
+                bwa_mem2_index_files(Path(prebuilt[hap]['index_prefix']))) for hap in required)
+            config = replace(config, bwa_index_file_bytes=index_bytes, output_qc_separate=True)
             config = phases.align_config(config, {hap: lengths[hap] for hap in required})
             timing['effective_threads'] = {'hap_jobs': config.hap_jobs, 'align_per_hap': config.threads,
                 'sort_aux_per_hap': config.sort_threads, 'fastq_aux_per_hap': config.fastq_threads}
@@ -438,6 +441,10 @@ def process_one_sample(config: PersonalRealignConfig, sample: str, contigs: list
         if phases is not None and config.hap_jobs>1:
             from .realign.hap_resources import HaplotypeResources
             hap_resources=HaplotypeResources(phases,config,[1,2],local_root=log_dir/'gpu_host' if gpu_wgs_enabled() else None)
+        shared_input=None
+        from .realign.shared_fastq import SharedFastq,eligible as shared_fastq_eligible
+        if shared_fastq_eligible(config,sample,prepared_by_hap,needs_realign,phases):
+            shared_input=SharedFastq(config,sample,prepared_by_hap[1].path,work_dir,log_dir)
         def run_hap(hap: int, hap_config=None) -> dict[str, Any]:
             try:
                 return run_one_haplotype(
@@ -454,6 +461,7 @@ def process_one_sample(config: PersonalRealignConfig, sample: str, contigs: list
                         prepared_by_hap[hap],
                         prebuilt.get(hap),
                         phase_controller=(hap_resources.controller(hap) if hap_resources is not None else phases),
+                        **({'shared_input':shared_input} if shared_input is not None else {}),
                     )
             finally:
                 if hap_resources is not None:hap_resources.release(hap)
@@ -471,13 +479,24 @@ def process_one_sample(config: PersonalRealignConfig, sample: str, contigs: list
                 hap_results.append(run_hap(hap, hap_config))
         else:
             by_hap: dict[int, dict[str, Any]] = {}
-            with ThreadPoolExecutor(max_workers=config.hap_jobs) as executor:
-                futures = {executor.submit(run_hap, hap): hap for hap in (1, 2)}
-                for future in as_completed(futures):
-                    by_hap[futures[future]] = future.result()
-                    if hap_resources is None and phases is not None:
-                        remaining = {hap: lengths[hap] for hap in required if hap not in by_hap}
-                        phases.hap_completed(config, remaining)
+            try:
+                with (shared_input if shared_input is not None else nullcontext()):
+                    with ThreadPoolExecutor(max_workers=config.hap_jobs) as executor:
+                        try:
+                            futures = {executor.submit(run_hap, hap): hap for hap in (1, 2)}
+                            for future in as_completed(futures):
+                                hap=futures[future];result=future.result()
+                                if shared_input is not None:shared_input.check_consumed(hap)
+                                by_hap[hap]=result
+                                if hap_resources is None and phases is not None:
+                                    remaining = {hap: lengths[hap] for hap in required if hap not in by_hap}
+                                    phases.hap_completed(config, remaining)
+                        except BaseException as error:
+                            # 다른 FIFO reader가 기다리는 동안 executor join에 들어가지 않음.
+                            if shared_input is not None:shared_input.abort(error)
+                            raise
+            finally:
+                if shared_input is not None:timing['shared_fastq']=shared_input.metrics
             hap_results = [by_hap[hap] for hap in (1, 2)]
         if hap_resources is not None:timing['hap_resource_phases']=hap_resources.events
         timing["haplotypes"] = {
@@ -562,6 +581,7 @@ def run_one_haplotype(
     prepared_input: PreparedPairedInput | None,
     prebuilt_index: dict[str, Any] | None = None,
     phase_controller=None,
+    shared_input=None,
 ) -> dict[str, Any]:
     hap_started = time.perf_counter()
     hap_timing: dict[str, float] = {}
@@ -622,6 +642,7 @@ def run_one_haplotype(
     script = Path(recovered['script']) if recovered else write_realign_script(
         config, sample, hap, alignment, target_fa, output, contigs, work_dir, log_dir,
         prepared_input, bwa_index,
+        **({'fastq_fifo':shared_input.paths[hap]} if shared_input is not None else {}),
     )
     hap_timing["write_script"] = round(time.perf_counter() - step_started, 3)
     if config.dry_run:
@@ -669,10 +690,15 @@ def run_one_haplotype(
     if phase_controller is not None and getattr(getattr(phase_controller,'owner',None),'local',False):
         child_env['MFM_GPU_LOCAL_LEASE_FILE']=str(phase_controller.owner.path)
     if recovered is None:
-        subprocess.run(
-            [sys.executable, str(resource_runner), "--output", str(resource_usage_path), "--", "bash", str(script)],
-            check=True, env=child_env,
-        )
+        command=[sys.executable,str(resource_runner),'--output',str(resource_usage_path),'--','bash',str(script)]
+        if shared_input is None:subprocess.run(command,check=True,env=child_env)
+        else:
+            part=output.with_suffix(output.suffix+'.part')
+            try:
+                shared_input.run(hap,command,child_env)
+                os.replace(part,output)
+            except BaseException:
+                part.unlink(missing_ok=True);raise
     hap_timing["align_restore_sort"] = round(time.perf_counter() - step_started, 3)
     step_started = time.perf_counter()
     index_aux = min(4, max(0, config.threads + config.sort_threads + 2))
@@ -832,6 +858,29 @@ def run_one_haplotype(
     }
 
 
+def build_personal_bwa_index(config, sample, hap, hap_dir, realigned_root, work_dir,
+                             log_dir, contigs, address_space):
+    """순차/중첩 준비에서 같은 잠금·지문·측정으로 개인 index를 생성함."""
+    target = realigned_root / f'HAP{hap}' / 'target.fa'
+    began = time.time()
+    build_target_fasta(config,hap_dir,target,contigs,' '.join(contigs))
+    prepared_at = time.time()
+    resource_output = log_dir / f'{sample}.HAP{hap}.bwa_index.resource.json'
+    with (log_dir / f'{sample}.HAP{hap}.bwa_index.err').open('ab') as handle:
+        index = ensure_bwa_mem2_index(target,bwa_mem2=config.bwa_mem2_bin,
+            index_root=config.bwa_mem2_index_root or (work_dir/'bwa_mem2_index'),log=handle,
+            resource_output=resource_output,address_space_bytes=address_space)
+    execution = dict(hap=hap,started_at=began,finished_at=time.time(),
+                     target_seconds=prepared_at-began,index_status=index['status'])
+    if index['status']=='created':
+        measured=json.loads(resource_output.read_text())
+        execution.update(command_started_at=measured['started_at_unix'],
+            command_finished_at=measured['started_at_unix']+measured['elapsed_sec'],
+            actual_cpu_seconds=measured['user_cpu_sec']+measured['system_cpu_sec'],
+            max_rss_bytes=measured['max_rss_kib']*1024)
+    return hap,index,execution
+
+
 def build_target_fasta(config: PersonalRealignConfig, hap_fasta_dir: Path, target_fa: Path, contigs: list[str], chromset: str) -> None:
     stamp = target_fa.parent / "target.chromset"
     if target_fa.exists() and Path(str(target_fa) + ".fai").exists() and stamp.exists() and stamp.read_text() == chromset:
@@ -875,6 +924,7 @@ def write_realign_script(
     log_dir: Path,
     prepared_input: PreparedPairedInput | None,
     bwa_index: dict[str, Any] | None,
+    *, fastq_fifo: Path | None = None,
 ) -> Path:
     output.parent.mkdir(parents=True, exist_ok=True)
     if gpu_wgs_enabled():
@@ -883,7 +933,8 @@ def write_realign_script(
     part = output.with_suffix(output.suffix + ".part")
     if prepared_input is not None:
         return write_illumina_paired_realign_script(
-            config, sample, hap, prepared_input, target_fa, output, work_dir, log_dir, bwa_index
+            config, sample, hap, prepared_input, target_fa, output, work_dir, log_dir, bwa_index,
+            fastq_fifo=fastq_fifo,
         )
     contig_args = " ".join(q(contig) for contig in contigs)
     view_ref = ""
@@ -961,6 +1012,7 @@ def write_illumina_paired_realign_script(
     work_dir: Path,
     log_dir: Path,
     bwa_index: dict[str, Any] | None,
+    *, fastq_fifo: Path | None = None,
 ) -> Path:
     """Write the Illumina paired pipeline with an explicit aligner contract.
 
@@ -979,9 +1031,11 @@ def write_illumina_paired_realign_script(
         if not bwa_index or not bwa_index.get("index_prefix"):
             raise RuntimeError("BWA-MEM2 index metadata is missing")
         tool_lines = f"BWA_MEM2={q(config.bwa_mem2_bin)}"
+        # CPU 구성만 바꿀 때 기존 배치 경계와 PE insert-size 추정을 유지함.
+        batch_option = f'-K {int(config.bwa_batch_bases)} ' if config.bwa_batch_bases else ''
         align_command = (
             f'"$BWA_MEM2" mem -p -Y -C -t {int(config.threads)} '
-            f'-R {q(read_group)} {q(bwa_index["index_prefix"])} - '
+            f'{batch_option}-R {q(read_group)} {q(bwa_index["index_prefix"])} - '
             f'2>{q(log_dir / f"{sample}.HAP{hap}.bwa_mem2.err")}'
         )
     else:
@@ -999,6 +1053,9 @@ def write_illumina_paired_realign_script(
         f'| "$PYTHON" "$DUP_FILTER" --mode {q(config.illumina_duplicate_mode)} '
         f'2>{q(log_dir / f"{sample}.HAP{hap}.duplicate_restore.json")}'
     )
+    fastq_prefix=(illumina_fastq_source_command(prepared_input,log_dir,sample,hap,config.fastq_threads)+' \\\n  | ' if fastq_fifo is None else '')
+    redirect='' if fastq_fifo is None else ' < '+q(fastq_fifo)
+    publish='mv "$PART" "$OUTPUT"' if fastq_fifo is None else '# 공유 공급 성공 확인 뒤 부모가 PART를 게시함.'
     script = f"""#!/usr/bin/env bash
 set -uo pipefail
 SAMTOOLS={q(config.samtools_bin)}
@@ -1010,9 +1067,20 @@ PART={q(part)}
 COLLATE_PREFIX={q(work_dir / f'collate.{sample}.HAP{hap}')}
 SORT_PREFIX={q(work_dir / f'sort.{sample}.HAP{hap}')}
 rm -f "$PART"
-{illumina_fastq_source_command(prepared_input, log_dir, sample, hap, config.fastq_threads)} \\
-  | {align_command} \\
-  {duplicate_filter} \\
+{fastq_prefix}(
+    {align_command} \\
+    {duplicate_filter}
+    mapped=("${{PIPESTATUS[@]}}")
+    for code in "${{mapped[@]}}"; do
+      if [[ "$code" != 0 ]]; then
+        echo "Illumina mapper/duplicate failed: PIPESTATUS=${{mapped[*]}}" >&2
+        exit "$code"
+      fi
+    done
+    if [[ -n "${{MFM_CPU_POOL_LEASE_FILE:-}}" ]]; then
+      "$PYTHON" -m integrate_wgs_rna.realign.stream_resources --hap {hap} --sort-threads {config.sort_threads} >&2 || true
+    fi
+  ){redirect} \\
   | "$SAMTOOLS" sort -@ {int(config.sort_threads)} -m {q(config.sort_mem)} -T "$SORT_PREFIX" {fmt} -o "$PART" - 2>{q(log_dir / f'{sample}.HAP{hap}.sort.err')}
 st=("${{PIPESTATUS[@]}}")
 for code in "${{st[@]}}"; do
@@ -1022,7 +1090,7 @@ for code in "${{st[@]}}"; do
     exit 1
   fi
 done
-mv "$PART" "$OUTPUT"
+{publish}
 """
     script_path = log_dir / f"{sample}.HAP{hap}.realign.sh"
     script_path.write_text(script)
@@ -1317,6 +1385,10 @@ def _prepare_illumina_paired_input_uncached(
 
 def _route_illumina_region(task: tuple[str, str, str, str, bool, bool, str]) -> dict[str, int]:
     """Write one indexed mapped contig (or ``*`` unmapped bin) to a BAM part."""
+    from .realign.native_input import route_region
+    native = route_region(task)
+    if native is not None:
+        return native
     alignment_s, reference_s, region, part_s, include_unmapped, collect_counts, duplicate_mode = task
     stats = {
         "routed_primary": 0,

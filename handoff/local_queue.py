@@ -1,4 +1,6 @@
 """서버/날짜 전용 경로 없이 handoff local run을 연속 실행함."""
+from integrate_wgs_rna.pool_observations import read_observation,observation_path,prepare_observation
+
 from pathlib import Path
 from types import SimpleNamespace
 import copy
@@ -233,7 +235,7 @@ class Adapter:
     def event(self, status, **details):
         now = time.time()
         value = dict(status=status, controller_pid=os.getpid(), updated=now, **details)
-        self.api.atomic_json(self.BASE / 'status.json', value)
+        self.api.atomic_json(prepare_observation(observation_path(self.BASE,'status.json')), value)
         fingerprint = json.dumps([status, details], sort_keys=True, ensure_ascii=False)
         if status != 'sample_ready_queue' or fingerprint != self.previous_status or now - self.last_event >= 30:
             with (self.BASE / 'events.jsonl').open('a') as handle:
@@ -252,13 +254,19 @@ class Adapter:
         script=self.root/'scripts/resource_watchdog.py'
         if not script.is_file():
             return
-        value=read(self.SHARED_CPU_POOL/'watchdog.json')
-        from integrate_wgs_rna.pool_leases import process_alive
-        if process_alive(value.get('pid')) and time.time()-float(value.get('updated',0))<10:
+        pending=getattr(self,'_watchdog_process',None)
+        if pending is not None and pending.poll() is None:
+            return
+        try:value=read_observation(self.SHARED_CPU_POOL,'watchdog.json')
+        except (OSError,ValueError):value={}
+        from scripts.resource_watchdog import active_owner
+        owner=value.get('watchdog_owner') or {'pid':value.get('pid')}
+        # 지연된 생존 감시기는 새 감시기를 반복 생성해도 잠금을 넘겨주지 않음.
+        if active_owner(owner):
             return
         log=self.BASE/'resource_watchdog.log'
         with log.open('a') as output:
-            subprocess.Popen([sys.executable,str(script),
+            self._watchdog_process=subprocess.Popen([sys.executable,str(script),
                 '--pool-dir',str(self.SHARED_CPU_POOL),'--total-cpus',str(self.cpus),
                 '--owner-pid',str(os.getpid())],cwd=self.root,stdout=output,stderr=subprocess.STDOUT,
                 start_new_session=True)

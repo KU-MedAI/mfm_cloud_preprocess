@@ -35,6 +35,18 @@ class Tests(unittest.TestCase):
             model = alignment_memory(config, {1:3_000_000_000}, 1, 4, threads, {})
             self.assertEqual(model['sort_buffers_bytes'], 64*GIB*buffers)
 
+    def test_fastq_decoder_and_io_buffers_are_reserved_only_when_used(self):
+        config = SimpleNamespace(sort_mem='2G', platform='illumina', fastq_threads=0)
+        lengths = {1:3_000_000_000,2:3_000_000_000}
+        serial = alignment_memory(config,lengths,2,8,3,{})
+        parallel = alignment_memory(config,lengths,2,8,3,{'MFM_ILLUMINA_FASTQ_THREADS_EFFECTIVE':'2'})
+        self.assertEqual(parallel['fastq_extra_threads'],3)
+        self.assertEqual(parallel['raw_estimated_bytes']-serial['raw_estimated_bytes'],6*(GIB//4))
+        self.assertGreater(parallel['reserved_memory_bytes'],serial['reserved_memory_bytes'])
+        self.assertEqual(parallel['sort_buffers_bytes'],serial['sort_buffers_bytes'])
+        with self.assertRaises(ValueError):
+            alignment_memory(config,lengths,2,8,3,{'MFM_ILLUMINA_FASTQ_THREADS_EFFECTIVE':'-1'})
+
     def test_legacy모델선택과설정오류(self):
         c=SimpleNamespace(sort_mem='2G')
         self.assertEqual(alignment_memory(c,{1:1000},1,1,0,{'MFM_REALIGN_MEMORY_MODEL':'legacy192'})['reserved_memory_bytes'],192*GIB)

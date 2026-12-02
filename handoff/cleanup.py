@@ -145,9 +145,12 @@ def cleanup(root, sample, mode, work=None, output_root=None, dry_run=False):
     if (root/'windows/windows.tsv').is_file():snapshots.append((root/'windows/windows.tsv',meta/'wgs_windows.tsv'))
     if work:
         given=Path(work).absolute();w=given.resolve();o=Path(output_root).resolve() if output_root else None
-        if not o or given.is_symlink() or o not in w.parents or '_work' not in w.relative_to(o).parts:
+        if given.is_symlink() and o:
+            from .local_scratch import cleanup_targets
+            remove.extend(cleanup_targets(root,sample,given,o))
+        elif not o or o not in w.parents or '_work' not in w.relative_to(o).parts:
             raise ValueError('work 경로가 전달본 output/_work 아래가 아닙니다.')
-        if w.exists():remove.append(w)
+        elif w.exists():remove.append(w)
         if (w/'logs').is_dir() and not dry_run:shutil.copytree(w/'logs',root/'logs/work',dirs_exist_ok=True)
     unique=sorted(set(remove),key=lambda p:len(p.parts))
     targets=[]

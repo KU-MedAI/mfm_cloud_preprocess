@@ -9,6 +9,7 @@ import signal
 import time
 from pathlib import Path
 from .pool_leases import lease_alive, descendants
+from .pool_observations import observation_path, prepare_observation, read_observation
 
 GIB = 1024 ** 3
 DEFAULT_LIMIT = 1_800_000_000_000
@@ -21,11 +22,16 @@ def allocation_memory_limit():
         limits.append(os.sysconf('SC_PHYS_PAGES') * os.sysconf('SC_PAGE_SIZE'))
     except (OSError, ValueError):
         pass
-    if os.environ.get('SLURM_MEM_PER_NODE'):
-        limits.append(int(os.environ['SLURM_MEM_PER_NODE']) * 1024**2)
-    elif os.environ.get('SLURM_MEM_PER_CPU'):
+    node_memory = int(os.environ.get('SLURM_MEM_PER_NODE', '0'))
+    cpu_memory = int(os.environ.get('SLURM_MEM_PER_CPU', '0'))
+    if node_memory < 0 or cpu_memory < 0:
+        raise ValueError('Slurm 메모리 제한은 음수일 수 없습니다.')
+    # 0은 명시된 양의 상한이 아니며 물리/cgroup 보호를 계속 적용함.
+    if node_memory > 0:
+        limits.append(node_memory * 1024**2)
+    elif cpu_memory > 0:
         cpus = int(os.environ.get('SLURM_CPUS_PER_TASK', os.environ.get('MFM_CPU_BUDGET', '1')))
-        limits.append(int(os.environ['SLURM_MEM_PER_CPU']) * 1024**2 * cpus)
+        limits.append(cpu_memory * 1024**2 * cpus)
     try:
         relative = next(line.split('::', 1)[1].strip().lstrip('/')
                         for line in Path('/proc/self/cgroup').read_text().splitlines() if '::' in line)
@@ -165,11 +171,8 @@ def register_memory_observer(root: Path, row: dict) -> Path:
 
 def protect_pool_memory(root: Path, *, force=False) -> dict:
     """pool.lock 아래 호출한다. 다른 전처리·사용자의 프로세스는 건드리지 않는다."""
-    guard = root / 'memory_guard.json'
-    try:
-        previous = json.loads(guard.read_text())
-    except FileNotFoundError:
-        previous = {}
+    guard = prepare_observation(observation_path(root, 'memory_guard.json'))
+    previous = read_observation(root, 'memory_guard.json')
     if not force and time.time() - previous.get('time', 0) < 2:
         return previous
     leases = {}

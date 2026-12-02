@@ -63,6 +63,14 @@ def reference_bases(hap_dirs, contigs):
     return lengths
 
 
+def index_memory(lengths):
+    """BWA index의 RSS 예약과 mmap을 포함한 주소공간 한도를 구분함."""
+    longest = max(lengths.values())
+    reserved = (longest * 28 + 2 * GIB) * 12 // 10
+    address_space = max(reserved, (longest * 40 + 2 * GIB) * 11 // 10)
+    return reserved, address_space
+
+
 class RealignPhases:
     """완료된 하위 단계 사이에서만 예약을 바꿈. 실행 중 도구는 선점하지 않음."""
 
@@ -214,8 +222,7 @@ class RealignPhases:
             raise ValueError('MFM_BWA_INDEX_HAP_JOBS는 auto|1|2여야 함')
         maximum = len(lengths) if requested == 'auto' else min(len(lengths), int(requested))
         # 직렬 index 생성은 BWA의 -t 옵션이 없으며 한 CPU를 예약함.
-        per_index = (max(lengths.values()) * 40 + 2 * GIB) * 11 // 10
-        self.index_address_space = per_index
+        per_index, self.index_address_space = index_memory(lengths)
         return self.reserve('bwa_index', max_units=maximum, memory_per_unit=per_index)
 
     def hap_completed(self, config, remaining_lengths):
@@ -224,7 +231,9 @@ class RealignPhases:
             return
         haps = len(remaining_lengths)
         model = alignment_memory(config, remaining_lengths, haps, config.threads, config.sort_threads)
-        cpus = haps * (config.threads + config.sort_threads + alignment_cpu_overhead(config) + getattr(config,'input_decode_threads',0))
+        fastq = getattr(config,'fastq_threads',0) if str(getattr(config,'platform','')).lower() == 'illumina' else 0
+        cpus = haps * (config.threads + config.sort_threads + alignment_cpu_overhead(config)
+                       + getattr(config,'input_decode_threads',0) + fastq + int(fastq>0))
         root = self.path.parent.parent
         with (root / 'pool.lock').open('a+') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -316,5 +325,6 @@ class RealignPhases:
                 self.started = event
                 print('[REALIGN-PHASE] ' + json.dumps(event, ensure_ascii=False), flush=True)
                 return replace(config, **{key: plan[key] for key in
-                               ['hap_jobs', 'threads', 'sort_threads', 'fastq_threads', 'input_decode_threads', 'sort_mem']})
+                               ['hap_jobs', 'threads', 'sort_threads', 'fastq_threads', 'input_decode_threads', 'sort_mem', 'bwa_batch_bases']
+                               if key in plan})
             time.sleep(.5)

@@ -83,7 +83,14 @@ def add_alignment_input_metrics(path: Path, stats: dict[str, Any], threads: int 
     plan = metric_plan(path, threads, workers=workers, chunk_bytes=chunk_bytes, concurrency=concurrency)
     print("[INPUT-METRICS] " + json.dumps({"phase": "plan", "path": str(path), **plan}), flush=True)
     started, cpu_started = time.monotonic(), time.process_time()
-    if plan["mode"] == "parallel_sam_stream":
+    native = None
+    if workers is None and plan['input_bytes'] >= 32 * 1024 ** 2:
+        from .native_input import input_metrics
+        native = input_metrics(path, plan)
+    if native is not None:
+        metrics, execution = native
+        stats.update(metrics)
+    elif plan["mode"] == "parallel_sam_stream":
         metrics, execution = parallel_input_metrics(path, samtools_bin, plan)
         stats.update(metrics)
     else:

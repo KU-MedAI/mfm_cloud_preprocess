@@ -4,7 +4,7 @@ from contextlib import ExitStack,contextmanager
 from concurrent.futures import ProcessPoolExecutor
 from itertools import chain
 from pathlib import Path
-import gzip,json,multiprocessing,os,resource,tempfile,time
+import gzip,json,multiprocessing,os,resource,subprocess,tempfile,time
 import pysam
 from ..memory_policy import memory_limit,limit_worker_address_space
 
@@ -59,9 +59,16 @@ def output_scan_plan(config,output,references,indexed,requested,resource_limits=
 
 def _measured_partition(output,ref,regions,decode):
     start=time.process_time()
-    counts,flags=_scan_output_partition(output,ref,regions,decode)
-    return counts,flags,{'cpu_seconds':time.process_time()-start,
-                         'peak_rss_bytes':resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024}
+    from ..record_stats_parallel import NativeUnavailable
+    try:
+        counts,flags,native=_scan_output_partition_native(output,ref,regions,decode)
+    except NativeUnavailable:
+        counts,flags=_scan_output_partition(output,ref,regions,decode)
+        native={}
+    return counts,flags,{'cpu_seconds':time.process_time()-start+native.get('cpu_seconds',0),
+                         'peak_rss_bytes':max(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss*1024,
+                                              native.get('peak_rss_bytes',0)),
+                         'backend':native.get('backend','python')}
 
 
 def _empty_output_scan() -> tuple[dict[str, int], dict[str, dict[str, int]]]:
@@ -98,7 +105,7 @@ def _empty_output_scan() -> tuple[dict[str, int], dict[str, dict[str, int]]]:
 
 
 @contextmanager
-def _output_scan_reader(output: str, ref: str | None, regions: list[str] | None, decode_threads: int):
+def _output_scan_index(output: str, regions: list[str] | None):
     """CRAM 미배치 컨테이너 전체를 읽도록 임시 CRAI만 정규화한다.
 
     일부 HTSlib의 '*' 조회는 동일 좌표의 마지막 미배치 CRAI 행에서 시작한다.
@@ -106,7 +113,7 @@ def _output_scan_reader(output: str, ref: str | None, regions: list[str] | None,
     원 CRAM과 CRAI는 수정하지 않으며, BAM과 순차 전체 scan은 그대로 둔다.
     """
     with ExitStack() as stack:
-        kwargs = {"reference_filename": ref, "threads": decode_threads}
+        index = None
         if regions and "*" in regions and output.lower().endswith(".cram"):
             source = next((p for p in (Path(output + ".crai"), Path(output).with_suffix(".crai")) if p.exists()), None)
             if source is not None:
@@ -121,8 +128,36 @@ def _output_scan_reader(output: str, ref: str | None, regions: list[str] | None,
                     with gzip.open(temp, "wt") as handle:
                         handle.writelines(row for row in rows if not row.startswith("-1\t"))
                         handle.write(first)
-                    kwargs["index_filename"] = str(temp)
-        yield stack.enter_context(pysam.AlignmentFile(output, "rb", **kwargs))
+                    index = str(temp)
+        yield index
+
+
+@contextmanager
+def _output_scan_reader(output: str, ref: str | None, regions: list[str] | None, decode_threads: int):
+    with _output_scan_index(output,regions) as index:
+        kwargs = {"reference_filename": ref, "threads": decode_threads}
+        if index is not None:kwargs['index_filename']=index
+        with pysam.AlignmentFile(output,"rb",**kwargs) as bam:yield bam
+
+
+def _scan_output_partition_native(output,ref,regions,decode):
+    if regions==[]:
+        counts,flags=_scan_output_partition(output,ref,regions,decode)
+        return counts,flags,{'backend':'python'}
+    from ..record_stats_parallel import native_tool,NativeUnavailable
+    try:tool=native_tool('output_stats')
+    except OSError as error:raise NativeUnavailable('출력 QC native 도구 준비 불가') from error
+    with _output_scan_index(output,regions) as index:
+        command=[str(tool),str(output),str(ref) if ref else '-',str(max(0,decode-1)),index or '-']
+        if regions is not None:command.extend(regions)
+        try:result=subprocess.run(command,capture_output=True,text=True)
+        except OSError as error:raise NativeUnavailable('출력 QC native 도구 실행 불가') from error
+    if result.returncode==75:
+        counts,flags=_scan_output_partition(output,ref,regions,decode)
+        return counts,flags,{'backend':'python_tag_compatibility'}
+    if result.returncode:raise RuntimeError('출력 QC native 검사 실패: '+result.stderr[-2000:])
+    value=json.loads(result.stdout)
+    return value['counts'],value['flagstat'],dict(value['execution'],backend='native')
 
 
 def _scan_output_partition(
@@ -237,6 +272,7 @@ def scan_realigned_output(config, output, target_fa, hap, *, workers=1, executio
         counts['flagstat_text']=format_flagstat_text(flagstat)
         info.update(status='pass',wall_seconds=round(time.monotonic()-started,6),
                     worker_cpu_seconds=sum(x[2]['cpu_seconds'] for x in results),
+                    backends=sorted({x[2].get('backend','python') for x in results}),
                     worker_peak_rss_sum_bytes=sum(x[2]['peak_rss_bytes'] for x in results))
         return counts
     except BaseException:

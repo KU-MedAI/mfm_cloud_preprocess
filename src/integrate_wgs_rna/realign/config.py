@@ -70,6 +70,9 @@ class PersonalRealignConfig:
     samtools_bin: str = DEFAULT_SAMTOOLS
     minimap2_bin: str = DEFAULT_MINIMAP2
     bwa_mem2_bin: str = DEFAULT_BWA_MEM2
+    bwa_batch_bases: int = 0
+    bwa_index_file_bytes: int = 0
+    output_qc_separate: bool = False
     illumina_aligner: str = "bwa-mem2"
     bwa_mem2_index_root: Path | None = None
     illumina_duplicate_mode: str = "preserve_source"

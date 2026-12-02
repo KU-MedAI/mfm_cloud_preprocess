@@ -69,9 +69,12 @@ def _alignment_candidate(config, lengths, available_cpus, available_memory, envi
     if auto_haps and env.get('MFM_HAP_PARALLEL_ALLOWED', '1') == '0':
         max_haps = 1
     if env.get('MFM_WGS_BACKEND','cpu')=='parabricks':max_haps=min(max_haps,max(1,int(env.get('MFM_GPU_HAP_JOBS','2'))))
+    fixed_illumina = (platform == 'illumina'
+                      and getattr(config, 'illumina_aligner', 'bwa-mem2') == 'bwa-mem2'
+                      and env.get('MFM_WGS_BACKEND', 'cpu') == 'cpu')
     fixed_ids = (_fixed_cpu_ids(env, cpu)
                  if cpu == 16 and auto_align and auto_sort and auto_haps
-                 and profile == 'mapping_more' and balance == 'auto'
+                 and (profile == 'mapping_more' or fixed_illumina) and balance == 'auto'
                  and env.get('MFM_MINIMAP_DECODE_THREADS', 'auto') == 'auto' else None)
     candidates = range(max_haps, 0, -1) if auto_haps else [max_haps]
     for haps in candidates:
@@ -98,18 +101,36 @@ def _alignment_candidate(config, lengths, available_cpus, available_memory, envi
             threads = fixed_threads
             if fixed_sort is None:
                 auxiliary = min(auxiliary, max(0, per_hap - threads - overhead - decoder))
+        ordinary = (threads, auxiliary, decoder)
         overlap = fixed_ids is not None and haps == 2
         if overlap:
             # 두 파이프라인의 유휴 구간을 같은 소유 CPU 집합에서 서로 채움.
-            threads, auxiliary, decoder = 8, min(1, sort_cap) if sort_cap is not None else 1, 1
+            # Illumina는 동일 입력 비교에서 sort 3개가 1개보다 빨랐고 레코드가 일치함.
+            preferred_sort = 3 if fixed_illumina else 1
+            threads, auxiliary, decoder = 8, min(preferred_sort, sort_cap) if sort_cap is not None else preferred_sort, 0 if fixed_illumina else 1
         if threads < minimum_threads or auxiliary < 0:
             continue
-        logical = haps * (threads + auxiliary + overhead + decoder)
+        # BGZF 해독 두 개와 HTSlib I/O를 기존 소유 affinity 안에서만 겹침.
+        fastq = 2 if overlap and fixed_illumina else 0
+        fastq_extra = fastq + int(fastq > 0)
+        logical = haps * (threads + auxiliary + overhead + decoder + fastq_extra)
         cpus = cpu if overlap else logical
         if cpus > cpu:
             continue
-        memory_model = alignment_memory(config, lengths, haps, threads, auxiliary, dict(env,MFM_MINIMAP_DECODE_THREADS_EFFECTIVE=str(decoder)))
+        memory_environment = dict(env, MFM_MINIMAP_DECODE_THREADS_EFFECTIVE=str(decoder),
+                                  MFM_ILLUMINA_FASTQ_THREADS_EFFECTIVE=str(fastq))
+        memory_model = alignment_memory(config, lengths, haps, threads, auxiliary, memory_environment)
         memory = memory_model['reserved_memory_bytes']
+        if memory > available_memory and overlap and fixed_illumina:
+            # RAM이 부족하면 기존 두 HAP 계획을 먼저 보존함.
+            threads, auxiliary, decoder = ordinary
+            fastq = 0
+            overlap = False
+            logical = cpus = haps * (threads + auxiliary + overhead + decoder)
+            memory_model = alignment_memory(config, lengths, haps, threads, auxiliary,
+                dict(env, MFM_MINIMAP_DECODE_THREADS_EFFECTIVE=str(decoder),
+                     MFM_ILLUMINA_FASTQ_THREADS_EFFECTIVE='0'))
+            memory = memory_model['reserved_memory_bytes']
         if env.get('MFM_WGS_BACKEND','cpu')=='parabricks' and env.get('MFM_GPU_PHASE_RESOURCES','1')=='1':
             # 도구 실행 시에는 StageBudget이 host 피크와 GPU를 함께 재확보한다.
             memory_model=dict(memory_model,gpu_compute_peak_bytes=memory,
@@ -118,8 +139,12 @@ def _alignment_candidate(config, lengths, available_cpus, available_memory, envi
         if memory > available_memory:
             continue
         return {'hap_jobs': haps, 'threads': threads, 'sort_threads': auxiliary,
-                'fastq_threads': 0, 'input_decode_threads':decoder, 'cpu_balance': profile,
+                'fastq_threads': fastq, 'fastq_native_thread_limit': 1+fastq+int(fastq>0),
+                'input_decode_threads':decoder,
+                'cpu_balance': 'mapping_more' if overlap and fixed_illumina else profile,
                 'reserved_cpus': cpus, 'reserved_memory_bytes': memory, 'memory_model': memory_model,
+                **({'bwa_batch_bases': ordinary[0] * 10_000_000}
+                   if overlap and fixed_illumina else {}),
                 **({'cpu_execution_policy': 'fixed_affinity_overlap',
                     'logical_pipeline_cpus': logical, 'cpu_affinity_ids': fixed_ids} if overlap else {})}
     return None

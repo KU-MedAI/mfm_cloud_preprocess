@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 from . import cli, planner
+from integrate_wgs_rna.pool_observations import read_observation
 from .queue_resources import effective_memory, full_ram
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -105,7 +106,8 @@ def run(items, config):
                 result['returncode'] = subprocess.run(command, cwd=ROOT).returncode
             else:
                 result['returncode'] = 0
-            queue_status = read(directory.parent / 'queue/status.json')
+            try:queue_status=read_observation(directory.parent/'queue','status.json')
+            except (OSError,ValueError):queue_status={}
             if result['returncode'] == 0 and queue_status.get('target_reached'):
                 result['target_reached'] = True
                 results.append(result)

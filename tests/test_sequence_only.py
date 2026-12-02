@@ -59,6 +59,53 @@ class SequenceOnlyTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'SHA|FASTA'):validate_contig(self.directory,source=True)
         with self.assertRaises(ValueError):self.export()
 
+    def test_qc_reuses_chunks_but_keeps_full_source_hash_and_fresh_reads(self):
+        from integrate_wgs_rna import sequence_only
+        # 50byte 창 세 개와101byte 청크로 재사용/경계/마지막 청크를 실제 Zarr에서 검사함.
+        with patch.object(sequence_only, 'PACKED_CHUNK', 101):
+            self.export()
+        with patch.object(sequence_only, '_PackedChunkReader', side_effect=lambda array: array):
+            expected = validate_contig(self.directory, source=True)
+        calls = []
+        original = zarr.Array._process_chunk
+        def counted(array, *args, **kwargs):
+            if array.path.endswith('bases_packed'):
+                calls.append(array.path)
+            return original(array, *args, **kwargs)
+        with patch.object(zarr.Array, '_process_chunk', counted):
+            self.assertEqual(validate_contig(self.directory, source=True), expected)
+        self.assertEqual(len(calls), 4)  # 두 HAP 각각의 두 청크를 모두 읽음.
+
+        # 이전 호출의 cache를 재사용하면 안 됨. 두 번째 청크의 잘못된 코드를 다시 검출함.
+        array = zarr.open_array(str(self.directory/'hap_sequence.zarr/HAP1/bases_packed'), mode='a')
+        array[102] = 0xF0
+        with self.assertRaisesRegex(ValueError, '코드 범위'):
+            validate_contig(self.directory)
+
+    def test_chunk_qc_still_rejects_n_annotation_and_padding_corruption(self):
+        from integrate_wgs_rna import sequence_only
+        with patch.object(sequence_only, 'PACKED_CHUNK', 101):
+            self.export()
+        group = zarr.open_group(str(self.directory/'hap_sequence.zarr'), mode='a')['HAP1']
+        array = group['bases_packed']
+        offsets, actual = group['offsets'][:], group['actual_length'][:]
+        # 두 번째 창의 유일한 N을 A로 바꾸면 N 주석 검사가 계속 실패해야 함.
+        index = int(offsets[1]) + 45//2
+        original = int(array[index])
+        array[index] = original & 0xF0
+        with self.assertRaisesRegex(ValueError, 'N 주석'):
+            validate_contig(self.directory)
+        array[index] = original
+        self.assertEqual(validate_contig(self.directory)['HAP1']['status'], 'pass')
+
+        # 마지막 창의 실제 구간 뒤 P를 A로 바꿔도 검출해야 함.
+        position = int(actual[-1])
+        index = int(offsets[-2]) + position//2
+        value = int(array[index])
+        array[index] = (value & 0x0F) if position % 2 == 0 else (value & 0xF0)
+        with self.assertRaisesRegex(ValueError, 'padding'):
+            validate_contig(self.directory)
+
     def test_parallel_source_trace_does_not_publish_success_on_mismatch(self):
         from integrate_wgs_rna import sequence_only
         for hap in ('HAP1', 'HAP2'):

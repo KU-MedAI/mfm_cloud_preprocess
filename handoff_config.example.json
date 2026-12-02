@@ -24,7 +24,9 @@
     "COMPACT_VALIDATION_LEVEL": "full",
     "STAGE12_TRACE_POLICY": "required",
     "ALLOW_CLEANUP_WITHOUT_TRACE": "0",
-    "MFM_EXTERNAL_CLEANUP_UNOWNED": "0"
+    "MFM_EXTERNAL_CLEANUP_UNOWNED": "0",
+    "MFM_SCRATCH_ROOT": "",
+    "MFM_SCRATCH_MIN_FREE_BYTES": "500000000000"
   },
   "slurm": {
     "partition": "",

@@ -35,7 +35,11 @@ class Scheduler:
         self.priority = PriorityPolicy(self)
 
     def save(self):
+        fingerprint=json.dumps(self.ledger,sort_keys=True,ensure_ascii=False)
+        if fingerprint==getattr(self,'_last_saved_ledger',None):
+            return
         self.c.save(self.ledger_path, self.ledger)
+        self._last_saved_ledger=fingerprint
 
     def refresh_recoveries(self):
         path = self.q.BASE / '작업재개요청.json'
