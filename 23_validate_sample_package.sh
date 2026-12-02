@@ -15,6 +15,11 @@ mkdir -p "$ROOT/logs/stage_logs" "$ROOT/qc" "$ROOT/metadata"
 if [[ -d "$WORK/logs" ]]; then
   cp -a "$WORK/logs/." "$ROOT/logs/stage_logs/"
 fi
+# 실행 중 구 저장 배열도 최종 공개 전에 무손실 교체함. 완료/이관본은 수정하지 않음.
+if [[ "${MFM_WGS_PAYLOAD:-full}" == pileup_feature ]]; then
+  PYTHONPATH="$PWD:$PWD/src:$PWD/vendor/MFM-DNARNAFM:${PYTHONPATH:-}" \
+    "$PYTHON" -m integrate_wgs_rna.pileup_features.storage --root "$ROOT"
+fi
 ARGS=()
 [[ "${ALLOW_CLEANUP_WITHOUT_TRACE:-0}" == 1 ]] && ARGS+=(--allow-without-trace)
 RNA_LABEL=

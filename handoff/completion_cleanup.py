@@ -50,6 +50,7 @@ def plan(root,sample,mode,data_root,output_root,allow_unowned=False):
         real=p.resolve()
         if root==real or root in real.parents or not (data in real.parents or output/'_work' in real.parents):raise ValueError('허용범위밖삭제거부')
         if real in candidates or str(real) in shared:return
+        if kind in {'raw','private_vcf'} and os.environ.get('MFM_REMOVE_OWNED_RAW_INPUTS', '1') == '0':return
         if kind in {'raw','private_vcf'} and not allow_unowned:
             key=hashlib.sha256(str(real).encode()).hexdigest();record=data/'.download_records'/(key+'.json')
             if not record.is_file() or not json.loads(record.read_text()).get('owned'):return

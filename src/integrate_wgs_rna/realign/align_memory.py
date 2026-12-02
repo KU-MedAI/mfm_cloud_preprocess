@@ -20,8 +20,21 @@ def alignment_memory(config, lengths, haps, threads, sort_threads, environment=N
     reference = longest * 16 * haps
     minimap=str(getattr(config,'platform','')).lower() in {'hifi','ont','pacbio_hifi','nanopore'}
     shared_buffers = (28 if minimap else 24) * GIB * haps
+    verified_index = (mode == 'reference_v2' and env.get('MFM_WGS_BACKEND', 'cpu') == 'cpu'
+                      and str(getattr(config, 'platform', '')).lower() == 'illumina'
+                      and getattr(config, 'illumina_aligner', 'bwa-mem2') == 'bwa-mem2'
+                      and getattr(config, 'output_qc_separate', False)
+                      and getattr(config, 'bwa_index_file_bytes', 0) > 0)
+    if verified_index:
+        reference = (int(config.bwa_index_file_bytes) * 2 + 2 * GIB) * haps
+        # 출력 QC는 실행 전에 자체 RAM을 다시 예약하므로 mapping과 중복하지 않음.
+        shared_buffers = 0
     decoder=int(env.get('MFM_MINIMAP_DECODE_THREADS_EFFECTIVE',getattr(config,'input_decode_threads',0)))
-    threads_buffer = (threads+decoder) * (GIB // 4) * haps
+    fastq = (int(env.get('MFM_ILLUMINA_FASTQ_THREADS_EFFECTIVE', getattr(config,'fastq_threads',0)))
+             if str(getattr(config,'platform','')).lower() == 'illumina' else 0)
+    if fastq < 0:raise ValueError('FASTQ 해독 스레드는 음수일 수 없음')
+    fastq_extra = fastq + int(fastq > 0)
+    threads_buffer = (threads+decoder+fastq_extra) * (GIB // 4) * haps
     pipeline_buffer = 4 * GIB * haps
     # samtools sort는 -@ 0/1에서 1개, 그 이상은 -@ 수만큼 버퍼를 할당함.
     sort_buffer = sort_unit * max(1, sort_threads) * haps
@@ -38,8 +51,12 @@ def alignment_memory(config, lengths, haps, threads, sort_threads, environment=N
     return {'schema': 'mfm_alignment_memory_v2', 'mode': mode,
             'reference_bases_per_hap': longest, 'active_haps': haps,
             'reference_index_bytes': reference, 'hap_qc_buffers_bytes': shared_buffers,
-            'thread_buffers_bytes': threads_buffer, 'input_decode_threads':decoder, 'pipeline_buffers_bytes': pipeline_buffer,
+            'thread_buffers_bytes': threads_buffer, 'input_decode_threads':decoder,
+            'fastq_decode_threads':fastq, 'fastq_extra_threads':fastq_extra,
+            'pipeline_buffers_bytes': pipeline_buffer,
             'sort_buffers_bytes': sort_buffer, 'margin_percent': 10,
             'raw_estimated_bytes': raw, 'model_margin_bytes': max(0, reserved-raw),
-            'estimation_basis': 'reference/thread/sort 입력 기반 보수적 모델; 실측 보정 전',
+            'output_qc_reserved_separately': verified_index,
+            'estimation_basis': ('검증된 index 파일2배+2GiB/HAP·mapping 버퍼; 출력QC 별도 예약' if verified_index
+                                 else 'reference/thread/sort 입력 기반 보수적 모델; 실측 보정 전'),
             'reserved_memory_bytes': reserved}

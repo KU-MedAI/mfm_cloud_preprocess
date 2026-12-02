@@ -31,6 +31,47 @@ def _hash_window(state,start,actual,sequence):
     state.update(sequence.encode('ascii'))
 
 
+class _PackedChunkReader:
+    """한 검증/HAP 안에서만 packed 청크 하나를 재사용함. 전체 서열은 적재하지 않음."""
+
+    def __init__(self, array):
+        self.array = array
+        self.chunk_size = int(array.chunks[0])
+        self.enabled = array.ndim == 1 and self.chunk_size * array.dtype.itemsize <= PACKED_CHUNK
+        self._cached_index = None
+        self._cached = None
+
+    def _chunk(self, index):
+        if self._cached_index != index:
+            # 새 청크를 해독하는 동안 이전 cache를 별도로 보유하지 않음.
+            self._cached = None
+            start = index * self.chunk_size
+            self._cached = np.asarray(self.array[start:min(start + self.chunk_size, self.array.shape[0])])
+            self._cached_index = index
+        return self._cached
+
+    def __getitem__(self, key):
+        if not self.enabled:
+            return self.array[key]
+        begin, end, step = key.indices(self.array.shape[0])
+        if step != 1 or end <= begin:
+            return self.array[key]
+        first, last = begin // self.chunk_size, (end - 1) // self.chunk_size
+        if first == last:
+            offset = begin - first * self.chunk_size
+            return self._chunk(first)[offset:offset + end - begin]
+        # 경계를 넘는 창은 선택 구간만 복사함. 여러 청크의 view를 붙잡지 않음.
+        result = np.empty(end - begin, dtype=self.array.dtype)
+        position = begin
+        while position < end:
+            index = position // self.chunk_size
+            count = min(end - position, (index + 1) * self.chunk_size - position)
+            offset = position - index * self.chunk_size
+            result[position - begin:position - begin + count] = self._chunk(index)[offset:offset + count]
+            position += count
+        return result
+
+
 def _decode(array,begin,end,length):
     packed=np.asarray(array[begin:end]);codes=np.empty(len(packed)*2,dtype=np.uint8)
     codes[::2]=packed>>4;codes[1::2]=packed&15
@@ -59,11 +100,12 @@ def validate_contig(directory,*,source=False,payload=MODE):
             raise ValueError('서열 packed offset 불일치')
         observed=hashlib.sha256();fasta=None
         if source:fasta=pysam.FastaFile(meta['sources'][hap]['fasta'])
+        packed_reader = _PackedChunkReader(g['bases_packed'])
         try:
             for i,row in enumerate(chosen):
                 if int(starts[i])!=int(row['raw_start']) or int(actual[i])!=int(row['actual_length']) or not 0<actual[i]<=lengths[i]:
                     raise ValueError('서열 window 좌표 불일치')
-                seq=_decode(g['bases_packed'],int(offsets[i]),int(offsets[i+1]),int(lengths[i]))
+                seq=_decode(packed_reader,int(offsets[i]),int(offsets[i+1]),int(lengths[i]))
                 if seq[int(actual[i]):]!='P'*(int(lengths[i])-int(actual[i])):raise ValueError('window padding 불일치')
                 bases=seq[:int(actual[i])]
                 validate_n_values(row)

@@ -20,6 +20,7 @@ from integrate_wgs_rna.resource_fairness import priority_request
 from integrate_wgs_rna.storage_admission import refresh_storage_capacity
 
 from integrate_wgs_rna.pool_cpu_observer import PreprocessingCpuObserver
+from integrate_wgs_rna.pool_observations import observation_path, prepare_observation, read_observation
 
 OBSERVER=CpuObserver()
 PREPROCESSING_OBSERVER=PreprocessingCpuObserver()
@@ -52,14 +53,18 @@ def tick(root, requested, owner, *, exclusive=False):
     configured=json.loads((root/'policy.json').read_text()) if (root/'policy.json').exists() else {}
     preprocessing=PREPROCESSING_OBSERVER.observe(pool_cpu_limit(root,requested),configured.get('cpu_backfill',{}))
     metrics['preprocessing_observe_seconds']=time.monotonic()-started
+    prior=read_observation(root,'watchdog.json')
     lock_started=time.monotonic()
     with (root/'pool.lock').open('a+') as handle:
         fcntl.flock(handle,fcntl.LOCK_EX)
         locked=time.monotonic()
         metrics['lock_wait_seconds']=locked-lock_started
-        prior=json.loads((root/'watchdog.json').read_text()) if (root/'watchdog.json').exists() else {}
+        owner_path=root/'watchdog_owner.json'
+        if owner_path.exists():prior=json.loads(owner_path.read_text())
         current=prior.get('watchdog_owner') or {'pid':prior.get('pid')}
-        if exclusive and current.get('pid')!=os.getpid() and active_owner(current):
+        other_owner=(current.get('host',socket.gethostname())!=socket.gethostname()
+                     or current.get('pid')!=os.getpid())
+        if exclusive and other_owner and active_owner(current):
             return None
         total=pool_cpu_limit(root,requested)
         policy_path=root/'policy.json'
@@ -130,7 +135,10 @@ def tick(root, requested, owner, *, exclusive=False):
                            if 'sampled_at' in preprocessing else None),
                        scope='최종 watchdog JSON 쓰기 직전까지의 실측')
         state['tick_metrics']=metrics
-        atomic_json(root/'watchdog.json',state)
+        if exclusive and (current.get('pid')!=os.getpid() or current.get('started')!=state['watchdog_owner']['started']):
+            atomic_json(owner_path,dict(watchdog_owner=state['watchdog_owner'],pid=os.getpid()))
+    # 관측 파일 공개는 예약 잠금 밖에서 수행함.
+    atomic_json(prepare_observation(observation_path(root,'watchdog.json')),state)
     if exclusive and time.monotonic()-LAST_METRICS>=10:
         LAST_METRICS=time.monotonic()
         record={key:state.get(key) for key in ['updated','cpu_pool','reserved_cpus','regular_reserved_cpus',
@@ -138,7 +146,7 @@ def tick(root, requested, owner, *, exclusive=False):
             'reserved_memory_bytes','rss_bytes','rss_sampled_at','guard_action','active_leases','waiting',
             'tick_metrics','protected_resource_request']}
         try:
-            with (root/'resource_metrics.jsonl').open('a') as output:
+            with prepare_observation(observation_path(root,'resource_metrics.jsonl')).open('a') as output:
                 output.write(json.dumps(record,ensure_ascii=False)+'\n')
         except OSError as exc:
             print('[RESOURCE-METRICS] 기록 실패: '+str(exc),file=sys.stderr,flush=True)

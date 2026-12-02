@@ -1,4 +1,6 @@
 """종료된 CPU 예약을 정리하되 분리 세션의 생존 계산은 보존함."""
+from integrate_wgs_rna.pool_observations import read_observation
+
 from pathlib import Path
 import json
 import os
@@ -90,7 +92,7 @@ def native_allocator_ready(root):
     if os.environ.get('MFM_FIXED_SAMPLE_TOKEN'):
         return False
     try:
-        state=json.loads((Path(root)/'watchdog.json').read_text())
+        state=read_observation(root,'watchdog.json')
         owner=state['watchdog_owner']
         if (state.get('schema')!='mfm_resource_watchdog_v1' or owner['host']!=socket.gethostname()
                 or not 0 <= time.time()-float(state['updated']) <= 10):

@@ -1,4 +1,6 @@
 """전체 CPU 공유 풀과 RAM 예약을 계산하며 디스크 투입 차단은 하지 않음."""
+from integrate_wgs_rna.pool_observations import read_observation
+
 from pathlib import Path
 import json
 import os
@@ -123,7 +125,7 @@ def admit(config, pool, rows, candidate=None, prefetch=(), download_target=3):
     if current is not None and cgroup and current + increment + download_ram > cgroup * 9 // 10:
         return False, 'cgroup 실측+신규 예약 여유 부족'
     try:
-        guard = json.loads((Path(pool) / 'memory_guard.json').read_text())
+        guard = read_observation(pool,'memory_guard.json')
         if time.time() - float(guard['time']) <= 30 and int(guard['rss_bytes']) + increment + download_ram > limit:
             return False, '전처리 RSS+신규 예약 여유 부족'
     except (OSError, ValueError, KeyError):
@@ -162,7 +164,7 @@ def download_admit(config, pool, *, local_only=False):
     if current is not None and cgroup and current + increment > cgroup * 9 // 10:
         return False, f'cgroup 실측+전송 {increment}B 여유 부족'
     try:
-        guard = json.loads((Path(pool) / 'memory_guard.json').read_text())
+        guard = read_observation(pool,'memory_guard.json')
         if time.time() - float(guard['time']) <= 30 and int(guard['rss_bytes']) + increment > limit:
             return False, f'전처리 RSS+전송 {increment}B 여유 부족'
     except (OSError, ValueError, KeyError):

@@ -20,6 +20,7 @@ import uuid
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
+from integrate_wgs_rna.pool_observations import read_observation
 from integrate_wgs_rna.pool_leases import prune_leases, process_alive, fitting_waiters, pool_cpu_limit, regular_cpu_claim, native_allocator_ready
 from integrate_wgs_rna.memory_policy import GIB, memory_limit, usable_memory, protect_pool_memory, available_memory
 from integrate_wgs_rna.cpu_loan_policy import available_loan_cpus, available_regular_cpus
@@ -459,7 +460,7 @@ def run(args: argparse.Namespace, command: list[str]) -> int:
                     rc = proc.wait(timeout=0.5)
                     break
                 except subprocess.TimeoutExpired:
-                    guard = read_json(root/'memory_guard.json')
+                    guard = read_observation(root,'memory_guard.json')
                     if not (0 <= time.time()-float(guard.get('time',0)) < 2
                             and guard.get('limit_bytes') == memory_limit(root)):
                         with lock_path.open('a+') as lock:

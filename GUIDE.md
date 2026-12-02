@@ -218,3 +218,13 @@ native backend/버퍼·worker 동시수를 바꿔도 서열·window·read 필터
 - 큐 상태: 같은 상태 폴더의 `queue/status.json`, 샘플 상태는 `samples/<sample>.json`·`samples/<sample>.run.log`임. 단계별 상세 provenance/QC는 샘플의 `metadata/`·`qc/`·`logs/`에 있음.
 - 자원 보고는 배정 CPU, 실제 CPU초/경과초, 관측 RSS/PSS, 프로세스 I/O를 구분함. `/proc/PID/io`는 Lustre 물리 디스크 전체 속도가 아님. 10초 관측최대는 순간최대 보장이 아님.
 - 실측 시 다운로드·수동정지·입력 재사용·재시도·정리 여부를 함께 기록함. Stage12 부분 시간과 샘플 전체 시간을 혼용하지 않음. readset과 pileup의 CPU 배분·동시수·필수 단계가 다르면 저장 형식만의 가속률로 해석하지 않음.
+
+
+### 공유 저장소의 관측 경로 확인
+
+```bash
+PYTHONPATH=src python -c "from integrate_wgs_rna.pool_observations import observation_path; print(observation_path('실제_state_root/배치명/queue', 'status.json'))"
+PYTHONPATH=src python -c "from integrate_wgs_rna.pool_observations import observation_path; print(observation_path('실제_CPU_pool_경로', 'watchdog.json'))"
+```
+
+표시된 파일을 `cat` 또는 `tail`로 확인함. 실행 노드의 임시 관측값이며 완료/재개 원장은 아님. 노드 재시작 시 재생성함. 기존 실행 중 관리자는 새 코드를 자동으로 불러오지 않으므로 제어기 인계 전후의 관측 경로를 구분함.

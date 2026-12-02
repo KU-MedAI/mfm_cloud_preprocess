@@ -646,3 +646,35 @@ Reference A와 다른 C2+G3+T2+N1을 전부 더하면8개임. N까지 분자에 
 비율의 분모가 0인 경우·BQ 결측·BAF 미지원 site·HAP 삽입·padding의 0은 8절의 보조 배열로 구분함. 이 그림을 추가하면서 채널 수·계산식·필터·저장 정책을 바꾸지 않음.
 
 그림 생성에는 imagegen 내장 도구를 사용함. [생성·교정 요청문 기록](figures/pileup36_details/prompts.json)을 함께 보존함.
+
+
+## Pileup 무손실 사전 압축
+
+- 기본 저장: features(float32, 36채널)에 mfm_float_dictionary_v1을 사용함. 채널별 원래 float32 비트와 사전 인덱스를 저장하며 값·정밀도·채널 순서를 변경하지 않음.
+- 적용 범위: features만 변경함. sequence, depth, HP/BAF 보조 배열, RNA signal, ASE/CNV, read/window 필터는 유지함. 사전 방식이 더 크면 해당 chunk는 기존 Blosc 압축을 사용함.
+- 재개: Stage12 및 최종 QC 직전에 진행 중인 구 저장 배열을 임시 배열에 변환함. 전량 원소와 content SHA 일치 후 교체하며 완료/이관 패키지는 변경하지 않음.
+- 비교 실행: MFM_PILEUP_STORAGE=blosc로 기존 저장을 명시할 수 있음. 기본값은 float_dictionary_v1임. 비교 결과의 전체 시간은 다운로드/CPU 대기/실제 단계 시간을 구분해야 함.
+- 독립 읽기: 최신 WindowReader는 자동 등록함. 일반 zarr.open 사용 시 아래처럼 패키지에 포함된 작은 코덱 파일을 먼저 불러옴. 예전 Blosc 패키지는 그대로 읽기 가능함. NAS의 rsync 전송 자체에는 변경이 필요 없음.
+
+```python
+from pathlib import Path
+import runpy
+import zarr
+sample_root = Path('/path/to/sample')
+runpy.run_path(str(sample_root / 'metadata/pileup_codec.py'))
+# 이후 zarr.open_group으로 기존과 같은 float32 배열을 읽음.
+```
+
+- 기록: metadata/pileup_storage.json에 코덱 설정·코드 SHA를 보존함. 코드 자체는 metadata/pileup_codec.py에 포함함.
+- 현재 확인: NA19214 기존 완료본의 22개 상염색체·양 HAP features를 전량 변환해 75.055→31.906GB(-57.49%) 및 모든 비트/content SHA 일치를 확인함. WindowReader 44창의 DNA/RNA/보조 필드도 일치함.
+- 시간 한계: 이 결과는 기존 완료본의 저장 변환 대조임. 전처리 전체 성능 실측은 NA19116 동일 원본으로 기존/새 저장을 순차 실행하여 별도 기록함. 압축 쓰기 연산은 느려질 수 있음.
+
+
+## 무손실 사전 압축 검토
+
+- 기본 저장은 float_dictionary_v1을 유지함. float32 값과 채널 순서, read/window 필터는 변경하지 않음.
+- v1은 같은 사전 ID를 더 빠르게 계산하도록 정렬 방식을 바꾸며 출력 bytes의 동일성을 대조함.
+- float_dictionary_v2는 채널 간 실제 bit lookup과 XOR residual을 저장하는 비교 후보임. 수치 근사/양자화는 하지 않음. MFM_PILEUP_STORAGE=float_dictionary_v2로 명시한 비교 실행에서만 선택함.
+- 후보의 새 생성과 빠른 변환은 4MiB Blosc block을 사용함. 기존 v1 결과의 사전/ID를 재사용하고 압축 frame을 새 block으로 다시 저장하여 전체 tensor에 대한 36회 unique 계산을 피함. block 자동 설정 비교에서는 기존 독립 채널 frame을 그대로 보존할 수도 있음.
+- metadata/pileup_codec.py에 구/신 codec을 함께 보존함. 외부 Zarr 읽기에서는 해당 모듈 등록이 필요하며 기존 v1 데이터도 계속 읽음.
+- 전량 content SHA·Reader·전체 전처리 시간/자원 실측이 끝나기 전에는 후보를 운영 기본값으로 승격하거나 GitHub에 게시하지 않음.

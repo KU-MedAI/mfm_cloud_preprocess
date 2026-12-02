@@ -220,9 +220,12 @@ class ReferenceCache:
         if 'reference_base_code' in out:
             out['reference_base_code'].fill(255)
         valid = (positions >= 0) & (positions < self.length)
-        for key in np.unique(positions[valid]//self.block):
+        valid_indices = np.flatnonzero(valid)
+        block_keys = positions[valid_indices]//self.block
+        for key in np.unique(block_keys):
             value = self._block(int(key))
-            selected = valid & (positions//self.block == key)
+            # 위치 목록은 모든 채널에서 같으므로 bool 선택을 배열마다 반복하지 않음.
+            selected = valid_indices[block_keys == key]
             index = positions[selected]-int(key)*self.block
             for name in names:
                 out[name][selected] = value[name][index]

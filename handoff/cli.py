@@ -342,6 +342,7 @@ def worker(c,row,executor='local'):
                 from .sequence_mode import runtime_environment
                 env.update(runtime_environment(c,row))
                 env.update(fixed_cpu)
+                env['MFM_REMOVE_OWNED_RAW_INPUTS'] = '1' if c['remove_owned_raw_inputs'] else '0'
                 env['MFM_CPU_BUDGET']=str(min(pool_total,int(env.get('MFM_CPU_BUDGET',pool_total))))
                 from .stage_resources import longread_memory_plan
                 memory_plan=longread_memory_plan(row,c)
@@ -358,11 +359,13 @@ def worker(c,row,executor='local'):
                 (root/'metadata').mkdir(parents=True,exist_ok=True)
                 (root/'metadata/download_inputs.json').write_text(json.dumps(resources,ensure_ascii=False,indent=2)+'\n')
                 log=stats/(sample+'.run.log')
-                with log.open('a') as output:subprocess.run(['bash',str(ROOT/'run_sample.sh'),sample],env=env,stdout=output,stderr=subprocess.STDOUT,check=True)
-                if not processing_complete(root,sample,mode,require_cleanup=model_only):
-                    raise ValueError('cleanup 완료 보고서의 schema/sample/mode 또는 정리 후 PASS 계약이 일치하지 않습니다.')
-                info.update(status='success',model_bytes=model_bytes(root))
-                if c['remove_owned_raw_inputs']:info['removed_raw_inputs']=remove_owned(resources,c['data_root'],state)
+                from .local_scratch import workspace
+                with workspace(c,row,root,bound['work_root'],env,executor) as env:
+                    with log.open('a') as output:subprocess.run(['bash',str(ROOT/'run_sample.sh'),sample],env=env,stdout=output,stderr=subprocess.STDOUT,check=True)
+                    if not processing_complete(root,sample,mode,require_cleanup=model_only):
+                        raise ValueError('cleanup 완료 보고서의 schema/sample/mode 또는 정리 후 PASS 계약이 일치하지 않습니다.')
+                    info.update(status='success',model_bytes=model_bytes(root))
+                    if c['remove_owned_raw_inputs']:info['removed_raw_inputs']=remove_owned(resources,c['data_root'],state)
             except Exception as e:info.update(status='failed',error=str(e))
             finally:
                 info.update(finished=time.time(),elapsed_seconds=time.time()-started)

@@ -6,7 +6,100 @@
 #include <stdexcept>
 #include <string>
 #include <cstring>
+#include <cctype>
+#include <string_view>
+#include <vector>
+
+// SAM을 재직렬화하지 않고 Python 경로와 같은 OD=1/FLAG 변경만 수행함.
+static std::string decimal(std::string_view value) {
+  while(!value.empty()&&std::isspace((unsigned char)value.front()))value.remove_prefix(1);
+  while(!value.empty()&&std::isspace((unsigned char)value.back()))value.remove_suffix(1);
+  bool negative=false;
+  if(!value.empty()&&(value.front()=='+'||value.front()=='-')) {
+    negative=value.front()=='-';value.remove_prefix(1);
+  }
+  std::string digits;bool previous_digit=false;
+  for(size_t i=0;i<value.size();++i) {
+    const char c=value[i];
+    if(c>='0'&&c<='9'){digits.push_back(c);previous_digit=true;}
+    else if(c=='_'&&previous_digit&&i+1<value.size()&&value[i+1]>='0'&&value[i+1]<='9')previous_digit=false;
+    else throw std::runtime_error("invalid integer in SAM OD/FLAG");
+  }
+  if(digits.empty()||!previous_digit)throw std::runtime_error("missing integer in SAM OD/FLAG");
+  auto first=digits.find_first_not_of('0');
+  if(first==std::string::npos)return "0";
+  digits.erase(0,first);
+  return negative?"-"+digits:digits;
+}
+
+static int restore_sam(const char* mode) {
+  if(std::strcmp(mode,"preserve_source")&&std::strcmp(mode,"none")) {
+    std::cerr<<"invalid SAM duplicate mode\n";return 2;
+  }
+  std::ios::sync_with_stdio(false);std::cin.tie(nullptr);
+  uint64_t records=0,od_records=0,restored=0;bool header=true;
+  std::string line,output;line.reserve(8192);output.reserve(8192);
+  std::vector<std::string_view> fields;fields.reserve(32);
+  std::vector<unsigned char> removed;
+  try {
+    while(std::getline(std::cin,line)) {
+      const bool newline=!std::cin.eof();
+      if(header&&!line.empty()&&line[0]=='@') {
+        std::cout.write(line.data(),line.size());if(newline)std::cout.put('\n');
+        if(!std::cout)throw std::runtime_error("SAM output write failed");
+        continue;
+      }
+      header=false;++records;
+      if(line.find("\tOD:")==std::string::npos) {
+        std::cout.write(line.data(),line.size());if(newline)std::cout.put('\n');
+      } else {
+        const bool crlf=newline&&!line.empty()&&line.back()=='\r';
+        const size_t length=line.size()-size_t(crlf);
+        const std::string_view body(line.data(),length);fields.clear();
+        for(size_t start=0;;) {
+          const size_t end=body.find('\t',start);
+          fields.emplace_back(body.substr(start,end==std::string_view::npos?end:end-start));
+          if(end==std::string_view::npos)break;
+          start=end+1;
+        }
+        if(fields.size()<11)throw std::runtime_error("SAM record has fewer than 11 fields");
+        removed.assign(fields.size(),0);bool carried=false;
+        for(size_t i=11;i<fields.size();++i) {
+          const auto field=fields[i];
+          if(field.substr(0,3)!="OD:")continue;
+          const auto colon=field.find(':',3);
+          if(colon==std::string_view::npos)throw std::runtime_error("invalid SAM OD tag");
+          if(decimal(field.substr(colon+1))=="1"){removed[i]=1;carried=true;}
+        }
+        std::string flag;
+        if(carried) {
+          ++od_records;
+          if(!std::strcmp(mode,"preserve_source")) {
+            flag=std::to_string(std::stoll(decimal(fields[1]))|1024LL);
+            fields[1]=flag;++restored;
+          }
+        }
+        output.clear();bool first=true;
+        for(size_t i=0;i<fields.size();++i) {
+          if(removed[i])continue;
+          if(!first)output.push_back('\t');first=false;
+          output.append(fields[i].data(),fields[i].size());
+        }
+        if(crlf)output.push_back('\r');
+        std::cout.write(output.data(),output.size());if(newline)std::cout.put('\n');
+      }
+      if(!std::cout)throw std::runtime_error("SAM output write failed");
+    }
+    if(std::cin.bad())throw std::runtime_error("SAM input read failed");
+    std::cout.flush();if(!std::cout)throw std::runtime_error("SAM output flush failed");
+    std::cerr<<"{\"records\":"<<records<<",\"od_records\":"<<od_records
+             <<",\"duplicate_flags_restored\":"<<restored<<"}\n";
+    return 0;
+  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}
+}
+
 int main(int argc,char**argv) {
+  if(argc==3&&!std::strcmp(argv[1],"--sam-stream"))return restore_sam(argv[2]);
   if(argc!=8){std::cerr<<"input output header rg mode output_format decode_threads\n";return 2;}
   samFile *in=nullptr,*out=nullptr;sam_hdr_t *old=nullptr,*header=nullptr;bam1_t *b=nullptr;int result=1;
   try {

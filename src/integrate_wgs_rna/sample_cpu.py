@@ -152,7 +152,8 @@ def sample_slot(config, sample):
                 free=fair_cpu_capacity(root,total,claims,available_regular_cpus(total,policy.get('cpu_backfill',{}),rows),request=pending or None)
                 if (free >= cpus and len(ids) >= cpus
                         and available_memory(root, rows) >= base_memory):
-                    ids = ids[:cpus]
+                    from .numa_cpu import select_cpu_ids
+                    ids = select_cpu_ids(ids, cpus)
                     row = dict(sample=sample, branch='SAMPLE', stage='sample', sample_cpu_owner=True,
                                fixed_sample_token=value, cpus=cpus, cpu_ids=ids, total_cpus=total,
                                memory_bytes=base_memory, manager_pid=os.getpid(), manager_start=process_start(os.getpid()),

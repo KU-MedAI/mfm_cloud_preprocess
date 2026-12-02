@@ -356,4 +356,64 @@ class CompletePackageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'독립 reference source'):validate_contig(self.directory,source=True)
 
 
+    def test_storage_resume_revalidates_stale_source_trace(self):
+        import json
+        from integrate_wgs_rna.pileup_features.storage import repack_features,finalize_storage
+        from test_pileup_feature import PileupPackageTest
+        with patch.dict(os.environ,{'MFM_PILEUP_STORAGE':'blosc'}):self.run_export()
+        trace=self.root/'qc/stage12_trace/pileup_feature/trace_manifest.json'
+        before=trace.stat().st_mtime_ns
+        metadata=json.loads((self.directory/'contig_metadata.json').read_text())
+        with patch.dict(os.environ,{'MFM_PILEUP_STORAGE':'float_dictionary_v1'}):
+            repack_features(self.directory,metadata['pileup']['content_sha256'],36)
+            # 이전 시도에서 변환은 끝났으나 trace가 오래된 실제 복구 조건임.
+            finalize_storage(self.root)
+        self.assertGreater(trace.stat().st_mtime_ns,before)
+        result=json.loads(trace.read_text())
+        self.assertTrue(result['storage_revalidated'])
+        self.assertNotEqual(result['source_validation']['chr1']['source_backend'],'not_requested')
+        PileupPackageTest._finalize(self)
+
+    def test_storage_keeps_fresh_source_trace_unchanged(self):
+        from integrate_wgs_rna.pileup_features.storage import finalize_storage
+        self.run_export()
+        trace=self.root/'qc/stage12_trace/pileup_feature/trace_manifest.json'
+        before=(trace.stat().st_mtime_ns,trace.read_bytes())
+        finalize_storage(self.root)
+        self.assertEqual((trace.stat().st_mtime_ns,trace.read_bytes()),before)
+
+    def test_storage_refresh_rejects_forged_content_hash(self):
+        import json,zarr
+        from integrate_wgs_rna.pileup_features.storage import finalize_storage
+        with patch.dict(os.environ,{'MFM_PILEUP_STORAGE':'blosc'}):self.run_export()
+        trace=self.root/'qc/stage12_trace/pileup_feature/trace_manifest.json'
+        before=trace.read_bytes()
+        group=zarr.open_group(str(self.directory/'pileup.zarr'),mode='a')
+        a=group['HAP1/features'];a[0,CI['hp1_read_A_ratio']]=.25
+        path=self.directory/'contig_metadata.json';data=json.loads(path.read_text())
+        data['pileup']['content_sha256']['HAP1']['features']=hashlib.sha256(a[:].tobytes()).hexdigest()
+        path.write_text(json.dumps(data))
+        with patch.dict(os.environ,{'MFM_PILEUP_STORAGE':'float_dictionary_v1'}):
+            with self.assertRaisesRegex(ValueError,'독립 reference source'):finalize_storage(self.root)
+        self.assertEqual(trace.read_bytes(),before)
+
+
+    def test_storage_v2_keeps_window_reader_features(self):
+        import zarr
+        from integrate_wgs_rna.pileup_features.storage import finalize_storage
+        from integrate_wgs_rna.window_reader import WindowReader
+        from test_pileup_feature import PileupPackageTest
+        with patch.dict(os.environ,{'MFM_PILEUP_STORAGE':'blosc'}):self.run_export()
+        group=zarr.open_group(str(self.directory/'pileup.zarr'),mode='r')
+        expected={h:group[h+'/features'][:16].copy() for h in ('HAP1','HAP2')}
+        with patch.dict(os.environ,{'MFM_PILEUP_STORAGE':'float_dictionary_v2'}):finalize_storage(self.root)
+        PileupPackageTest._finalize(self)
+        reader=WindowReader(self.root)
+        try:
+            for hap in expected:
+                actual=reader.load('chr1',hap,0)['pileup_features']
+                self.assertTrue(np.array_equal(actual.view('u4'),expected[hap].view('u4')))
+        finally:reader.close()
+
+
 if __name__ == '__main__':unittest.main()

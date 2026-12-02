@@ -63,3 +63,5 @@ docker run "${MFM_DOCKER_ARGS[@]}" mfm-preprocess:261125-cpu \
 - [완료 결과 NAS `final_pileup`으로 자동·수동 이관](docs/NAS_수동이관.md)
 
 - [Pileup36채널·BAF·HP별 관측](docs/pileup_36채널.md)
+
+로컬 NVMe 임시 작업의 설정·공간 예약·재개·정리 기준: [로컬 NVMe 사용](docs/로컬_NVMe_사용.md). 공식 worker의 신규 샘플부터 적용함.

@@ -250,8 +250,8 @@
     },
     {
       "path": "23_validate_sample_package.sh",
-      "size_bytes": 1292,
-      "sha256": "4283047979d41697faf3b6bc878464b444dcaef0074498249246b7fd0e9769bc"
+      "size_bytes": 1618,
+      "sha256": "987e08daff790f0bf921b5b9b654dfe1addcfbf619f48503ce8276fd946e0cd8"
     },
     {
       "path": "24_cleanup_intermediates.sh",
@@ -265,8 +265,8 @@
     },
     {
       "path": "25_validate_sample_package.sh",
-      "size_bytes": 1290,
-      "sha256": "55ba03dd95af4cdbebc89699a9398a2b8fbc6dd6749539ade08a08f33b8ff5dc"
+      "size_bytes": 1616,
+      "sha256": "2132ef68c04b02c57b1636be47df93412f4f50c3fcb7bf0942d478b01757d5ef"
     },
     {
       "path": "26_cleanup_intermediates.sh",
@@ -280,8 +280,8 @@
     },
     {
       "path": "GUIDE.md",
-      "size_bytes": 21338,
-      "sha256": "adb8e7d00cc4d14626ee241100274b60a10e2ef2dfb8f253498d25ef8865d88a"
+      "size_bytes": 22028,
+      "sha256": "f8c0641ff170444f5c6041862457a608ab85243b355509e03f3593c90ec0e44e"
     },
     {
       "path": "HANDOFF.md",
@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 2513,
-      "sha256": "fefaa55a3d2103526144258878e8aec1dfa46aee6666814b35290c1955818fea"
+      "size_bytes": 2687,
+      "sha256": "331947943d7388dc96fb2d83461e3995d374d82588ce40931726ee351b49c1da"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -340,8 +340,8 @@
     },
     {
       "path": "SOURCE_MANIFEST.json",
-      "size_bytes": 189112,
-      "sha256": "7bb355c3176423320ba63b188a1b03065c56c6c728aa1eb77e0e4d3889686dc7"
+      "size_bytes": 207616,
+      "sha256": "89915cc95985314aab4624a9ba4e7e8ee470a9664c9ca2384f9522a82ebd27d3"
     },
     {
       "path": "TOOL_VERSIONS.tsv",
@@ -420,8 +420,8 @@
     },
     {
       "path": "docker/smoke.py",
-      "size_bytes": 3171,
-      "sha256": "2e2a2c3c55e1ab65dda11b1da9d8002e3fb51c6973883a3a0a0633055ca25388"
+      "size_bytes": 4303,
+      "sha256": "289dfe6bf8b3f1eff6a008464673f562a5fe39ed199dd0364036b7ba1f219ac3"
     },
     {
       "path": "docs/Docker_실행.md",
@@ -565,8 +565,8 @@
     },
     {
       "path": "docs/pileup_36채널.md",
-      "size_bytes": 46858,
-      "sha256": "a2fbbb323b4ef99091ad160b5c91e40edbc185a48e93faeeabfcd62aa34ad8ac"
+      "size_bytes": 50066,
+      "sha256": "3d06a22f4d54f1823789833fc88385593e48e1b9d807d6c56e0b386a5afd3e20"
     },
     {
       "path": "docs/pileup_필터_비교.md",
@@ -585,8 +585,8 @@
     },
     {
       "path": "docs/고정CPU_재정렬.md",
-      "size_bytes": 5574,
-      "sha256": "26989e42fe6a0a6196b07939eaee6094c590e7c8ce0903ebdff7f1eca575da1a"
+      "size_bytes": 17580,
+      "sha256": "0aeb8643cf0fe9dfa8f7864835cf2fc0a8acca511a61adadad0f863769cf4a8d"
     },
     {
       "path": "docs/단계별_입출력_상세.md",
@@ -594,9 +594,19 @@
       "sha256": "1f443951bfb24256563afd6b031905437d8ffce574c487e0d1716d568d5b4cac"
     },
     {
+      "path": "docs/로컬_NVMe_사용.md",
+      "size_bytes": 5682,
+      "sha256": "dc5f61cbb207c3726e173c6173a69621587f775eef481f53f16a6f6f6f1c3eef"
+    },
+    {
       "path": "docs/실행과_출력구조.md",
-      "size_bytes": 7446,
-      "sha256": "82ece514a6fa1d0538ce7aa5519a51badd35f9c336b266debd74747555396019"
+      "size_bytes": 8136,
+      "sha256": "4c31995fb8bcb01b3bc992442d98bd99fb7b539271bd77cc866dbe68851f97c6"
+    },
+    {
+      "path": "docs/전과정_성능검수.md",
+      "size_bytes": 19884,
+      "sha256": "b3fcf966b92607405403cfcac166d1110edc60e4eb01f8433ddc9d883e0cf3de"
     },
     {
       "path": "docs/전처리_상세.md",
@@ -905,18 +915,18 @@
     },
     {
       "path": "handoff/cleanup.py",
-      "size_bytes": 11354,
-      "sha256": "022a36ff305f3bda1d6c5dfad5a5d00a6285a461ea152d9fcb1a38b9d33712eb"
+      "size_bytes": 11492,
+      "sha256": "226f7ca82a0ea365b4b5b6c186d1860228e2adafcea299c447bf7e136b2c829b"
     },
     {
       "path": "handoff/cli.py",
-      "size_bytes": 38725,
-      "sha256": "5471469fc8cf83eab2888bb0ee3d02fef3c6967fe44734a0b699c4017ee83f69"
+      "size_bytes": 38979,
+      "sha256": "ba6af5f52ffbe9f58c4d074aa7f73ab1f084228035e217333e3813a75e4452c7"
     },
     {
       "path": "handoff/completion_cleanup.py",
-      "size_bytes": 8597,
-      "sha256": "35780a09cfe1ddc14b06be1f5d4c631d9a2ca34cf76aed9bf257d873575f47f0"
+      "size_bytes": 8707,
+      "sha256": "a249e08649798fdbe6485df3e0de5242ee773b9482621548e83157132f78b476"
     },
     {
       "path": "handoff/download_budget.py",
@@ -995,8 +1005,13 @@
     },
     {
       "path": "handoff/local_queue.py",
-      "size_bytes": 20543,
-      "sha256": "23efe4e82f913d6041e22d46ee5e6f0a28935151aa23f60a9ebe1fdab61a3630"
+      "size_bytes": 21012,
+      "sha256": "55217e41e17fbddebe9ad642f127fe6483a78e063a604be6e40cfac85f6a69c1"
+    },
+    {
+      "path": "handoff/local_scratch.py",
+      "size_bytes": 12540,
+      "sha256": "3a99bacc1e911675601f4ab1a6c2c82431347ebd60f02f8ddc32e891de4bea49"
     },
     {
       "path": "handoff/metrics.py",
@@ -1025,18 +1040,18 @@
     },
     {
       "path": "handoff/queue_resources.py",
-      "size_bytes": 7721,
-      "sha256": "2700d3d9712589b6ed440a1c1ee4f659d0dbfac8b151bc5b4dbfbc9937dcead2"
+      "size_bytes": 7755,
+      "sha256": "d78f5ad2d7a7760b32ec1b5b59dda69ed3fd5e9ec098dd4a322dda27118503b1"
     },
     {
       "path": "handoff/read_groups.py",
-      "size_bytes": 8035,
-      "sha256": "b0d2636778a5a7824baa92d4bfe844f4acade5635561f466cc94ebd97fb99f4d"
+      "size_bytes": 8170,
+      "sha256": "2d57dd016fc2818e892e32338fd4932cb3e17ae0d212a5ee88b370f454693bcf"
     },
     {
       "path": "handoff/ready_queue.py",
-      "size_bytes": 22849,
-      "sha256": "ab811bf93a74f59ab6269f2ef9a9eb5489761d342ce95e27c22a9377a7d33e3d"
+      "size_bytes": 23055,
+      "sha256": "cdb0b7870dea3e98f166b4c428e6f0feb8ce386c96be379b3596c1f61261d863"
     },
     {
       "path": "handoff/reference_iupac.py",
@@ -1105,8 +1120,8 @@
     },
     {
       "path": "handoff_config.example.json",
-      "size_bytes": 1544,
-      "sha256": "5b3e216de1dcd570634fc12233d5b5be5a7d8eedd611cc004a5cbf493d6acc09"
+      "size_bytes": 1622,
+      "sha256": "d18a0f0d69d9a9f5bbef8680733be1c5375b451f6c8e80e0c72c88bdf4ddd95d"
     },
     {
       "path": "legacy/18_window_coverage_zarr.py",
@@ -2525,8 +2540,8 @@
     },
     {
       "path": "scripts/cpu_pool.py",
-      "size_bytes": 29234,
-      "sha256": "274ceb2f0e1599e54f6e406fb148f68c080ada2af41419c0524126196ecc6b62"
+      "size_bytes": 29306,
+      "sha256": "f7312df093e8cb773183886d2903e13e2de0fd9f2e464f500daa8f566f04748a"
     },
     {
       "path": "scripts/download_shard.py",
@@ -2560,8 +2575,8 @@
     },
     {
       "path": "scripts/resource_watchdog.py",
-      "size_bytes": 9251,
-      "sha256": "1621a64545182283b43621d3364a8756ba4aa1c4f2679404b8022f7cdc957377"
+      "size_bytes": 9895,
+      "sha256": "935ed24785ead104536284525b51200ba391b15aa2d8d3d663482bc74c68b02d"
     },
     {
       "path": "scripts/run_compat_pipeline.sh",
@@ -2880,8 +2895,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/__init__.py",
-      "size_bytes": 51,
-      "sha256": "264291e8f7bc9b36821d6a9dbc27dcdc5eeff6a4d510727a28f0c14c21d43cad"
+      "size_bytes": 152,
+      "sha256": "9d4f243ddff50ef981e97ff90ad616407863fc3e94714e528a974d9d5f453049"
     },
     {
       "path": "src/integrate_wgs_rna/alignment_record_stats.py",
@@ -3135,8 +3150,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/gpu_stream_inputs.py",
-      "size_bytes": 6416,
-      "sha256": "561c8065f44fb2324933c0294c0623980759cfe00af43931634e28bf697f1742"
+      "size_bytes": 6534,
+      "sha256": "53a2495fcefb7975ae12e2b688de561ea53c5ee85d6ec632382668ea60ba1de1"
     },
     {
       "path": "src/integrate_wgs_rna/gpu_wgs.py",
@@ -3225,8 +3240,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/memory_policy.py",
-      "size_bytes": 8988,
-      "sha256": "688d74bc9a231da1c1831301a30f782590b4a941c04d9625de780c5eed206f8b"
+      "size_bytes": 9310,
+      "sha256": "d63f304baaabd4b3094a262574873725e45a6ffd03f62792b915a3f25d4eec21"
     },
     {
       "path": "src/integrate_wgs_rna/model_input.py",
@@ -3242,6 +3257,16 @@
       "path": "src/integrate_wgs_rna/native/gpu_fastq.cpp",
       "size_bytes": 4251,
       "sha256": "0a8aeb3e273c52fb0ff4a4e658c2a86bf6cbc08812d78b07cbaa267e3965ae64"
+    },
+    {
+      "path": "src/integrate_wgs_rna/native/illumina_input.cpp",
+      "size_bytes": 8584,
+      "sha256": "7ed2af179aaa4784afbdc2f0bcc8dcb9790f6b6f855d748e748f76f034820c6c"
+    },
+    {
+      "path": "src/integrate_wgs_rna/native/output_stats.cpp",
+      "size_bytes": 7013,
+      "sha256": "4d747e60f9d5751e7aad18d2c5887eaff433166362bc6b9effd59bb3fe3fe488"
     },
     {
       "path": "src/integrate_wgs_rna/native/pileup_complete.hpp",
@@ -3275,8 +3300,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/native/restore_tags.cpp",
-      "size_bytes": 2465,
-      "sha256": "90b3f98a572dba6a2209f1439bc0b52ffacb3487597e11cda9c2a9e814995c41"
+      "size_bytes": 6706,
+      "sha256": "2aaa59da1943bcf35e9e4baf68d7bfa7be985650364c86c75fe1c76f0b03963c"
     },
     {
       "path": "src/integrate_wgs_rna/native/rna_ase_fused.hpp",
@@ -3324,6 +3349,11 @@
       "sha256": "52df0c606d40cbd9b1cf1242cf65af6fe666c074382e19ec9d6744f1ced27677"
     },
     {
+      "path": "src/integrate_wgs_rna/numa_cpu.py",
+      "size_bytes": 1085,
+      "sha256": "5ce286d1e82bf9e10f977f9be5119205900a0b62041d62850903bb2ee480f7e6"
+    },
+    {
       "path": "src/integrate_wgs_rna/parabricks_bam.py",
       "size_bytes": 9093,
       "sha256": "ded21d277a7de517cc8a30634feb1b5c11e0c3f2b0857bee9f7a8d3eab960bd6"
@@ -3340,8 +3370,13 @@
     },
     {
       "path": "src/integrate_wgs_rna/personal_realign.py",
-      "size_bytes": 77990,
-      "sha256": "6d571ed690f212f7f7589f60c3f044d8034219e08d2f422181a7032b5d95344c"
+      "size_bytes": 82321,
+      "sha256": "5ad9d559ffc3d322be7fbc439171d09071c1ee84057328e9339f61613ca9b62d"
+    },
+    {
+      "path": "src/integrate_wgs_rna/pileup_codec.py",
+      "size_bytes": 13456,
+      "sha256": "b9442fb70edad1da954b3c5cd69d8ed010aba78a9257f0ade6ae411e2b485817"
     },
     {
       "path": "src/integrate_wgs_rna/pileup_features/__init__.py",
@@ -3350,13 +3385,13 @@
     },
     {
       "path": "src/integrate_wgs_rna/pileup_features/complete_compute.py",
-      "size_bytes": 12132,
-      "sha256": "38b57f4c7327c170a08f5fd72b6b9b58a62f60e22f045af005b5acb1931e7177"
+      "size_bytes": 12325,
+      "sha256": "d8c9dde4be09069ed302a4528d66c70451f117cc178676201c7b93fba156a719"
     },
     {
       "path": "src/integrate_wgs_rna/pileup_features/complete_export.py",
-      "size_bytes": 21469,
-      "sha256": "51f7881530e74eba2a478a1904d06fef364206e3047f2609ce090fd07cc4e313"
+      "size_bytes": 22111,
+      "sha256": "fa15d3a9f7ed8878e3932e1929be0426bee315f9c71f807220776fdc3057e367"
     },
     {
       "path": "src/integrate_wgs_rna/pileup_features/complete_native.py",
@@ -3392,6 +3427,11 @@
       "path": "src/integrate_wgs_rna/pileup_features/schema.py",
       "size_bytes": 3495,
       "sha256": "c22e8fc63bf448d67df7c7e961687c72d04857b0f184254ad841f52240ec7bc0"
+    },
+    {
+      "path": "src/integrate_wgs_rna/pileup_features/storage.py",
+      "size_bytes": 10041,
+      "sha256": "065f0dc43384f0035d14b7be28f101dd71972966f4d3bf7193b12f72211812ae"
     },
     {
       "path": "src/integrate_wgs_rna/pileup_features/variants.py",
@@ -3430,13 +3470,18 @@
     },
     {
       "path": "src/integrate_wgs_rna/pool_leases.py",
-      "size_bytes": 7371,
-      "sha256": "411aba22c4250f8f387eecccd0f79229dc940e32659e2810961533b181d0f299"
+      "size_bytes": 7423,
+      "sha256": "1494ec2e140e2c911f03525e1b710e79af14dd2393d083d5ddb612803e4e5886"
+    },
+    {
+      "path": "src/integrate_wgs_rna/pool_observations.py",
+      "size_bytes": 2418,
+      "sha256": "7ceeab5190db8c0f24f78c4cd4b9b52798e285714bc40afd379af20bde7aa75f"
     },
     {
       "path": "src/integrate_wgs_rna/prepare_alignment.py",
-      "size_bytes": 54212,
-      "sha256": "ecab99a5678c7ddc6bf6fa54ba8fe8d597ae7aaedb8aa559fc5248c82028671b"
+      "size_bytes": 54959,
+      "sha256": "2b574356d6d8e1b77b434e8441b1e4b58ce9f01fe9299a601e907aefe754b7c6"
     },
     {
       "path": "src/integrate_wgs_rna/prepare_memory.py",
@@ -3485,13 +3530,13 @@
     },
     {
       "path": "src/integrate_wgs_rna/realign/align_memory.py",
-      "size_bytes": 2806,
-      "sha256": "a15db2a35a63ab99323f12c5ccccf5003b1f2bf84ed550c5743260772a3cb61c"
+      "size_bytes": 4053,
+      "sha256": "8a322071c48952c6479d5f4f108c350c849c288d891080e4dae77ebf26a6655d"
     },
     {
       "path": "src/integrate_wgs_rna/realign/align_resources.py",
-      "size_bytes": 8747,
-      "sha256": "5acad3c43951a201826dbc9bff53348921971c1e0394b36ce1a3057491a152b2"
+      "size_bytes": 10448,
+      "sha256": "1369dc4a5839395cd8695c596dd5e52781c81052fe6e1b42d66f7a7d3c48b6f6"
     },
     {
       "path": "src/integrate_wgs_rna/realign/boundary_upgrade.py",
@@ -3500,13 +3545,13 @@
     },
     {
       "path": "src/integrate_wgs_rna/realign/config.py",
-      "size_bytes": 2975,
-      "sha256": "971f19a7ec14405abe98ab8861dfba6c903a269d99b1e61f2caa40d54920b8af"
+      "size_bytes": 3075,
+      "sha256": "ab1dc423434290d69ffdab9df7a3b819db70e8c49cdd4aeb7bc8cf47e162f730"
     },
     {
       "path": "src/integrate_wgs_rna/realign/gpu_prepare_overlap.py",
-      "size_bytes": 13760,
-      "sha256": "1918037bb33c8f9e58a4c912d435a203507273f2132eef2f71284dbc0307faaa"
+      "size_bytes": 18396,
+      "sha256": "0bc0cfde2294a145909722d2bad77e87f8a3492538300f60d9cd351f0ff9faef"
     },
     {
       "path": "src/integrate_wgs_rna/realign/hap_resources.py",
@@ -3515,8 +3560,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/realign/idle_resources.py",
-      "size_bytes": 3910,
-      "sha256": "556097dc2202c83dad41fa7d2c0fc0ab8713796fcaa66572302d43edc96dd677"
+      "size_bytes": 3966,
+      "sha256": "59bef582cbb6ca405b1e06448f621fad7cdfe4f35fb21acdea81ee8eed517ab4"
     },
     {
       "path": "src/integrate_wgs_rna/realign/input_count.py",
@@ -3534,14 +3579,19 @@
       "sha256": "3e62fc49e908340d615d96747acf53ab2595e8243c57fd9dc89988f935dabbba"
     },
     {
+      "path": "src/integrate_wgs_rna/realign/native_input.py",
+      "size_bytes": 2814,
+      "sha256": "e6f0c7411df3294bbc44f232e410ac26417622a0ce1ad6660e77cf66941e12e9"
+    },
+    {
       "path": "src/integrate_wgs_rna/realign/output_scan.py",
-      "size_bytes": 14076,
-      "sha256": "fe6535d1dd76a25d3f4e332e377f5dc39e0d530d31a799c00e99f2bfbe619caf"
+      "size_bytes": 15967,
+      "sha256": "41a460775c348eef77611f411bdfcdf6435a1a71595b8e46e8d8b5065c115464"
     },
     {
       "path": "src/integrate_wgs_rna/realign/phases.py",
-      "size_bytes": 19335,
-      "sha256": "5e66e7d4263be84c024fbfc8b2e3abee9248f86dc5b53217ab645ebfc6a13543"
+      "size_bytes": 19827,
+      "sha256": "92da8897cf4edf2626d00084ee9f5ef0c1ffe8401e11491397a26b457f38f9a7"
     },
     {
       "path": "src/integrate_wgs_rna/realign/policy.py",
@@ -3550,18 +3600,23 @@
     },
     {
       "path": "src/integrate_wgs_rna/realign/prepared_cache.py",
-      "size_bytes": 7960,
-      "sha256": "d6a54741c162da1070b3486b8fb08d419e8710129b5894cd6fbc9ff3fc2f6819"
+      "size_bytes": 8030,
+      "sha256": "cf3d7aa32437c9faa98109903a274ae53f491e85d50e686f322da4e4d7969e1b"
     },
     {
       "path": "src/integrate_wgs_rna/realign/qc.py",
-      "size_bytes": 24998,
-      "sha256": "24c939ac129c2980c8272db448cc66a33e0a698e4f58f5a89285b185c8141ada"
+      "size_bytes": 25268,
+      "sha256": "a750f4d85827da49fd3c9da8230d007ea4c4eebd9d3186328d39f954ec3b14c3"
     },
     {
       "path": "src/integrate_wgs_rna/realign/recover_output.py",
       "size_bytes": 3137,
       "sha256": "fd43ea8f34090eedf82e6b41cf2f0a76d953753eb366fd5fc980ce1188a8ee9c"
+    },
+    {
+      "path": "src/integrate_wgs_rna/realign/shared_fastq.py",
+      "size_bytes": 9015,
+      "sha256": "cedaf60f54f1f4b3db4cf7e2d4bf81e90e19d3d433a5f39523fa05b5343b8130"
     },
     {
       "path": "src/integrate_wgs_rna/realign/stream_resources.py",
@@ -3570,8 +3625,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/record_stats_parallel.py",
-      "size_bytes": 5260,
-      "sha256": "444a33f801fa6a80a4aa5db4b093a536da72ed96d188037f7e29a57be3664319"
+      "size_bytes": 5292,
+      "sha256": "5863b77d8f30a7b7638445d12f22e26f9ce6c186f6db6a17e565c5c6efd45fe5"
     },
     {
       "path": "src/integrate_wgs_rna/resource_fairness.py",
@@ -3580,8 +3635,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/restore_duplicate_flags.py",
-      "size_bytes": 3033,
-      "sha256": "2b45d6499743af4df44ed70bb08f93bada1c303e51245f86de0edb5b5a2e60e7"
+      "size_bytes": 5073,
+      "sha256": "4aa6db5299494b6b99f33ba7f72610a757aaeb68dbaa7c4ec044cda2391ff0cb"
     },
     {
       "path": "src/integrate_wgs_rna/rna_ase_shards.py",
@@ -3620,8 +3675,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/sample_cpu.py",
-      "size_bytes": 10342,
-      "sha256": "2af247ed979ad292dcd7051c88d0c2b67713ce583bd1a6ce7d330f60c1f259c4"
+      "size_bytes": 10414,
+      "sha256": "c6ac58198a5a780115ee07f110c251724cbfeb2176f66c01eeb377afd4b4630a"
     },
     {
       "path": "src/integrate_wgs_rna/sample_vcf.py",
@@ -3630,8 +3685,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/sequence_only.py",
-      "size_bytes": 15530,
-      "sha256": "f9998e736426d5ddc6b92954e51f715b8f023cfa8ab1e863caa790046b36807b"
+      "size_bytes": 17431,
+      "sha256": "d1d3e60875def4ce4df5c0f52e95ebe89bdd534377a85b417e2d6f17116b2421"
     },
     {
       "path": "src/integrate_wgs_rna/stage70_trace_validator.py",
@@ -3725,8 +3780,8 @@
     },
     {
       "path": "tests/test_align_memory.py",
-      "size_bytes": 9717,
-      "sha256": "8c5a67bba76a5540a1c84e05ae6c81b28637c40700ea5d424f7d269d8ad313bd"
+      "size_bytes": 10575,
+      "sha256": "8fd3864307a7cb7bb25a6528a0f904fcfea9ad3f1fb1c79ef092716d87e75f6d"
     },
     {
       "path": "tests/test_align_resources.py",
@@ -3752,6 +3807,11 @@
       "path": "tests/test_allelic_outputs.py",
       "size_bytes": 4438,
       "sha256": "930975247334ce81f3d23c2842aca6b4de506523147dd526506b0cbf93347735"
+    },
+    {
+      "path": "tests/test_allocation_memory_limits.py",
+      "size_bytes": 1389,
+      "sha256": "ce7556ea8912c9864f82cba1bdcb0ca83646bb5e95bf081da7a2ce899c168be2"
     },
     {
       "path": "tests/test_annotated_windows.py",
@@ -3860,8 +3920,8 @@
     },
     {
       "path": "tests/test_completion_cleanup.py",
-      "size_bytes": 6757,
-      "sha256": "023ca8449e0daaa23d003a25ae266f80199d111b6d4146b263a277ca8949e7d4"
+      "size_bytes": 7648,
+      "sha256": "406498d2addd4c9ca4d5d21ea8f6fd625945910fb2e7359f92d83e104e2d3bb2"
     },
     {
       "path": "tests/test_compute_priority.py",
@@ -3892,6 +3952,11 @@
       "path": "tests/test_cpu_executor.py",
       "size_bytes": 10598,
       "sha256": "64b6999438d29b0ccca105a6d7e3b331646b0c9620d60a67a7c9478867bd44d0"
+    },
+    {
+      "path": "tests/test_cpu_prepare_overlap.py",
+      "size_bytes": 13845,
+      "sha256": "4500e3d1bf6d528fe60edd863ce5ed822ce593c03f409b8f9777f946a1240d6f"
     },
     {
       "path": "tests/test_cpu_work_conservation.py",
@@ -3955,8 +4020,8 @@
     },
     {
       "path": "tests/test_fixed_realign_cpu.py",
-      "size_bytes": 6992,
-      "sha256": "27bda8eb097177831354b0bca13dcbba35383c60ea120461567d34733840cafe"
+      "size_bytes": 26017,
+      "sha256": "2802a994d27c1b0f4393959b76647ffe82450d1fc4fbd4333ecc20e030865a49"
     },
     {
       "path": "tests/test_fixed_sample_cpu.py",
@@ -4124,6 +4189,11 @@
       "sha256": "dbef49c9a2946863927e78a061ee189690368da4f9adc865125620bbd012ab3c"
     },
     {
+      "path": "tests/test_illumina_stream_tail.py",
+      "size_bytes": 3961,
+      "sha256": "50bb8bf3415c7765168e9faedcb359b198142ae90015adefe2a04777b5b6271f"
+    },
+    {
       "path": "tests/test_input_manifest.py",
       "size_bytes": 11215,
       "sha256": "2173e3a659400e4bef1de494857884363ff91baf2b877587f09e436ffe8bf7cc"
@@ -4179,6 +4249,11 @@
       "sha256": "0f7930784977551441abc80e512bc2781b399a3dc38a50116b7a062daf4662a2"
     },
     {
+      "path": "tests/test_local_scratch.py",
+      "size_bytes": 13278,
+      "sha256": "7784ad9356362305c37bbeccef64d2b2baec4b21cec13f88e6f0b19dd59b9ec3"
+    },
+    {
       "path": "tests/test_longread_resume_resources.py",
       "size_bytes": 3529,
       "sha256": "fddfa6c204cab16b3152d97ceeee4dea84183568d08b5a5aace442c090223140"
@@ -4212,6 +4287,21 @@
       "path": "tests/test_nas_transfer.py",
       "size_bytes": 20479,
       "sha256": "9e9d7c30a4b7d4ac55c87026e2ff1bca8e5edcf631ecc1bcfbfaff6a61b6ac8f"
+    },
+    {
+      "path": "tests/test_native_illumina_input.py",
+      "size_bytes": 10362,
+      "sha256": "355999460be0b49a7f0a696e19cb3aec37af01360572527208d5ffacb9c0ac98"
+    },
+    {
+      "path": "tests/test_native_output_qc.py",
+      "size_bytes": 5741,
+      "sha256": "a85abadc001c2037f58bfe717ecc27ab351ec74afa287ab2acd56d696d4745fc"
+    },
+    {
+      "path": "tests/test_numa_cpu.py",
+      "size_bytes": 2181,
+      "sha256": "6a6ae20cbc833fb349be931f8ed51138facf665ab1961861966636e85ce91d09"
     },
     {
       "path": "tests/test_output_scan_resources.py",
@@ -4255,8 +4345,13 @@
     },
     {
       "path": "tests/test_pileup_complete.py",
-      "size_bytes": 21467,
-      "sha256": "720f8a552c0eccc76804b8226d5660228e037aea923340dcb461db1fc1bdf681"
+      "size_bytes": 24948,
+      "sha256": "0605fb27cc0ab5d25da01e839fb5239134d05377fba76f9c93dc4e718827c6ac"
+    },
+    {
+      "path": "tests/test_pileup_correlated_codec.py",
+      "size_bytes": 4608,
+      "sha256": "e446eec5d863366e1a06eb0373ec04d970e2f44d9e5ecd98cfb98f9d91c6deee"
     },
     {
       "path": "tests/test_pileup_feature.py",
@@ -4264,9 +4359,19 @@
       "sha256": "48b6b216af18f1ad768fb5eeba19bce043380981f6f9497341a6c4d09a6dd73b"
     },
     {
+      "path": "tests/test_pileup_gather.py",
+      "size_bytes": 1767,
+      "sha256": "aca13f47b0baf8d7746da3a0ae52849f8dea4c76e3e298fffc6848be71fe32a5"
+    },
+    {
       "path": "tests/test_pileup_native.py",
       "size_bytes": 8680,
       "sha256": "83dbcc76e30c4c36492e0d7b96db9a64385d64cb20da9f5e14c4cad5f8ba584f"
+    },
+    {
+      "path": "tests/test_pileup_storage.py",
+      "size_bytes": 6326,
+      "sha256": "fb9b42f35cb632405a65f74681e2b7f0d86d0b056d168f9ac07d64ac6c4feb95"
     },
     {
       "path": "tests/test_pilot_contracts.py",
@@ -4292,6 +4397,11 @@
       "path": "tests/test_pool_leases.py",
       "size_bytes": 2013,
       "sha256": "9dc39ab712944444253677a79dac111cb00352ac5a07a900596477f54eb26be5"
+    },
+    {
+      "path": "tests/test_pool_observations.py",
+      "size_bytes": 7435,
+      "sha256": "bf423a83f9e9877667bf5c4243a4ceb255c10fd43abb87d3eaf4589fbc1a36ee"
     },
     {
       "path": "tests/test_pool_snapshot.py",
@@ -4445,8 +4555,8 @@
     },
     {
       "path": "tests/test_restore_duplicate_flags.py",
-      "size_bytes": 2157,
-      "sha256": "d98b3de6c4e19e557363b631310db9cd97f7b3c5d72fc6104283b25946717cfe"
+      "size_bytes": 9403,
+      "sha256": "af3c6b607859db7428229fb4404d34ba8a8456888729f4d451a04e94447b28f0"
     },
     {
       "path": "tests/test_rna_cache_contract.py",
@@ -4559,14 +4669,24 @@
       "sha256": "5abddf9917ef09235b66f180659e83b93d1b49a14cdf9d8d223ad20859e5529f"
     },
     {
+      "path": "tests/test_sequence_chunk_qc.py",
+      "size_bytes": 2409,
+      "sha256": "814fdeceed69535580291ca505740a87c4e63002e2d9ee11566613b903ac59b4"
+    },
+    {
       "path": "tests/test_sequence_mode.py",
       "size_bytes": 15067,
       "sha256": "07599e4b27e6f6433502c297029669669c9bc03d6d11d61b767c470a3e586dad"
     },
     {
       "path": "tests/test_sequence_only.py",
-      "size_bytes": 6508,
-      "sha256": "a2d04986f5724a6b66578d69d1e793763e0279ff9a33ed8ff94fd742a7a18e10"
+      "size_bytes": 9108,
+      "sha256": "4b080f7565e5ccb539ed392860f073b007d9e63fd0bf26642ab84ea0142c1d78"
+    },
+    {
+      "path": "tests/test_shared_fastq.py",
+      "size_bytes": 12881,
+      "sha256": "f852e0d1fbe76ad428c65241f7acbc85956bcbaef3e054fe61d69a500b6e91df"
     },
     {
       "path": "tests/test_shared_rna_helpers.py",
@@ -4697,6 +4817,11 @@
       "path": "tests/test_vcf_pipeline_io.py",
       "size_bytes": 2874,
       "sha256": "dadccabd0f47e7074b67cf48117353e317ba976ed7a7ecca12aea8e3f4a309e6"
+    },
+    {
+      "path": "tests/test_verified_index_memory.py",
+      "size_bytes": 2663,
+      "sha256": "66428c62c0db4ec3c805c9246ad8518a2b3c8f9210c530bd4c400fe78ae54543"
     },
     {
       "path": "tests/test_watchdog_owner.py",
@@ -5144,6 +5269,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-11-24T18:32:40.523747+09:00",
-  "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음."
+  "updated_at": "2026-12-02T12:04:05.592976+09:00",
+  "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
+  "last_storage_update": "float_dictionary_v1"
 }

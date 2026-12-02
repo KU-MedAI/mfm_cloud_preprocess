@@ -23,8 +23,9 @@ class _Replay:
         return bytes(data)
 
 class _Mirror:
-    def __init__(self,path,stop):
-        self.path=path;self.stop=stop;self.queue=Queue(2);self.error=None
+    def __init__(self,path,stop,*,queue_capacity=2):
+        if queue_capacity<1:raise ValueError('FIFO queue 용량은 양수여야 함')
+        self.path=path;self.stop=stop;self.queue=Queue(queue_capacity);self.error=None
         self.thread=Thread(target=self._run,daemon=True);self.thread.start()
     def _run(self):
         fd=None

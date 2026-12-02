@@ -24,7 +24,8 @@ def fingerprint(path):
 
 def implementation_digest():
     base = Path(__file__).resolve().parents[1]
-    sources = [base / 'personal_realign.py', *sorted((base / 'realign').glob('*.py'))]
+    sources = [base / 'personal_realign.py', *sorted((base / 'realign').glob('*.py')),
+               *sorted((base / 'native').glob('illumina_input.cpp'))]
     digest = hashlib.sha256()
     for path in sources:
         digest.update(str(path.relative_to(base)).encode())

@@ -198,6 +198,24 @@ def bwa_mem2_index_files(prefix: Path) -> list[Path]:
             (".0123", ".amb", ".ann", ".bwt.2bit.64", ".pac")]
 
 
+def _bwa_mem2_index_identity(reference: Path, index_root: Path):
+    fingerprint = reference_fingerprint(reference)
+    key = hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode()).hexdigest()[:24]
+    return fingerprint, index_root / key
+
+
+def bwa_mem2_index_ready_hint(reference: Path, index_root: Path) -> bool:
+    """실행 순서용 힌트임. 실제 사용은 기존 잠금/지문 검증을 거침."""
+    fingerprint, cache_dir = _bwa_mem2_index_identity(reference, index_root)
+    try:
+        metadata = json.loads((cache_dir / 'complete.json').read_text())
+        return (metadata.get('reference') == fingerprint and all(
+            p.is_file() and p.stat().st_size > 0
+            for p in bwa_mem2_index_files(cache_dir / 'reference')))
+    except (OSError, ValueError, TypeError, AttributeError):
+        return False
+
+
 def ensure_bwa_mem2_index(reference: Path, *, bwa_mem2: str, index_root: Path,
                           log: BinaryIO, resource_output: Path | None = None,
                           address_space_bytes: int = 0) -> dict[str, Any]:
@@ -207,9 +225,7 @@ def ensure_bwa_mem2_index(reference: Path, *, bwa_mem2: str, index_root: Path,
     only after every component has been moved under the shared cache prefix.
     """
     require_executable(bwa_mem2, "BWA-MEM2")
-    fingerprint = reference_fingerprint(reference)
-    key = hashlib.sha256(json.dumps(fingerprint, sort_keys=True).encode()).hexdigest()[:24]
-    cache_dir = index_root / key
+    fingerprint, cache_dir = _bwa_mem2_index_identity(reference, index_root)
     cache_dir.mkdir(parents=True, exist_ok=True)
     prefix = cache_dir / "reference"
     complete = cache_dir / "complete.json"
