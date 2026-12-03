@@ -14,8 +14,10 @@ def flags(config,cpus=None,memory=None,time=None):
 def commands(config,root,config_path,batch_path,count):
     root=Path(root);state=Path(config['state_root']);log=state/'slurm_logs'
     common=[str(root/('run_handoff.sh' if (root/'09_personal_fasta.sh').is_file() else 'run_pipeline.sh')),'--effective-config',str(config_path),'--selection',str(batch_path)]
+    # 보조 작업은 1CPU이므로 고정 샘플 예산도 실제 할당에 맞춤.
+    auxiliary=['--sample-cpus','1','--local-jobs','1']
     prep=['sbatch',*flags(config,1,'16G','08:00:00'),'--job-name=mfm_prepare','--output='+str(log/'prepare_%j.log'),
-       '--wrap='+shlex.join(['bash',str(root/('run_handoff.sh' if (root/'09_personal_fasta.sh').is_file() else 'run_pipeline.sh')),'prepare','--effective-config',str(config_path),'--selection',str(batch_path)])]
+       '--wrap='+shlex.join(['bash',str(root/('run_handoff.sh' if (root/'09_personal_fasta.sh').is_file() else 'run_pipeline.sh')),'prepare','--effective-config',str(config_path),'--selection',str(batch_path),*auxiliary])]
     array=['sbatch',*flags(config),'--job-name=mfm_samples','--array=0-'+str(count-1)+'%'+str(config['slurm']['concurrency']),
       '--dependency=afterok:PREP_JOB_ID','--kill-on-invalid-dep=yes','--output='+str(log/'sample_%A_%a.log'),
       '--wrap='+shlex.join(['bash',str(root/'slurm/sample_task.sh'),str(config_path),str(batch_path)])]
@@ -25,7 +27,7 @@ def commands(config,root,config_path,batch_path,count):
         array.insert(1,'--gpus-per-task='+str(count_gpu))
     finish=['sbatch',*flags(config,1,'4G','04:00:00'),'--job-name=mfm_summary','--dependency=afterany:ARRAY_JOB_ID',
        '--output='+str(log/'summary_%j.log'),'--wrap='+shlex.join(['bash',str(root/('run_handoff.sh' if (root/'09_personal_fasta.sh').is_file() else 'run_pipeline.sh')),'finish',
-         '--effective-config',str(config_path),'--selection',str(batch_path)])]
+         '--effective-config',str(config_path),'--selection',str(batch_path),*auxiliary])]
     return [prep,array,finish]
 
 def submit(config,root,config_path,batch_path,count,dry_run=False):

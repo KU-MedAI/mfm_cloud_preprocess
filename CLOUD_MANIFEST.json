@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 2687,
-      "sha256": "331947943d7388dc96fb2d83461e3995d374d82588ce40931726ee351b49c1da"
+      "size_bytes": 6499,
+      "sha256": "07a13ce9eaacc3d8daf946588e36b12c1b183b11d9d2dd45d3a8b7b19bb37a2c"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -1085,8 +1085,8 @@
     },
     {
       "path": "handoff/slurm.py",
-      "size_bytes": 3194,
-      "sha256": "28cf1276fd7585696f5ba2dcc9cb5c55a2e1eeb22f576028830682c7f229ad08"
+      "size_bytes": 3357,
+      "sha256": "c8138c61339ade6c620b8915e644454ac9cba8767c90574c2e02c11e72d071b2"
     },
     {
       "path": "handoff/stage_resources.py",
@@ -4699,6 +4699,11 @@
       "sha256": "fc1dd5604625dc3c7dacc3b53589683d454ad672ba99ae936b2edcce09c4e556"
     },
     {
+      "path": "tests/test_slurm_resources.py",
+      "size_bytes": 3071,
+      "sha256": "53d1df6fb9a0f2d7477a8b0a82d19eb55d9956a875463dd46f860f41501c1eb3"
+    },
+    {
       "path": "tests/test_stage01_rna_defer.py",
       "size_bytes": 5722,
       "sha256": "441303575aaaf0f9a0ccc79a8f03350e6a08ed4ba22fbf0c32ac618efac8b50d"
@@ -5269,7 +5274,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-02T12:04:05.592976+09:00",
+  "updated_at": "2026-12-03T16:07:36.428269+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }
