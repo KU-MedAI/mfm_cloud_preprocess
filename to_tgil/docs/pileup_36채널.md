@@ -9,6 +9,17 @@ HAP 재정렬이 필요한 실행의 고정 CPU 배분은 [고정 16CPU 재정�
 - 그림은 개요 4장과 [전체 36채널의 상세 그림 18장](#feature-atlas)으로 구성함. 개요는 8-read/3-read, 상세는 별도의 12-read/8-read 예시임. 모든 수치는 실제 계산 코드·HTSlib 검증 경로로 확인한 교육용 합성값이며 실제 donor의 측정값이 아님.
 - 채널 번호는 **0부터 시작하는 배열 열 번호**임. 숫자 0의 해석에는 depth·좌표·BAF 보조 배열이 필요함.
 
+
+## 36채널 한 장 요약
+
+![전체 36채널의 번호·계산식·합성 예시를 한 장으로 정리한 그림](figures/pileup36_overview.png)
+
+[PNG 원본](figures/pileup36_overview.png) · [PPT 한 장 다운로드](figures/pileup36_overview.pptx)
+
+- 공통 18개·HP1 9개·HP2 9개를 한 장에서 비교하며 채널 번호는 0–35임.
+- 이 그림은 염기 관측 8개와 해당 위치를 결실로 통과하는 read 1개, 총 9개의 합성 read를 사용함(`D=8`, `S=1`). 같은 위치 뒤의 삽입·결실 사건도 함께 넣은 예시임.
+- 아래 개별 그림의 8-read/3-read 예시와 구성·indel 수치가 다르므로 각 예시를 구분해 읽음. 실제 donor 측정값이 아님.
+
 ## 1. Readset과 달라지는 부분
 
 | 구분 | Readset sequence (`full`) | Pileup tensor (`pileup_feature`) |
