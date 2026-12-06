@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # NAS3에서 전용 키·서버 목록을 준비하고 기존 비밀번호로 공개키만 등록함.
 set -euo pipefail
+trap 'echo "[중지] 키·서버 목록을 보존합니다. 같은 setup 명령으로 재개할 수 있습니다." >&2; exit 130' INT
 umask 077
 CODE_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+source "$CODE_ROOT/scripts/azure_nas_ssh.sh"
 NAS_DIR=/NFS_DATA3/mfm_data/_transfer_lists/261207_azure
 NAS_KEY="$HOME/.ssh/mfm_azure_nas"
 [[ $# -le 1 ]] || { echo '사용법: bash scripts/setup_azure_nas.sh [4번VM공인IP]' >&2; exit 2; }
@@ -59,16 +61,12 @@ with table.open() as stream:
     print(stream.read(), end='')
 PY
 # SSH 명령이 입력 목록을 소비하지 않도록 별도 FD를 사용함.
+MFM_REGISTRATION_FAILED=()
 while IFS=$'\t' read -r node host user port <&3; do
-  printf '\n[%s] %s@%s에 공개키 등록. 요청 시 기존 VM 비밀번호를 입력하세요.\n' "$node" "$user" "$host"
-  ssh-copy-id -i "$NAS_KEY.pub" -p "$port" "$user@$host"
-  ACTUAL_HOST=$(ssh -i "$NAS_KEY" -p "$port" -o IdentitiesOnly=yes -o BatchMode=yes "$user@$host" 'hostname -s')
-  EXPECTED_HOST="mfm-wgsonly$((10#${node#node_}))"
-  [[ "$ACTUAL_HOST" == "$EXPECTED_HOST" ]] || {
-    echo "[오류] $node의 실제 호스트가 다릅니다: $ACTUAL_HOST" >&2; exit 1;
-  }
-  ssh -t -i "$NAS_KEY" -p "$port" -o IdentitiesOnly=yes -o BatchMode=yes "$user@$host" \
-    'if ! command -v rsync >/dev/null; then sudo apt-get update && sudo apt-get install -y rsync; fi'
+  if ! register_azure_nas_node "$node" "$host" "$user" "$port" "$NAS_KEY"; then
+    MFM_REGISTRATION_FAILED+=("$node")
+    echo '[계속] 다음 서버 등록을 진행합니다.'
+  fi
 done 3< <(python3 - "$NAS_DIR/sources.tsv" <<'PY'
 import csv, sys
 with open(sys.argv[1]) as stream:
@@ -77,6 +75,12 @@ with open(sys.argv[1]) as stream:
             print('\t'.join(row[key] for key in ['node','host','user','port']))
 PY
 )
-bash "$NAS_DIR/NAS_azure_pull.sh" --check
-printf '\n준비 완료. NAS3에서 다음 명령으로 자동 수신을 시작하세요.\n'
+if ((${#MFM_REGISTRATION_FAILED[@]})); then
+  printf '\n[등록 보류] %s\n' "${MFM_REGISTRATION_FAILED[*]}"
+fi
+if ! bash "$NAS_DIR/NAS_azure_pull.sh" --check; then
+  echo '[확인 필요] 접속 실패 노드가 있습니다. 자동 수신은 나머지 서버를 조회하며 실패한 노드는 재시도합니다.'
+fi
+printf '\n수신 스크립트 준비 완료. 위의 등록 보류·접속 실패 여부를 확인하세요.\n'
+printf 'NAS3에서 다음 명령으로 자동 수신을 시작하세요.\n'
 printf 'tmux new-session -s mfm_azure_pull "bash %s/NAS_azure_pull.sh"\n' "$NAS_DIR"

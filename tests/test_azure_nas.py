@@ -144,3 +144,43 @@ def test_setup_shell_syntax_and_receiver_help():
                             capture_output=True,text=True,timeout=20)
     assert result.returncode == 0, result.stderr
     assert '--check' in result.stdout and '--remove-source' not in result.stdout
+
+
+@pytest.mark.parametrize('failure', ['', 'copy', 'auth', 'host', 'rsync'])
+def test_registration_limits_connections_and_reports_failures(tmp_path, failure):
+    calls = tmp_path/'calls.jsonl'
+    # 실제 Bash 함수를 실행하고 외부 SSH만 모의하여 실패 흐름을 확인함.
+    shell = r'''
+set -euo pipefail
+source "$1"
+LOG=$2
+FAILURE=$3
+ssh-copy-id() {
+  printf 'copy %s\n' "$*" >> "$LOG"
+  [[ "$FAILURE" != copy ]]
+}
+ssh() {
+  printf 'ssh %s\n' "$*" >> "$LOG"
+  if [[ ${*: -1} == 'hostname -s' ]]; then
+    [[ "$FAILURE" != auth ]] || return 255
+    if [[ "$FAILURE" == host ]]; then printf 'wrong-host\n'; else printf 'mfm-wgsonly2\n'; fi
+  else
+    [[ "$FAILURE" != rsync ]]
+  fi
+}
+if register_azure_nas_node node_02 192.0.2.2 azureuser 22 /unused/key; then
+  printf 'TEST_SUCCESS\n'
+else
+  printf 'TEST_DEFERRED\n'
+fi
+printf 'NEXT_NODE_REACHED\n'
+'''
+    result = subprocess.run(['bash','-c',shell,'registration',str(ROOT/'scripts/azure_nas_ssh.sh'),
+                             str(calls),failure],capture_output=True,text=True,timeout=10)
+    assert result.returncode == 0, result.stderr
+    assert 'NEXT_NODE_REACHED' in result.stdout
+    assert ('TEST_SUCCESS' if not failure else 'TEST_DEFERRED') in result.stdout
+    recorded = calls.read_text().splitlines()
+    assert len(recorded) == {'':3,'copy':1,'auth':2,'host':2,'rsync':3}[failure]
+    assert all('ConnectTimeout=10' in line and 'ConnectionAttempts=1' in line for line in recorded)
+    assert all('ServerAliveInterval=15' in line and 'ServerAliveCountMax=2' in line for line in recorded)
