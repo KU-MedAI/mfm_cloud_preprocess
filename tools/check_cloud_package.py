@@ -31,6 +31,8 @@ REQUIRED = {
     'tools/file_inventory.py',
     'handoff/archive_receipt.py', 'handoff/nas_transfer.py',
     'tools/nas_transfer.py', 'tools/pull_completed.py', 'docs/NAS_수동이관.md',
+    'tools/pull_azure_completed.py', 'scripts/setup_azure_nas.sh',
+    'examples/azure_nas/sources.tsv', 'docs/Azure_NAS자동수신.md',
 }
 
 

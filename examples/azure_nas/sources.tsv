@@ -1,0 +1,9 @@
+node	host	user	port
+node_01	72.155.72.111	azureuser	22
+node_02	4.230.8.106	azureuser	22
+node_03	72.155.72.105	azureuser	22
+node_04		azureuser	22
+node_05	4.190.160.174	azureuser	22
+node_06	4.190.161.253	azureuser	22
+node_07	40.81.188.114	azureuser	22
+node_08	4.190.162.61	azureuser	22

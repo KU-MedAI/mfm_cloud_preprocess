@@ -113,9 +113,19 @@ def pull_once(args):
     return True
 
 
+def cooperative_pull_once(args):
+    """여러 송신원이 같은 목적지를 사용하되 복사·검증·확인은 한 번에 하나만 수행함."""
+    with (Path(args.destination).resolve()/'.nas_pull.lock').open('a+') as lock:
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError:
+            log('다른 송신원의 NAS 수신 중. 다음 조회에서 다시 확인함.');return False
+        return pull_once(args)
+
+
 def run(args):
     while True:
-        try:received=pull_once(args)
+        try:
+            received=cooperative_pull_once(args) if getattr(args,'cooperative_lock',False) else pull_once(args)
         except subprocess.CalledProcessError as error:
             if not args.watch:raise
             log('접속/전송 실패. '+str(args.poll_interval)+'초 후 같은 작업을 다시 확인함.')
@@ -139,6 +149,7 @@ def main():
     parser.add_argument('--batch')
     parser.add_argument('--remove-source',action='store_true')
     parser.add_argument('--watch',action='store_true',help='새 완료본을 반복 조회하며 10명 미만도 수신함')
+    parser.add_argument('--cooperative-lock',action='store_true',help='다른 송신원과 목적지를 공유하며 수신 중에만 공통 잠금을 보유함')
     parser.add_argument('--poll-interval',type=int,default=300,help='대기/접속 실패 후 재조회 간격(초), 기본300')
     args=parser.parse_args()
     if not 1<=args.batch_size<=10:parser.error('--batch-size는1~10이어야 함')
@@ -155,7 +166,11 @@ def main():
     if args.watch:
         args.ssh.extend(['-o','BatchMode=yes','-o','ConnectTimeout=15',
                          '-o','ServerAliveInterval=30','-o','ServerAliveCountMax=3'])
-    with (root/'.nas_pull.lock').open('a+') as lock:
+    lock_name='.nas_pull.lock'
+    if args.cooperative_lock:
+        key=hashlib.sha256((args.source+'\n'+args.source_config).encode()).hexdigest()[:20]
+        lock_name='.nas_source_'+key+'.lock'
+    with (root/lock_name).open('a+') as lock:
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         except BlockingIOError:parser.error('이 NAS 경로에서 이미 수신 도구가 실행 중임')
         if args.watch:log('자동 수신 시작. 새 완료본이 없으면 '+str(args.poll_interval)+'초 후 재조회함.')

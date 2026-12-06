@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 11710,
-      "sha256": "4c4e407d73db36e3d8c8e33df71b267605eddf7db2fa4cbf7e16a4ec4193e2c5"
+      "size_bytes": 12092,
+      "sha256": "c6094c03b829046cdaec8e876ca15c007a10323c99b7701a5e6ebc81f7a25e51"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -424,14 +424,19 @@
       "sha256": "289dfe6bf8b3f1eff6a008464673f562a5fe39ed199dd0364036b7ba1f219ac3"
     },
     {
+      "path": "docs/Azure_NAS자동수신.md",
+      "size_bytes": 7029,
+      "sha256": "d0f7940ccf223c7ad0f7b0b7b1d666a031df9d73acecab652ed26a2501836fd3"
+    },
+    {
       "path": "docs/Docker_실행.md",
       "size_bytes": 12485,
       "sha256": "0f28de14788daaa8f0ecdd84947ddc16eafa8023092f64e6e460dc503ed642d5"
     },
     {
       "path": "docs/NAS_수동이관.md",
-      "size_bytes": 7457,
-      "sha256": "d9a0b8100390c5c234bcb4d2225660394ccf2345e89dc01493be033c54413edb"
+      "size_bytes": 7744,
+      "sha256": "240e4bf5e779b4fce3facbd2e2cd9a57248d78e4d7121145a8c451ff11d47aa1"
     },
     {
       "path": "docs/QC_근거와_보수성.md",
@@ -862,6 +867,11 @@
       "path": "examples/assembly_direct_sample_manifest.tsv",
       "size_bytes": 1174,
       "sha256": "15dc21ad17292d372154850602a7440b4bfc91dbd7bc6e15054332ea9b208223"
+    },
+    {
+      "path": "examples/azure_nas/sources.tsv",
+      "size_bytes": 284,
+      "sha256": "470ae04b50d837d0c3145dea8d51be15beb3b90cfb0ec4043756b5335e43f93e"
     },
     {
       "path": "examples/azure_three_nodes/config.json",
@@ -2619,6 +2629,11 @@
       "sha256": "2ef405c7f4257d15ae1d929bef00c7ce40a7a9edaf625927cd959d605ee7de51"
     },
     {
+      "path": "scripts/setup_azure_nas.sh",
+      "size_bytes": 4054,
+      "sha256": "1e0d5b62b912468591aa4b019e01f71792be7c1a509ab6e64ceef0cfc21228a2"
+    },
+    {
       "path": "scripts/setup_azure_scratch.sh",
       "size_bytes": 2568,
       "sha256": "c0c43c3b9b5ea76ebac784613a5791a80b4c29473c31a4a8b4c7b713d87cdba6"
@@ -3864,6 +3879,11 @@
       "sha256": "c62e1b258c0cdaf321fb651cfff2b9c2d4e03d259357818de20b269f0ba6c737"
     },
     {
+      "path": "tests/test_azure_nas.py",
+      "size_bytes": 6354,
+      "sha256": "5501dd56939975e38f9d348a4891f89e9c37a4ce6a610fd866e5916342d99bcf"
+    },
+    {
       "path": "tests/test_azure_scratch.py",
       "size_bytes": 3444,
       "sha256": "2e983e52aabf5210c0dff37d6bd61d8760705281693713119c12f84ae704bfc4"
@@ -4920,8 +4940,8 @@
     },
     {
       "path": "tools/check_cloud_package.py",
-      "size_bytes": 6068,
-      "sha256": "cd902285c585db26bbf29871de0aad2dcc7bad018d56bf50f346b847abe1cdce"
+      "size_bytes": 6206,
+      "sha256": "057523fef8b9f6f177491d1f9f80600f8bb4695704b94618db9670ed06dd4f11"
     },
     {
       "path": "tools/check_model_input.py",
@@ -4959,9 +4979,14 @@
       "sha256": "0a7e1249ebdacd11cb00d04ea42d6f8c2d991a6d49cd26eed84dce8944ccc90c"
     },
     {
+      "path": "tools/pull_azure_completed.py",
+      "size_bytes": 9019,
+      "sha256": "c3979692127b4e94fe53b3a9af5091b7c3b407876007128ddb8d291476814a12"
+    },
+    {
       "path": "tools/pull_completed.py",
-      "size_bytes": 9272,
-      "sha256": "f4345cfe369871b246d21a194f63d5d56fe2ee76dc5faa1c64a639b79a8c33bd"
+      "size_bytes": 10178,
+      "sha256": "7debb740d7981ab02701980378aa33a1f02d48ff44b118d9ae235e444f11468b"
     },
     {
       "path": "tools/rebalance_realign.py",
@@ -5324,7 +5349,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-07T04:31:07.023969",
+  "updated_at": "2026-12-07T04:58:17.363108+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }

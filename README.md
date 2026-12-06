@@ -58,6 +58,8 @@ SSH 종료 후에도 계속 실행하려면 위 명령을 `nohup bash mfm_azure/
 
 배정/설정만 확인하려면 끝에 `--plan`을 붙임. 이 모드는 호스트 적합성을 검사하지 않고 설치·다운로드·전처리도 실행하지 않음. [배정 목록](examples/azure_three_nodes/samples.tsv)과 [공통 설정](examples/azure_three_nodes/config.json)을 함께 제공함. NAS 전송·VM 자동 종료/할당 해제는 이 명령의 범위에 포함하지 않음.
 
+**NAS3 자동 수신:** 별도 NAS3 터미널에서 `bash scripts/setup_azure_nas.sh`로 전용 키·8대 접속을 준비한 뒤 안내되는 `NAS_azure_pull.sh`를 tmux에서 실행함. 한 명씩 최종QC 완료본만 수신·전파일 검증하며 Azure 결과는 보존함. [NAS3 실행 명령과 기존 B200 수신 병행 방법](docs/Azure_NAS자동수신.md)을 참조함.
+
 ## Docker 실행
 
 Docker 엔진이 설치된 VM에서 실행함.
