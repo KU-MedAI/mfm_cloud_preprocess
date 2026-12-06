@@ -7,8 +7,8 @@ mfm_memory_profile_init() {
   fi
   local requested available reserve_default
   requested=$(printf '%s' "$MFM_MEMORY_PROFILE_REQUESTED" | tr '[:upper:]' '[:lower:]' | tr -d ' ')
-  case "$requested" in auto|balanced|high) ;; *)
-    echo "[FATAL] MFM_MEMORY_PROFILE must be auto|balanced|high: $requested" >&2; return 1 ;;
+  case "$requested" in auto|balanced|high|low) ;; *)
+    echo "[FATAL] MFM_MEMORY_PROFILE must be auto|balanced|high|low: $requested" >&2; return 1 ;;
   esac
   if [[ -n "${MFM_MEMORY_AVAILABLE_GIB_OVERRIDE:-}" ]]; then
     available=$MFM_MEMORY_AVAILABLE_GIB_OVERRIDE
@@ -39,6 +39,9 @@ mfm_memory_profile_init() {
     MFM_RNA_SAMPLE_MEMORY_GIB_DEFAULT=64
     reserve_default=$((available / 5)); (( reserve_default >= 256 )) || reserve_default=256
   else
+    if [[ "$MFM_MEMORY_PROFILE_RESOLVED" == low ]]; then
+      MFM_TRACE_PREFETCH_RECORDS=${MFM_TRACE_PREFETCH_RECORDS:-16384}
+    fi
     MFM_SORT_MEM_DEFAULT=2G
     MFM_STAGE04_MARKDUP_HEAP_GB_DEFAULT=16
     MFM_RNA_MARKDUP_HEAP_GB_DEFAULT=8
@@ -51,6 +54,19 @@ mfm_memory_profile_init() {
     MFM_WGS_HAP_MEMORY_GIB_DEFAULT=96
     MFM_RNA_SAMPLE_MEMORY_GIB_DEFAULT=48
     reserve_default=$((available / 5)); (( reserve_default >= 16 )) || reserve_default=16
+  fi
+  if [[ "$MFM_MEMORY_PROFILE_RESOLVED" == low ]]; then
+    MFM_SORT_MEM_DEFAULT=512M
+    MFM_STAGE04_MARKDUP_HEAP_GB_DEFAULT=8
+    MFM_RNA_MARKDUP_HEAP_GB_DEFAULT=4
+    MFM_TRACE_PREFETCH_RECORDS=${MFM_TRACE_PREFETCH_RECORDS:-16384}
+    export MFM_STAR_READ_BUFFER_BYTES=${MFM_STAR_READ_BUFFER_BYTES:-4194304}
+    export MFM_STAR_BAM_SORT_MEMORY_BYTES=${MFM_STAR_BAM_SORT_MEMORY_BYTES:-2147483648}
+    export RNA_STAR_INDEX_HAP_JOBS=1 RNA_ALIGN_HAP_JOBS=1 RNA_MARKDUP_HAP_JOBS=1 RNA_COVERAGE_HAP_JOBS=1
+    export RNA_PIPELINE_OVERLAP=0
+    export RNA_MARKDUP_HEAP_GB=${RNA_MARKDUP_HEAP_GB:-4}
+    export RNA_ALLELIC_BATCH_SIZE=${RNA_ALLELIC_BATCH_SIZE:-5000}
+    export MFM_HAP_PARALLEL_ALLOWED=0 MFM_BWA_INDEX_HAP_JOBS=1
   fi
   (( reserve_default < available )) || reserve_default=$((available / 4))
   (( reserve_default >= 1 )) || reserve_default=1

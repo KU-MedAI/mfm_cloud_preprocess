@@ -29,6 +29,10 @@ jobs:
             --target azure_poc --sample HG00308 \
             --config /opt/mfm/docker/config.pileup.example.json \
             --sample-cpus 2 --cpu-pool-limit 2 --local-jobs 1
+          docker run --rm --cpus 2 mfm-preprocess:ci dry-run \
+            --lab tgil --batch 002 --sample NA18502 \
+            --config /opt/mfm/docker/config.low64.example.json \
+            --sample-cpus 2 --cpu-pool-limit 2 --local-jobs 1
       - name: 컨테이너 내부 소형 WGS·RNA 검사
         run: |
           docker run --rm --cpus 2 \

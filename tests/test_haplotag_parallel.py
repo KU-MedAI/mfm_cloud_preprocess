@@ -112,6 +112,31 @@ class ParallelHaplotagTest(unittest.TestCase):
         pysam.index(str(cram))
         self.compare(cram)
 
+    def test_low_64GiB의_병렬2개상한과_실제직렬결과동등(self):
+        gib=1024**3
+        baseline=self.root/'baseline.bam';baseline_tags=self.root/'baseline.tags.tsv.gz'
+        with patch.dict(os.environ, MFM_HAPLOTAG_CPU_BUDGET='1'):
+            run_whatshap(self.config,'S',self.bam,self.vcf,self.ref,baseline,baseline_tags)
+        pool=self.root/'pool';(pool/'leases').mkdir(parents=True);(pool/'waiters').mkdir()
+        lease=pool/'leases/own.json'
+        lease.write_text(json.dumps({'cpus':16,'total_cpus':16,'memory_bytes':52*gib,'manager_pid':os.getpid()}))
+        env=dict(MFM_HAPLOTAG_CPU_BUDGET='16',MFM_CPU_POOL_LEASE_FILE=str(lease),
+                 MFM_MEMORY_PROFILE='low',MFM_MEMORY_PROFILE_RESOLVED='low',MFM_RAM_LIMIT_BYTES=str(64*gib))
+        output=self.root/'low.bam';tags=self.root/'low.tags.tsv.gz'
+        with patch.dict(os.environ,env):
+            run_whatshap(self.config,'S',self.bam,self.vcf,self.ref,output,tags)
+            self.assertEqual(ChromosomeBudget(16,22).memory_slots,2)
+        with pysam.AlignmentFile(baseline) as first,pysam.AlignmentFile(output) as second:
+            self.assertEqual([r.to_string() for r in first],[r.to_string() for r in second])
+        with gzip.open(baseline_tags,'rb') as first,gzip.open(tags,'rb') as second:
+            self.assertEqual(first.read(),second.read())
+        report=json.loads(next((self.root/'parallel_haplotag').glob('*/execution.json')).read_text())
+        self.assertEqual(report['jobs'],2)
+        self.assertLessEqual(report['peak_concurrent'],2)
+        with patch.dict(os.environ,dict(MFM_MEMORY_PROFILE='low',MFM_MEMORY_PROFILE_RESOLVED='low',
+                                      MFM_RAM_LIMIT_BYTES=str(64*gib)),clear=True):
+            self.assertEqual(ChromosomeBudget(16,22).capacity(True),2)
+
     def test_failure_preserves_partial_outputs_and_does_not_publish(self):
         output = self.root / "output.bam"
         part = Path(str(output) + ".part")

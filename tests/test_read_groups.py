@@ -42,6 +42,15 @@ class Tests(unittest.TestCase):
     def test_없는배치거부(self):
         with self.assertRaises(ValueError):read_groups.plans('tgil','long_read','999',self.config)
 
+    def test_일반프로파일의_기존전체예약판정보존(self):
+        self.config['pipeline_env']['MFM_MEMORY_PROFILE']='balanced'
+        self.config['pipeline_env']['MFM_LONGREAD_MEMORY_MODEL']='legacy'
+        with patch('handoff.read_groups.effective_memory',return_value=64*1024**3), \
+                patch('handoff.read_groups.starting_memory',return_value=4*1024**3):
+            item=read_groups.plans('medai','long_read','001',self.config)[0]
+        self.assertEqual(item['rows'],[])
+        self.assertEqual(len(item['blocked']),89)
+
     def test_기존셸진입점으로run전달(self):
         self.config['pipeline_env']['MFM_LONGREAD_MEMORY_MODEL']='legacy'
         items=read_groups.plans('medai','long_read','001',self.config)

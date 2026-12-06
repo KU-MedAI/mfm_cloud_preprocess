@@ -245,7 +245,9 @@ def ensure_bwa_mem2_index(reference: Path, *, bwa_mem2: str, index_root: Path,
             build_dir = Path(tempfile.mkdtemp(prefix=".build.", dir=cache_dir))
             temporary_prefix = build_dir / "reference"
             try:
-                command = [bwa_mem2, "index", "-p", str(temporary_prefix), str(reference)]
+                from integrate_wgs_rna.low_memory import index_builder
+                builder=index_builder()
+                command = [str(builder or bwa_mem2), "index", "-p", str(temporary_prefix), str(reference)]
                 if resource_output is not None:
                     command = [sys.executable, str(Path(__file__).resolve().parents[2] / 'scripts/resource_runner.py'),
                                '--output', str(resource_output), '--address-space-bytes', str(address_space_bytes),
@@ -622,6 +624,11 @@ def transcode_aligned_source(row: dict[str, str], output: Path, *, samtools: str
     total = cpu_budget()
     budget = WorkerBudget(total, total, True)
     budget.base_memory = 64 * 1024**3
+    from integrate_wgs_rna.low_memory import enabled as low_memory_enabled
+    if low_memory_enabled():
+        from integrate_wgs_rna.prepare_memory import transcode_plan
+        planned_sort_threads = min(sort_threads, max(0, (total - 2) // 2))
+        budget.base_memory = transcode_plan(total, planned_sort_threads, sort_memory)['reservation_bytes']
     from integrate_wgs_rna.gpu_bam_io import enabled as gpu_io_enabled
     gpu_io = gpu_io_enabled()
     minimum = 6 if gpu_io else 1

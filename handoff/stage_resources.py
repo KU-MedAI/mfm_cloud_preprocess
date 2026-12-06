@@ -57,6 +57,9 @@ def longread_memory_plan(row, config=None):
 
 def starting_memory(row,config=None):
     """시작단계만예약하고다음단계는공유풀에서다시확보함."""
+    from integrate_wgs_rna.low_memory import starting_memory as low_entry
+    entry=low_entry(row,config or {})
+    if entry is not None:return entry
     from .sequence_mode import selected,needs_wgs
     if selected(config or {},row) and not needs_wgs(config or {},row):return 20*GIB
     plan=longread_memory_plan(row,config)

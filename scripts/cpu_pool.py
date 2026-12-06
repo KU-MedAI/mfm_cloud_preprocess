@@ -43,6 +43,9 @@ def lock_pool(handle):
 
 def stage_memory(branch: str, stage: str) -> int:
     """단계 시작 전 예상 RAM을 예약한다. compact 세부 예측은 입력 준비 후 갱신한다."""
+    from integrate_wgs_rna.low_memory import enabled,stage_memory as low_entry
+    if enabled() and branch.upper() in {'WGS','RNA'}:
+        return low_entry(branch,stage,int(os.environ.get('MFM_SAMPLE_CPU_BUDGET',os.environ.get('MFM_CPU_BUDGET','16'))),memory_limit())
     if branch.upper() == 'BENCH' and 'MFM_BENCH_ENTRY_MEMORY_BYTES' in os.environ:
         value = int(os.environ['MFM_BENCH_ENTRY_MEMORY_BYTES'])
         if value < 4 * GIB:

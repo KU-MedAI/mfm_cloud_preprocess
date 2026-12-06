@@ -3,3 +3,5 @@
 /manifests/** linguist-generated=true
 /share_package/manifests/** linguist-generated=true
 /CLOUD_MANIFEST.json linguist-generated=true
+# 외부 원문의 문맥·삭제 행 공백을 diff 파일 안에 그대로 보존함.
+/tools/low_memory/*.patch -whitespace

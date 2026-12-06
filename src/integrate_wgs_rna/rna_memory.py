@@ -10,7 +10,7 @@ from .memory_policy import GIB, usable_memory
 
 
 def estimate_star_memory(mode,threads,*,reference_bases=4_000_000_000,index_bytes=None,
-                         genome_generate_ram=31_000_000_000,bam_sort_ram=0,io_buffer_bytes=80_000_000):
+                         genome_generate_ram=31_000_000_000,bam_sort_ram=0,io_buffer_bytes=80_000_000,profile='balanced'):
     threads=max(1,int(threads))
     buffers=8*GIB
     # STAR 기본 I/O 30+50MB/스레드에 junction·정렬 제어 버퍼까지 여유를 둔다.
@@ -26,11 +26,23 @@ def estimate_star_memory(mode,threads,*,reference_bases=4_000_000_000,index_byte
                'thread_buffers':thread_buffers,'other_buffers':buffers}
     else:
         raise ValueError('STAR 자원 계획 mode가 올바르지 않음')
+    if profile=='low':
+        # HAP 하나씩 실행한 기존37GB 관측을 기준으로 입력·버퍼를 명시한다.
+        # 새로운 입력의 최악 피크 보장이 아니며 전체 RSS 보호를 함께 사용한다.
+        thread_buffers=threads*max(8*1024**2,int(io_buffer_bytes))
+        if mode=='genomeGenerate':
+            parts={'reference_and_suffix_buffers':max(genome_generate_ram,reference_bases*10),
+                   'reference_copy_buffers':2*reference_bases,'thread_buffers':thread_buffers,'other_buffers':4*GIB}
+        else:
+            parts={'index_and_two_pass_buffers':(13*index_bytes+9)//10,
+                   'bam_sort_buffer':int(bam_sort_ram or index_bytes),'thread_buffers':thread_buffers,'other_buffers':4*GIB}
+    elif profile!='balanced':
+        raise ValueError('STAR 메모리 모델 profile은 balanced|low여야 함')
     predicted=(sum(parts.values())*115+99)//100
-    reserved=max(128*GIB,((predicted+GIB-1)//GIB)*GIB)
+    reserved=max((16 if profile=='low' else 128)*GIB,((predicted+GIB-1)//GIB)*GIB)
     return {'schema':'mfm_star_memory_v1','mode':mode,'threads':threads,'components':parts,
             'margin_percent':15,'memory_bytes':reserved,'reference_bases':reference_bases,
-            'index_bytes':index_bytes}
+            'index_bytes':index_bytes,'profile':profile,'basis':('입력·버퍼 및 과거 HAP 단일실측 보정; 전체RSS보호 필요' if profile=='low' else '보수 기본 모델')}
 
 
 def command_memory_plan(command):
@@ -39,6 +51,8 @@ def command_memory_plan(command):
     def value(option,default=None):
         return command[command.index(option)+1] if option in command else default
     mode=value('--runMode');threads=int(value('--runThreadN','1'))
+    from .low_memory import enabled
+    profile='low' if enabled() else 'balanced'
     if mode=='alignReads':
         directory=Path(value('--genomeDir'))
         size=sum((directory/name).stat().st_size for name in ['Genome','SA','SAindex'])
@@ -47,7 +61,7 @@ def command_memory_plan(command):
             begin = command.index('--limitIObufferSize') + 1
             io_buffer_bytes = sum(int(x) for x in command[begin:begin+2])
         return estimate_star_memory(mode,threads,index_bytes=size,
-                                    bam_sort_ram=int(value('--limitBAMsortRAM','0')), io_buffer_bytes=io_buffer_bytes)
+                                    bam_sort_ram=int(value('--limitBAMsortRAM','0')), io_buffer_bytes=io_buffer_bytes,profile=profile)
     if mode=='genomeGenerate':
         begin=command.index('--genomeFastaFiles')+1
         paths=[]
@@ -60,7 +74,7 @@ def command_memory_plan(command):
             fai=Path(str(path)+'.fai')
             bases+=sum(int(line.split('\t')[1]) for line in fai.read_text().splitlines()) if fai.exists() else path.stat().st_size
         return estimate_star_memory(mode,threads,reference_bases=bases,
-                                    genome_generate_ram=int(value('--limitGenomeGenerateRAM','31000000000')))
+                                    genome_generate_ram=int(value('--limitGenomeGenerateRAM','31000000000')),profile=profile)
     return None
 
 
@@ -94,4 +108,9 @@ def prepare_star_resources(command):
     plan=command_memory_plan(command)
     if plan is not None:
         row=apply_star_memory(lease,plan)
+        from .low_memory import enabled
+        if row is not None and enabled():
+            from .memory_policy import memory_limit,limit_worker_address_space
+            # 시작용4GiB 주소공간 한도를 STAR 자식에게 그대로 상속하지 않는다.
+            limit_worker_address_space(memory_limit(Path(lease).parent.parent))
         if row is not None:print('[STAR-RAM-PLAN] '+json.dumps(plan,ensure_ascii=False),flush=True)
