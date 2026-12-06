@@ -64,6 +64,8 @@ SSH 종료 후에도 계속 실행하려면 위 명령을 `nohup bash mfm_azure/
 
 2026-12-07 공통 `.tbi` 13개의 배포 검증 기준을 공식 파일 기준으로 교정함. 기존 수신분을 삭제하지 않으며, 오류 후 보류된 다운로드는 `--retry-failed-downloads`로 공식 재개 요청을 등록함. [업데이트·재개 명령](docs/클라우드_실행.md#공통-tbi-검증-오류-복구)을 사용함.
 
+**개인 원본 수신도16범위로 전환:** 각 Azure VM에서 최신 코드로 `bash scripts/boost_azure_downloads.sh`를 실행함. 기존 `.part`에서 이어받으며, 현재 수신worker만 공식 큐에서 재개함. 계산 중/원본 검증 중인 샘플은 유지함. NAS에서8대 일괄 적용은 `bash scripts/boost_azure_all.sh`를 사용함. [실행 명령·확인 방법](docs/클라우드_실행.md#개인-원본-수신16범위-전환)을 참조함.
+
 ## Docker 실행
 
 Docker 엔진이 설치된 VM에서 실행함.

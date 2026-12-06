@@ -5,6 +5,16 @@ from unittest.mock import patch
 from handoff.download_budget import memory_plan
 
 class RangePolicyTests(unittest.TestCase):
+    def test_runtime_override_is_limited_to_matching_download_run(self):
+        with tempfile.TemporaryDirectory() as raw,patch.dict(os.environ,{},clear=True):
+            root=Path(raw)
+            (root/'policy.json').write_text(json.dumps({'download_runtime':{'run_id':'azure','range_workers':16}}))
+            c={'run_id':'azure','operation':'download_only','http_range_workers':4,
+               'pipeline_env':{'MFM_CPU_POOL_DIR':str(root)}}
+            self.assertEqual(memory_plan(c)['range_workers'],16)
+            self.assertEqual(memory_plan(c)['reservation_bytes'],2576980377)
+            self.assertEqual(memory_plan(dict(c,run_id='other'))['range_workers'],4)
+            self.assertEqual(memory_plan(dict(c,operation='compute'))['range_workers'],4)
     def test_policy_and_explicit_override_use_matching_memory(self):
         with tempfile.TemporaryDirectory() as raw, patch.dict(os.environ,{},clear=True):
             root=Path(raw);(root/'policy.json').write_text(json.dumps({'download_range_workers':4}))

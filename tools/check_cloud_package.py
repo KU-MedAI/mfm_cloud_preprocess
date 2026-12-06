@@ -34,6 +34,7 @@ REQUIRED = {
     'tools/pull_azure_completed.py', 'scripts/setup_azure_nas.sh',
     'scripts/azure_nas_ssh.sh',
     'tools/azure_common_prefetch.py',
+    'tools/azure_download_tune.py', 'scripts/boost_azure_downloads.sh', 'scripts/boost_azure_all.sh',
     'examples/azure_nas/sources.tsv', 'docs/Azure_NAS자동수신.md',
 }
 

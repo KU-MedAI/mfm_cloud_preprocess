@@ -5,15 +5,20 @@ import os
 
 
 def memory_plan(config):
+    pool = config.get('pipeline_env', {}).get('MFM_CPU_POOL_DIR')
+    policy = Path(pool)/'policy.json' if pool else None
+    settings = json.loads(policy.read_text()) if policy and policy.is_file() else {}
     workers = config.get('http_range_workers')
     if workers is None:
         workers = config.get('pipeline_env', {}).get(
             'MFM_HTTP_RANGE_WORKERS', os.environ.get('MFM_HTTP_RANGE_WORKERS'))
     if workers is None:
-        pool = config.get('pipeline_env', {}).get('MFM_CPU_POOL_DIR')
-        policy = Path(pool)/'policy.json' if pool else None
-        settings = json.loads(policy.read_text()) if policy and policy.is_file() else {}
         workers = settings.get('download_range_workers', 1)
+    runtime = settings.get('download_runtime', {})
+    if (config.get('operation') == 'download_only' and isinstance(runtime, dict)
+            and runtime.get('run_id') and runtime['run_id'] == config.get('run_id')):
+        # 구형 부모 큐가 저장한4범위 설정도 새 worker의 실제 버퍼·예약과 함께 전환함.
+        workers = runtime['range_workers']
     if isinstance(workers, bool) or not str(workers).isdigit() or not 1 <= int(workers) <= 16:
         raise ValueError('HTTP 범위 worker 수는 1~16이어야 함')
     workers = int(workers)

@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 12993,
-      "sha256": "69b59838a7a2497678763f53355d0f290ff3a2f4ed7bb354e0cc27066aeda2b7"
+      "size_bytes": 13462,
+      "sha256": "6e9208dee8d48e15635381d58c34f53ae654358d80a32d95c4a5f707451fffbc"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -640,8 +640,8 @@
     },
     {
       "path": "docs/클라우드_실행.md",
-      "size_bytes": 19154,
-      "sha256": "b1495e9aece3657930224e13c247e04ee6771b65a0cfcd4411da09cff702a28b"
+      "size_bytes": 22770,
+      "sha256": "86fe43f5c6dccd97db1f5d6a54ac951526a12cf546c3fa5ba2c070c0583a9b2a"
     },
     {
       "path": "download_1000g/DOWNLOAD_GUIDE.md",
@@ -875,8 +875,8 @@
     },
     {
       "path": "examples/azure_three_nodes/config.json",
-      "size_bytes": 1722,
-      "sha256": "22e22a1cbb586362f6eedec961c6afbce6dd2dc340853f9267f6e1e325ef38e3"
+      "size_bytes": 1723,
+      "sha256": "87c69ff1d79b10b00b833bf93a7cffe33984ad2f32735be54714b2af86a0c3b2"
     },
     {
       "path": "examples/azure_three_nodes/samples.tsv",
@@ -960,13 +960,13 @@
     },
     {
       "path": "handoff/download_budget.py",
-      "size_bytes": 2286,
-      "sha256": "d885e17a7dc58b9933b2685ebcefd0b83ab1c36cb2bad95a39480d29aff73e3f"
+      "size_bytes": 2650,
+      "sha256": "1656f0774c70a1ae18c567432f7488d59a1cb4fcecb4e4cedbbe80a9cfe4b9e5"
     },
     {
       "path": "handoff/download_only.py",
-      "size_bytes": 12641,
-      "sha256": "c6af3570e561f81465ed3d687b74142b4de94a4829f5c048fc057851fb66e9c8"
+      "size_bytes": 12748,
+      "sha256": "ef21c345f4c45e1ce13b4189f114e530c5a7f33491777ab78732bbe5f6b904a3"
     },
     {
       "path": "handoff/download_retry.py",
@@ -975,8 +975,8 @@
     },
     {
       "path": "handoff/download_telemetry.py",
-      "size_bytes": 7876,
-      "sha256": "8689894910061d830c333ce0b83eec7f1af550135a3ebc34dbc6c0f608ce024e"
+      "size_bytes": 8313,
+      "sha256": "0661862cb521520d029cdd329d424a87d611a525a6b632e1fc05e52bb165cd43"
     },
     {
       "path": "handoff/downloads.py",
@@ -2544,6 +2544,16 @@
       "sha256": "a6e2ba18ea4fa89e2249055ad81df18eb922393574eabc6b8738768defed967d"
     },
     {
+      "path": "scripts/boost_azure_all.sh",
+      "size_bytes": 1858,
+      "sha256": "037d928f3a8f8003e48b9a37f5865fc1bb1cfe6b7f1d621e02d7a934ffebf07d"
+    },
+    {
+      "path": "scripts/boost_azure_downloads.sh",
+      "size_bytes": 859,
+      "sha256": "5318317f738e996bf962872f3caa10f265ff450014440ca5ba0e6a340904acbb"
+    },
+    {
       "path": "scripts/build_capacity_catalog.py",
       "size_bytes": 25976,
       "sha256": "c01568d3b05a923689ed85645493185377e7a154df2e8533111b0fc03f6c06c1"
@@ -3884,9 +3894,19 @@
       "sha256": "c62e1b258c0cdaf321fb651cfff2b9c2d4e03d259357818de20b269f0ba6c737"
     },
     {
+      "path": "tests/test_azure_boost_all.py",
+      "size_bytes": 1956,
+      "sha256": "3f6f75d004170310af7abe6b5716da328499fdcd8a3392c0170a853403b93dad"
+    },
+    {
       "path": "tests/test_azure_common_prefetch.py",
       "size_bytes": 9749,
       "sha256": "76e15d1b79709afc986480a70795fa58c2e7531458d565d02368edb36173e502"
+    },
+    {
+      "path": "tests/test_azure_download_tune.py",
+      "size_bytes": 9053,
+      "sha256": "3ec0a9bb3a504abe2f9af2c649a55edd0db4d268efe2b2e3b7a5c05211f96a80"
     },
     {
       "path": "tests/test_azure_nas.py",
@@ -3900,8 +3920,8 @@
     },
     {
       "path": "tests/test_azure_three_nodes.py",
-      "size_bytes": 7700,
-      "sha256": "fd2a7e5999caabc5bb69a8fe3b7c4e9ff69a7a359889ce3750f6850e025db75a"
+      "size_bytes": 8169,
+      "sha256": "8014c05eb91226903f9e3b1ed3ae79ee9dbaf662d129ebd1beabac0ddf9b58a7"
     },
     {
       "path": "tests/test_batch_priority.py",
@@ -4050,8 +4070,8 @@
     },
     {
       "path": "tests/test_download_live_ranges.py",
-      "size_bytes": 1527,
-      "sha256": "03248a69c85cddb5e8935359d4771c1ffd981c958424288ff97bd5503ccab7e2"
+      "size_bytes": 2294,
+      "sha256": "d8cb7bcdbebbf558135e57440dabb722f17a20a9a28bc881efd5684442a2a0a7"
     },
     {
       "path": "tests/test_download_routing.sh",
@@ -4060,8 +4080,8 @@
     },
     {
       "path": "tests/test_download_telemetry.py",
-      "size_bytes": 6834,
-      "sha256": "9deff37304dc8e49e73f7544b3d1780a64d605aa31bb3803e40ba1b23ab1fad4"
+      "size_bytes": 7776,
+      "sha256": "ee016d7eb5c859b2f1c454cbc18eef7520305652d7744ca7662ad576ea82c6b0"
     },
     {
       "path": "tests/test_dynamic_cpu_pool.py",
@@ -4940,8 +4960,13 @@
     },
     {
       "path": "tools/azure_common_prefetch.py",
-      "size_bytes": 7253,
-      "sha256": "78540172f9de0ea6a05f7734a406015a44febd142c626ef16352d1e104cd61de"
+      "size_bytes": 7568,
+      "sha256": "602e0093936add5ae1d087d2fa83bfdf2a331ce71915ef92268b6c3adaa52865"
+    },
+    {
+      "path": "tools/azure_download_tune.py",
+      "size_bytes": 8859,
+      "sha256": "0768afba236e81144315e479353e8fbab469dabd70e5b15034c3947f347366ae"
     },
     {
       "path": "tools/azure_scratch.py",
@@ -4950,13 +4975,13 @@
     },
     {
       "path": "tools/azure_three_nodes.py",
-      "size_bytes": 6825,
-      "sha256": "00a7d43aadab7253bda9450fe18e16227d071ec5da53284f880b187b2c408801"
+      "size_bytes": 7160,
+      "sha256": "e7aefdd0785ff8c0c36d9aab8f76a811898ece1f0fb3ebf511a9bd014f91c6d5"
     },
     {
       "path": "tools/check_cloud_package.py",
-      "size_bytes": 6276,
-      "sha256": "c543785e28345babef4e2e92d1363a77771f0918a0f70630ee67260a00d6e376"
+      "size_bytes": 6378,
+      "sha256": "37a1f7f4d75f89ed0b06b6abfe022693fe58331438783059eb25518f1d8e9cd3"
     },
     {
       "path": "tools/check_model_input.py",
@@ -5364,7 +5389,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-07T07:13:32.739291+09:00",
+  "updated_at": "2026-12-07T07:51:28.805223+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }

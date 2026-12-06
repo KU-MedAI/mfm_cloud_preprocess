@@ -68,8 +68,8 @@ def initialize(c,rows):
     planner.write_tsv(state/'selected_samples.tsv',rows,fields=list(rows[0]))
 
 @contextmanager
-def download_memory_lease(c,sample):
-    estimate=memory_plan(c);memory=estimate['reservation_bytes']
+def download_memory_lease(c,sample,estimate=None):
+    estimate=estimate if estimate is not None else memory_plan(c);memory=estimate['reservation_bytes']
     pool=c.get('pipeline_env',{}).get('MFM_CPU_POOL_DIR')
     if not pool:
         yield
@@ -106,14 +106,15 @@ def worker(c,row,root):
         raise ValueError('http_range_workers는 1~16 정수여야 함')
     # RAM 사전 산정과 실제 전송에 같은 범위 수를 사용함.
     # pipeline_env/운영 정책도 누락 없이 새 다운로드 worker에 반영함.
-    os.environ['MFM_HTTP_RANGE_WORKERS']=str(memory_plan(c)['range_workers'])
+    transfer_plan=memory_plan(c)
+    os.environ['MFM_HTTP_RANGE_WORKERS']=str(transfer_plan['range_workers'])
     state=Path(c['state_root']);sample=row['sample_id'];directory=state/'samples';directory.mkdir(parents=True,exist_ok=True)
     started=time.time();info={'schema':'mfm_download_only_sample_v1','sample':sample,'status':'running','started':started,'files':[],'missing_indexes':[]}
     with (directory/(sample+'.lock')).open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         record=directory/(sample+'.json');atomic_json(record,info)
         try:
-            with download_memory_lease(c,sample):
+            with download_memory_lease(c,sample,estimate=transfer_plan):
                 resources=sample_downloads(c,row,sample_resources(root,row))
                 for r in sorted(resources,key=lambda r:r['kind'] in INDEX_KINDS):
                     item=dict(r)

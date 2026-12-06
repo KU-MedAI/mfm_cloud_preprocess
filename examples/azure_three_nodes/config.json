@@ -50,7 +50,7 @@
   "processing_buffers": {},
   "output_layout": "run_root",
   "prefetch_samples": 1,
-  "http_range_workers": 4,
+  "http_range_workers": 16,
   "min_output_free_bytes": 500000000000,
   "queue_policy": {
     "mode": "ready_first",

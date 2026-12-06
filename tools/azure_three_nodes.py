@@ -99,8 +99,13 @@ def write_config(plan: dict) -> Path:
     root.mkdir(parents=True, exist_ok=True)
     path = root / 'job.json'
     if path.exists():
-        if json.loads(path.read_text()) != plan['config']:
-            raise ValueError('기존 job.json과 노드/설정이 다릅니다. 별도 작업 루트를 사용하세요.')
+        existing = json.loads(path.read_text())
+        if existing != plan['config']:
+            workers = existing.get('http_range_workers')
+            if workers not in (4, 16) or existing != dict(plan['config'], http_range_workers=workers):
+                raise ValueError('기존 job.json과 노드/설정이 다릅니다. 별도 작업 루트를 사용하세요.')
+            # 기존 수신의 RAM 예약은 유지하고 명시적인 전환 도구에서만 변경함.
+            plan['config'] = existing
     else:
         with path.open('x') as stream:
             json.dump(plan['config'], stream, ensure_ascii=False, indent=2)

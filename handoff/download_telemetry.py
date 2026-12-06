@@ -90,6 +90,7 @@ class TransferLog:
         self.retry_wait_seconds = 0.0
         self.retries = 0
         self.phases = {'transfer': 0.0, 'verification': 0.0}
+        self.active_phases = {}
         self.kind = kind
         self.purpose = purpose
         self.transfer_id = uuid.uuid4().hex
@@ -114,10 +115,13 @@ class TransferLog:
     @contextmanager
     def phase(self, name):
         started = time.perf_counter()
+        self.active_phases[name] = started
         try:
             yield
         finally:
-            self.phases[name] += time.perf_counter() - started
+            with self._lock:
+                self.phases[name] += time.perf_counter() - started
+                self.active_phases.pop(name, None)
 
     def progress(self, file_bytes):
         self.new_file_bytes = max(0, file_bytes - self.initial_bytes)
@@ -130,6 +134,8 @@ class TransferLog:
         now = self.finished_clock if self.finished_clock is not None else time.perf_counter()
         network_rate = self.received_body_bytes / self.network_seconds if self.network_seconds else None
         transfer_seconds = self.phases['transfer']
+        if 'transfer' in self.active_phases:
+            transfer_seconds += now - self.active_phases['transfer']
         useful_rate = self.new_file_bytes / transfer_seconds if transfer_seconds else None
         return {
             'schema': 'mfm_download_transfer_v1', 'transfer_id': self.transfer_id,
@@ -148,7 +154,7 @@ class TransferLog:
             'network_Gbps': network_rate * 8 / 1_000_000_000 if network_rate is not None else None,
             'useful_transfer_MBps': useful_rate / 1_000_000 if useful_rate is not None else None,
             'failure_type': self.failure_type, 'log_errors': list(self.log_errors),
-            'measurement_scope': 'HTTP/curl 수신 본문 기준(헤더/TLS 제외). network는 연결·요청·본문수신 시간이며 retry 대기·디스크쓰기·최종검증 제외. useful_transfer는 새 파일바이트/전체전송단계시간.',
+            'measurement_scope': 'HTTP/curl 수신 본문 기준(헤더/TLS 제외). network는 동시 요청시간 합계이며 retry 대기·디스크쓰기·최종검증 제외. useful_transfer는 새 파일바이트/실경과 전송단계시간이며 진행중에도 계산함.',
         }
 
     def emit(self, event):
@@ -168,9 +174,11 @@ class TransferLog:
         shown = 'NA' if rate is None else f'{rate:.3f}'
         gbps = payload['network_Gbps']
         shown_gbps = 'NA' if gbps is None else f'{gbps:.6f}'
+        useful = payload['useful_transfer_MBps']
+        shown_wall = 'NA' if useful is None else f'{useful:.3f}'
         print(f'[download-rate] event={event} source={self.source_host} new_bytes={self.new_file_bytes} '
               f'received_bytes={self.received_body_bytes} network_seconds={self.network_seconds:.3f} '
-              f'MBps={shown} Gbps={shown_gbps} target={self.target}', flush=True)
+              f'MBps={shown} Gbps={shown_gbps} wall_MBps={shown_wall} target={self.target}', flush=True)
 
     def __exit__(self, kind, error, traceback):
         try:

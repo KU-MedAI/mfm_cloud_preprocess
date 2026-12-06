@@ -74,18 +74,16 @@ def run(config, report, *, wait=False):
             return asset_restore.main(['--assets-root', str(base), '--group', 'panel'])
 
 
-def retry_failed_downloads(config):
-    """실패한 수신만 공식 재개 요청으로 되돌림. 현재 계산/수신은 종료하지 않음."""
-    from handoff import download_only, planner, queue_recovery
-    from handoff.local_queue import locked
+def existing_queue(config):
+    """현재 VM과 같은 실행 장부·선택 순서만 반환함."""
+    from handoff import planner
     states=[]
     for path in Path(config['state_root']).glob('cloud_azure_main*/effective_config.json'):
         stored=json.loads(path.read_text())
         if stored.get('run_id')==config['run_id']:
             states.append((path,stored))
     if not states:
-        print('[재개] 기존 큐 기록이 없음. 기본 실행 명령으로 시작하세요.',flush=True)
-        return []
+        return None
     if len(states)!=1:
         raise ValueError('같은 VM의 기존 큐가 여러 개임. 재개 대상 확인 필요')
     path,stored=states[0]
@@ -97,6 +95,19 @@ def retry_failed_downloads(config):
     fingerprint=hashlib.sha256('\n'.join(r['sample_id'] for r in rows).encode()).hexdigest()
     if fingerprint!=stored.get('selection_fingerprint'):
         raise ValueError('기존 큐의 샘플 목록/순서가 다름')
+    return stored,rows
+
+
+def retry_failed_downloads(config):
+    """실패한 수신만 공식 재개 요청으로 되돌림. 현재 계산/수신은 종료하지 않음."""
+    from handoff import download_only, queue_recovery
+    from handoff.local_queue import locked
+    selected=existing_queue(config)
+    if selected is None:
+        print('[재개] 기존 큐 기록이 없음. 기본 실행 명령으로 시작하세요.',flush=True)
+        return []
+    stored,rows=selected
+    path=Path(stored['state_root'])/'effective_config.json'
     download_state=Path(download_only.configure(stored)['state_root'])
     failed=[]
     for row in rows:

@@ -10,10 +10,27 @@ import unittest
 from unittest.mock import patch
 
 from handoff import downloads, download_retry, http_download
+from handoff.download_telemetry import TransferLog
 from test_http_integrity import LocalRemote
 
 
 class DownloadTelemetryTests(unittest.TestCase):
+    def test_live_wall_rate_uses_elapsed_transfer_time_not_summed_requests(self):
+        clock=[100.0]
+        with patch('handoff.download_telemetry.time.perf_counter',side_effect=lambda:clock[0]):
+            with TransferLog('https://example.test/data',self.root/'target',self.root/'part',self.state) as log:
+                with log.phase('transfer'):
+                    clock[0]=110.0
+                    log.new_file_bytes=40_000_000
+                    log.received_body_bytes=40_000_000
+                    log.network_seconds=40.0
+                    live=log.summary()
+                    self.assertEqual(live['network_MBps'],1.0)
+                    self.assertEqual(live['useful_transfer_MBps'],4.0)
+                    self.assertEqual(live['transfer_seconds'],10.0)
+                clock[0]=120.0
+                self.assertEqual(log.summary()['useful_transfer_MBps'],4.0)
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)

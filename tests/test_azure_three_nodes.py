@@ -69,6 +69,18 @@ def test_repeat_and_other_node_cannot_overwrite_config(tmp_path):
     assert path.read_bytes() == original
 
 
+def test_old_four_range_job_remains_compatible_until_explicit_tuning(tmp_path):
+    plan=azure.build_plan('node_01',tmp_path)
+    path=azure.write_config(plan)
+    old=dict(plan['config'],http_range_workers=4)
+    path.write_text(json.dumps(old))
+    fresh=azure.build_plan('node_01',tmp_path)
+    assert fresh['config']['http_range_workers']==16
+    assert azure.write_config(fresh)==path
+    assert fresh['config']==old
+    assert json.loads(path.read_text())==old
+
+
 @pytest.mark.parametrize('cpus,ram,free,pattern', [
     (16, 64 * 1024**3, 10**12, '현재 할당'),
     (80, 64 * 1024**3, 10**12, '운영 RAM'),
