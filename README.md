@@ -2,15 +2,16 @@
 
 Linux x86_64에서 Bash로 실행함. Docker 또는 Conda 환경의 로컬·Slurm 실행을 지원함. 기본 출력은 WGS pileup36채널과 RNA full(ASE/CNV 포함)임. 아래 HG00308은 WGS–RNA pair 한 명을 처리하는 예시임.
 
-## Azure VM 3대 배정 실행
+## Azure VM 4대 배정 실행
 
-**현재 F80 VM 3대용임. 64GiB PoC 설정과 구분함.** VM당 80CPU·운영 RAM 304GiB·동시 1명으로 Short WGS-only pileup36을 처리함.
+**현재 F80 VM 4대용임. 64GiB PoC 설정과 구분함.** VM당 80CPU·운영 RAM 304GiB·동시 1명으로 Short WGS-only pileup36을 처리함.
 
 | VM 인자 | 자동 처리할 우선 샘플 | 예비 — 자동 실행 안 함 |
 |---|---|---|
 | `node_01` | NA18911, HG03687, HG02078 | HG03229 |
 | `node_02` | HG01499, HG02054, HG01889 | NA19663 |
 | `node_03` | NA19142, HG02776, HG02348 | NA18749 |
+| `node_04` | HG01204, HG03296, NA19080 | NA19749 |
 
 Linux x86_64의 `git`, `curl`, `python3`, `flock`을 사용함. **각 VM의 `/mnt/mfm`은 미리 마운트되어 쓰기 가능한 작업 디스크 경로여야 함.** 필요하면 아래 명령의 마지막 경로를 실제 마운트 경로로 바꿈. 스크립트는 디스크를 포맷하지 않으며 여유가 500GB 미만이면 설치 전에 종료함.
 
@@ -23,6 +24,8 @@ git clone --depth 1 --branch jungjin/azure-three-nodes-261207 https://github.com
 git clone --depth 1 --branch jungjin/azure-three-nodes-261207 https://github.com/KU-MedAI/mfm_cloud_preprocess.git mfm_azure && bash mfm_azure/scripts/run_azure_node.sh node_02 /mnt/mfm
 # VM 3
 git clone --depth 1 --branch jungjin/azure-three-nodes-261207 https://github.com/KU-MedAI/mfm_cloud_preprocess.git mfm_azure && bash mfm_azure/scripts/run_azure_node.sh node_03 /mnt/mfm
+# VM 4
+git clone --depth 1 --branch jungjin/azure-three-nodes-261207 https://github.com/KU-MedAI/mfm_cloud_preprocess.git mfm_azure && bash mfm_azure/scripts/run_azure_node.sh node_04 /mnt/mfm
 ```
 
 실행 순서: 실제 자원·배정 점검 → Miniforge/`jj_mfm` 자동 설치 → `environment.yml`·`requirements.txt` 확인 → `doctor`·`dry-run` → 공통 reference·VCF 준비 → 원본 다운로드·공식 내장 큐 전처리임. Conda가 이미 있으면 재사용하며, 별도 Python 제어기는 사용하지 않음. 처음 환경 설치와 공통 입력 수집에도 시간이 필요함.

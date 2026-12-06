@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F80 VM 3대의 동결 배정과 실행 경로·자원을 점검함."""
+"""F80 VM 4대의 동결 배정과 실행 경로·자원을 점검함."""
 from __future__ import annotations
 
 import argparse
@@ -21,19 +21,19 @@ ASSIGNMENTS = ROOT / 'examples/azure_three_nodes'
 def build_plan(node: str, work_root: Path) -> dict:
     with (ASSIGNMENTS / 'samples.tsv').open() as stream:
         assigned = list(csv.DictReader(stream, delimiter='\t'))
-    if {r['node'] for r in assigned} != {'node_01', 'node_02', 'node_03'}:
+    if {r['node'] for r in assigned} != {'node_01', 'node_02', 'node_03', 'node_04'}:
         raise ValueError('VM 배정표의 노드 구성이 다릅니다.')
     ids = [r['sample_id'] for r in assigned]
-    if len(ids) != 12 or len(set(ids)) != 12:
-        raise ValueError('VM 배정표는 중복 없는 12명이어야 합니다.')
+    if len(ids) != 16 or len(set(ids)) != 16:
+        raise ValueError('VM 배정표는 중복 없는 16명이어야 합니다.')
     with (ROOT / 'manifests/클라우드_분담/azure_main.tsv').open() as stream:
         master = {r['sample_id']: r for r in csv.DictReader(stream, delimiter='\t')}
-    for vm in ('node_01', 'node_02', 'node_03'):
+    for vm in ('node_01', 'node_02', 'node_03', 'node_04'):
         rows = [r for r in assigned if r['node'] == vm]
         if sorted(r['role'] for r in rows) != ['primary'] * 3 + ['reserve']:
             raise ValueError('각 VM은 우선 3명·예비 1명이어야 합니다.')
     if node not in {r['node'] for r in assigned}:
-        raise ValueError('노드는 node_01, node_02, node_03 중 하나여야 합니다.')
+        raise ValueError('노드는 node_01, node_02, node_03, node_04 중 하나여야 합니다.')
     for sample in ids:
         row = master.get(sample, {})
         if (row.get('platform'), row.get('data_group')) != ('illumina', 'wgs'):

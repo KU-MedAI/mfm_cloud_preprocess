@@ -6,7 +6,7 @@ export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}
 export MKL_NUM_THREADS=${MKL_NUM_THREADS:-1}
 export NUMEXPR_NUM_THREADS=${NUMEXPR_NUM_THREADS:-1}
 if [[ $# -lt 2 || $# -gt 3 || ( $# -eq 3 && $3 != --plan ) ]]; then
-  echo '사용법: bash scripts/run_azure_node.sh node_01|node_02|node_03 /마운트된/작업루트 [--plan]' >&2
+  echo '사용법: bash scripts/run_azure_node.sh node_01|node_02|node_03|node_04 /마운트된/작업루트 [--plan]' >&2
   exit 2
 fi
 NODE=$1

@@ -25,6 +25,7 @@ def test_assignments_and_native_selection(tmp_path):
         ['NA18911', 'HG03687', 'HG02078'],
         ['HG01499', 'HG02054', 'HG01889'],
         ['NA19142', 'HG02776', 'HG02348'],
+        ['HG01204', 'HG03296', 'NA19080'],
     ]
     from handoff.cli import selection
     all_ids = []
@@ -41,13 +42,13 @@ def test_assignments_and_native_selection(tmp_path):
         assert plan['config']['pipeline_env']['COMPACT_VALIDATION_LEVEL'] == 'full'
         assert plan['config']['pipeline_env']['STAGE12_TRACE_POLICY'] == 'required'
         all_ids += samples + plan['reserve']
-    assert len(set(all_ids)) == 12
+    assert len(set(all_ids)) == 16
     assert list(tmp_path.iterdir()) == []
 
 
 def test_unknown_node_and_code_directory_rejected(tmp_path):
     with pytest.raises(ValueError, match='노드는'):
-        azure.build_plan('node_04', tmp_path)
+        azure.build_plan('node_05', tmp_path)
     with pytest.raises(ValueError, match='코드 저장소 밖'):
         azure.build_plan('node_01', azure.ROOT / 'data')
 
