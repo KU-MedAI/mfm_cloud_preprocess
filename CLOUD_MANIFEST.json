@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 6499,
-      "sha256": "07a13ce9eaacc3d8daf946588e36b12c1b183b11d9d2dd45d3a8b7b19bb37a2c"
+      "size_bytes": 9759,
+      "sha256": "096160c918e5b6dd846dff607b6bfbbed891eebab0cea4dbac9b92e4e795ebe0"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -862,6 +862,16 @@
       "path": "examples/assembly_direct_sample_manifest.tsv",
       "size_bytes": 1174,
       "sha256": "15dc21ad17292d372154850602a7440b4bfc91dbd7bc6e15054332ea9b208223"
+    },
+    {
+      "path": "examples/azure_three_nodes/config.json",
+      "size_bytes": 1722,
+      "sha256": "22e22a1cbb586362f6eedec961c6afbce6dd2dc340853f9267f6e1e325ef38e3"
+    },
+    {
+      "path": "examples/azure_three_nodes/samples.tsv",
+      "size_bytes": 308,
+      "sha256": "8abb2085d724850b2e3f3faabd11af0edd7724495ff34c42eced6e3ccd70ffa8"
     },
     {
       "path": "examples/multiformat_sample_manifest.tsv",
@@ -2589,6 +2599,11 @@
       "sha256": "935ed24785ead104536284525b51200ba391b15aa2d8d3d663482bc74c68b02d"
     },
     {
+      "path": "scripts/run_azure_node.sh",
+      "size_bytes": 2693,
+      "sha256": "ff89fda8d518ba66690fb9948ab4f1503d642c669fe488ee9d4dc9abb7cdd3e1"
+    },
+    {
       "path": "scripts/run_compat_pipeline.sh",
       "size_bytes": 17056,
       "sha256": "f6b471277f7b9e6e5c9ae732af8d439877aae5577204f841e4817c3792e0fef4"
@@ -2905,8 +2920,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/__init__.py",
-      "size_bytes": 152,
-      "sha256": "9d4f243ddff50ef981e97ff90ad616407863fc3e94714e528a974d9d5f453049"
+      "size_bytes": 302,
+      "sha256": "b0b6de445874ab97ad8e80a3354aa00c672531f148cb09a388641f3ff8b7a336"
     },
     {
       "path": "src/integrate_wgs_rna/alignment_record_stats.py",
@@ -3842,6 +3857,11 @@
       "path": "tests/test_assignment_snapshot.py",
       "size_bytes": 1376,
       "sha256": "c62e1b258c0cdaf321fb651cfff2b9c2d4e03d259357818de20b269f0ba6c737"
+    },
+    {
+      "path": "tests/test_azure_three_nodes.py",
+      "size_bytes": 6260,
+      "sha256": "c22a34be2812a571d3cee00240e0c77e5174029769e9ec022fe08b6993d4f137"
     },
     {
       "path": "tests/test_batch_priority.py",
@@ -4879,6 +4899,11 @@
       "sha256": "f145713141a4cccf095a30e0cc45ea6233c5fbcbe9e39a69c897dfdf500b1530"
     },
     {
+      "path": "tools/azure_three_nodes.py",
+      "size_bytes": 5866,
+      "sha256": "d002bc2eafc7b2c65b54477677749096bfb3245b959efc9c073b283d3334be3f"
+    },
+    {
       "path": "tools/check_cloud_package.py",
       "size_bytes": 6068,
       "sha256": "cd902285c585db26bbf29871de0aad2dcc7bad018d56bf50f346b847abe1cdce"
@@ -5284,7 +5309,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-06T00:48:24.161953+09:00",
+  "updated_at": "2026-12-06T18:17:00.794528+00:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }

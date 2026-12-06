@@ -1,0 +1,13 @@
+node	sample_id	role
+node_01	NA18911	primary
+node_01	HG03687	primary
+node_01	HG02078	primary
+node_01	HG03229	reserve
+node_02	HG01499	primary
+node_02	HG02054	primary
+node_02	HG01889	primary
+node_02	NA19663	reserve
+node_03	NA19142	primary
+node_03	HG02776	primary
+node_03	HG02348	primary
+node_03	NA18749	reserve
