@@ -4,7 +4,7 @@ register_azure_nas_node() {
   local node=$1 host=$2 user=$3 port=$4 key=$5 actual expected
   local connection=(-o ConnectTimeout=10 -o ConnectionAttempts=1
     -o ServerAliveInterval=15 -o ServerAliveCountMax=2 -o IdentitiesOnly=yes)
-  printf '\n[%s] %s@%s에 공개키 등록. password: 표시 후 기존 비밀번호를 입력하세요.\n' "$node" "$user" "$host"
+  printf '\n[%s] %s@%s 연결·공개키 확인 중입니다. 실제 SSH 로그인 입력 요청이 나올 때까지 기다려주세요.\n' "$node" "$user" "$host"
   if ! ssh-copy-id "${connection[@]}" -i "$key.pub" -p "$port" "$user@$host"; then
     echo "[보류] $node 공개키 등록 실패. IP·SSH22 연결을 확인하세요." >&2
     return 1
