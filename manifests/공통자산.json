@@ -373,8 +373,8 @@
     {
       "path": "references/GRCh38_full_analysis_set_plus_decoy_hla.fa",
       "size_bytes": 3263683042,
-      "sha256": "549f1989051787fab751a122033d733e2eb43ea62c70004b76b5aca32e07d4a8",
-      "md5": "067017896ce7985dfd6e6f77954434af",
+      "sha256": "3b103f4742abfd54938fb0333e19ad067635c8eb86f1dbf0ce44b165c4292b50",
+      "md5": "64b32de2fc934679c16e83a2bc072064",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
       "derivation": "검증된 공용 원본 사본"
     },
@@ -476,5 +476,17 @@
       "HGSVC3"
     ],
     "report": "/NHNHOME/korea/pre-training/jungjin/codex_archive/work/261029_보류복구/올바른참조_전체REF검사.json"
+  },
+  "igsr_reference_validation": {
+    "verified_at": "2026-12-07T04:31:07.018463",
+    "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/GRCh38_reference_genome/GRCh38_full_analysis_set_plus_decoy_hla.fa",
+    "size_bytes": 3263683042,
+    "sha256": "3b103f4742abfd54938fb0333e19ad067635c8eb86f1dbf0ce44b165c4292b50",
+    "md5": "64b32de2fc934679c16e83a2bc072064",
+    "etag": "\"c287d9e2-510de0417b540\"",
+    "last_modified": "Mon, 09 Mar 2015 17:03:41 GMT",
+    "verification": "공식 원본 전체 독립 수신 해시; 공식 FAI byte 일치 확인",
+    "correction_reason": "기존 로컬 기준 FASTA의 chr2 M5가 공식 dict와 달라 검증 기준 교정",
+    "official_dict_sha256": "91f7a9993b70c9c85b3a51a20b888d866cd55938ce1ccd3a325a38954d2fbdeb"
   }
 }
