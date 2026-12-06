@@ -29,11 +29,13 @@ def test_sources_without_fourth_ip_keep_other_seven(tmp_path):
     rows = azure.load_sources(table(tmp_path))
     assert len(rows) == 7
     assert rows[0]['host'] == '72.155.72.111'
+    assert next(row['host'] for row in rows if row['node']=='node_02') == '40.82.144.69'
+    assert next(row['host'] for row in rows if row['node']=='node_03') == '40.82.144.127'
     assert not any(row['node']=='node_04' for row in rows)
 
 
 @pytest.mark.parametrize('changes', [{'host':'-bad'}, {'user':'user;false'}, {'port':'0'},
-                                    {'node':'node_02'}, {'host':'4.230.8.106'}])
+                                    {'node':'node_02'}, {'host':'40.82.144.69'}])
 def test_invalid_or_duplicate_source_rejected(tmp_path, changes):
     with pytest.raises(ValueError):
         azure.load_sources(table(tmp_path, **changes))

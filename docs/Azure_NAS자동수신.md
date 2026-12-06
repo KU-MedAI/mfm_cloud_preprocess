@@ -30,7 +30,7 @@ bash /NFS_DATA3/mfm_data/_transfer_lists/261207_azure/code/scripts/setup_azure_n
 - 각 SSH 연결/초기 handshake 제한은10초이며 연결 시도는총1회, 인증 후 무응답은15초 간격으로2회 확인함. 비밀번호 입력 자체에는 강제 종료 시간을 두지 않음. 접속 실패·호스트 불일치·rsync 준비 실패 노드는 보류 표시하고 다음 서버로 진행함. 마지막 보류 목록을 확인함.
 - 실제 호스트가 `mfm-wgsonly1`~`mfm-wgsonly8`인지 대조함. VM에 rsync가 없으면 해당 VM에만 apt로 설치함.
 - 서버 목록은 `261207_azure/sources.tsv`에 최초 생성하며 재실행 시 덮어쓰지 않음. IP가 바뀌거나 4번 IP가 확인되면 이 NAS 복사본을 수정함. 수정 뒤 수신기를 재시작함.
-- 현재 목록의 1번은 최신 기록 `72.155.72.111`임. 2·3번도 현재 포털 IP와 다르면 NAS 복사본을 수정함.
+- 2026-12-07 사용자 포털 확인값: 1번 `72.155.72.111`, 2번 `40.82.144.69`, 3번 `40.82.144.127`임. 4번은 `4.190.162.16`을 입력함. 5~8번은 동봉 목록과 같음. 9번은 사용자 지시로 배정·수신 대상에서 제외함.
 
 원본 코드는 `/home/azureuser/mfm_azure`, jj_mfm Python은 `/mnt/mfm/conda/envs/jj_mfm/bin/python`을 기본으로 사용함. 별도 기존 Conda를 재사용한 VM은 생성된 `NAS_azure_pull.sh`의 명령에 `--source-python 실제절대경로`를 추가함. 전처리 실행 중이라는 이유만으로 Conda를 재설치하지 않음.
 
@@ -41,6 +41,19 @@ bash /NFS_DATA3/mfm_data/_transfer_lists/261207_azure/NAS_azure_pull.sh --check
 ```
 
 구형 setup이 특정 노드의 `Source of key(s)` 화면에서 멈추면 해당 NAS 설정 창만 Ctrl+C로 중단하고 `code` 폴더의 Git을 최신화한 뒤 setup을 다시 실행함. 이미 등록한 키·서버 목록은 재사용하며 Azure 전처리는 중단하지 않음. 실패 노드의 포털 공인IP가 목록과 같은지와 NAS에서의 SSH22 접근성을 확인함.
+
+기존 NAS 목록에 2번 `4.230.8.106`, 3번 `72.155.72.105`가 남아 있으면 NAS에서 다음 명령으로 백업 후 두 주소만 교정함. Git 최신화만으로 사용자가 만든 `sources.tsv`를 덮어쓰지 않으므로 이 수정이 별도로 필요함.
+
+```bash
+(
+set -e
+MFM_NAS=/NFS_DATA3/mfm_data/_transfer_lists/261207_azure
+cp -p "$MFM_NAS/sources.tsv" "$MFM_NAS/sources.tsv.backup_$(date +%Y%m%d_%H%M%S_%N)"
+sed -i -e 's/4\.230\.8\.106/40.82.144.69/g' \
+       -e 's/72\.155\.72\.105/40.82.144.127/g' "$MFM_NAS/sources.tsv"
+bash "$MFM_NAS/code/scripts/setup_azure_nas.sh"
+)
+```
 
 ## 3. 자동 수신 시작·화면 확인
 

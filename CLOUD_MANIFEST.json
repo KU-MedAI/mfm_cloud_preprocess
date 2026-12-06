@@ -425,8 +425,8 @@
     },
     {
       "path": "docs/Azure_NAS자동수신.md",
-      "size_bytes": 8186,
-      "sha256": "3c8df846049e8a8e69d0489cb2a9f5b3fd5cdf5b3e343c61c6c193b968b2fe8b"
+      "size_bytes": 8904,
+      "sha256": "2111ed7dc4cc3b738edf2fc5d29d5d40b186fd3442f37adeb99e34496627a585"
     },
     {
       "path": "docs/Docker_실행.md",
@@ -870,8 +870,8 @@
     },
     {
       "path": "examples/azure_nas/sources.tsv",
-      "size_bytes": 284,
-      "sha256": "470ae04b50d837d0c3145dea8d51be15beb3b90cfb0ec4043756b5335e43f93e"
+      "size_bytes": 285,
+      "sha256": "b47ff79632dda7514bbd42f02c59aca758f416a1aac62819980a9e561052d832"
     },
     {
       "path": "examples/azure_three_nodes/config.json",
@@ -3885,8 +3885,8 @@
     },
     {
       "path": "tests/test_azure_nas.py",
-      "size_bytes": 7929,
-      "sha256": "97ece2b69c8bccec282741f9f1f537147e1539b82293d3096172b8126b759e94"
+      "size_bytes": 8109,
+      "sha256": "e03a5d12174d050e3bc54aafd7ad011f4461fb384e233a1a8ddd07e332f3695d"
     },
     {
       "path": "tests/test_azure_scratch.py",
@@ -5354,7 +5354,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-07T05:50:44.361050+09:00",
+  "updated_at": "2026-12-07T05:57:52.140331+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }
