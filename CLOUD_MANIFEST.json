@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 13462,
-      "sha256": "6e9208dee8d48e15635381d58c34f53ae654358d80a32d95c4a5f707451fffbc"
+      "size_bytes": 13762,
+      "sha256": "bd89442c0afb05ad5cb8d41f13c3868beeaca44ffd65c2563cf463462eb6a529"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -640,8 +640,8 @@
     },
     {
       "path": "docs/클라우드_실행.md",
-      "size_bytes": 22770,
-      "sha256": "86fe43f5c6dccd97db1f5d6a54ac951526a12cf546c3fa5ba2c070c0583a9b2a"
+      "size_bytes": 26037,
+      "sha256": "3191fcc37b4574478493fb4c0c50ade26d42c87da56121a0218a209d02c5eb01"
     },
     {
       "path": "download_1000g/DOWNLOAD_GUIDE.md",
@@ -5389,7 +5389,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-07T07:51:28.805223+09:00",
+  "updated_at": "2026-12-07T08:13:23.073138+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }

@@ -66,6 +66,8 @@ SSH 종료 후에도 계속 실행하려면 위 명령을 `nohup bash mfm_azure/
 
 **개인 원본 수신도16범위로 전환:** 각 Azure VM에서 최신 코드로 `bash scripts/boost_azure_downloads.sh`를 실행함. 기존 `.part`에서 이어받으며, 현재 수신worker만 공식 큐에서 재개함. 계산 중/원본 검증 중인 샘플은 유지함. NAS에서8대 일괄 적용은 `bash scripts/boost_azure_all.sh`를 사용함. [실행 명령·확인 방법](docs/클라우드_실행.md#개인-원본-수신16범위-전환)을 참조함.
 
+**로그 조회:** Azure1~8번에서 `watch -n 5 'tail -v -n 8 /mnt/mfm/data/state/*/samples/*.run.log 2>/dev/null'`로 샘플 이름 없이 전체 전처리 로그를 확인함. [다운로드·현재 단계·NAS8대 조회 명령](docs/클라우드_실행.md#전체-vm-로그-조회)을 참조함.
+
 ## Docker 실행
 
 Docker 엔진이 설치된 VM에서 실행함.
