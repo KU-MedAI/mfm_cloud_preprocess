@@ -35,6 +35,16 @@ env -i PATH="$PATH" MFM_MEMORY_PROFILE=balanced MFM_MEMORY_AVAILABLE_GIB_OVERRID
   [[ "$MFM_VALIDATION_CACHE_CHUNKS" == 4 ]]
 ' || fail "balanced profile"
 
+env -i PATH="$PATH" MFM_MEMORY_PROFILE=low MFM_MEMORY_AVAILABLE_GIB_OVERRIDE=64 bash -c '
+  source ./config_v2.sh
+  [[ "$MFM_MEMORY_PROFILE_RESOLVED" == low ]]
+  [[ "$WGS_SORT_MEM" == 512M && "$STAGE04_SORT_MEM" == 512M ]]
+  [[ "$RNA_STAR_INDEX_HAP_JOBS" == 1 && "$RNA_ALIGN_HAP_JOBS" == 1 ]]
+  [[ "$RNA_PIPELINE_OVERLAP" == 0 && "$MFM_HAP_PARALLEL_ALLOWED" == 0 ]]
+  [[ "$RNA_MARKDUP_HEAP_GB" == 4 && "$RNA_ALLELIC_BATCH_SIZE" == 5000 ]]
+  [[ "$MFM_STAR_BAM_SORT_MEMORY_BYTES" == 2147483648 && "$MFM_STAR_READ_BUFFER_BYTES" == 4194304 ]]
+' || fail "low profile의 순차 HAP·버퍼 기본값"
+
 env -i PATH="$PATH" MFM_MEMORY_PROFILE=high MFM_MEMORY_AVAILABLE_GIB_OVERRIDE=2048 bash -c '
   source ./config_v2.sh
   [[ "$MFM_MEMORY_PROFILE_RESOLVED" == high ]]

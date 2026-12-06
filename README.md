@@ -64,6 +64,8 @@ SSH 종료 후에도 계속 실행하려면 위 명령을 `nohup bash mfm_azure/
 
 Docker 엔진이 설치된 VM에서 실행함.
 
+**64GiB 저메모리 검증 설정:** [적용 방법·실측 범위](docs/64GiB_저메모리.md)와 [전용 JSON](docker/config.low64.example.json)을 제공함. `low`에서 RNA HAP을 하나씩 처리하고 검증된 저메모리 BWA 생성기를 사용함. 일반 기본값은 `balanced`이며 전체 Azure64GiB 전처리 완주는 별도 검증 중임.
+
 ### 1. 이미지 빌드
 
 ```bash

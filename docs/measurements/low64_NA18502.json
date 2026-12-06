@@ -1,0 +1,33 @@
+{
+  "schema": "mfm_low_memory_measurement_v1",
+  "sample": "NA18502",
+  "dataset": "public 1000 Genomes Illumina WGS–RNA pair",
+  "measured_at": "2026-12-07T05:39:02.127882+09:00",
+  "scope": "HAP1의chr1–22 BWA생성단독.전체파이프라인/Azure VM완주와구분.",
+  "reference_bases": 2874791566,
+  "hap": 1,
+  "memory_budget_bytes": 68719476736,
+  "reservation_budget_bytes": 61847529062,
+  "native_peak_rss_bytes": 51749814272,
+  "tree_peak_rss_bytes": 51779330048,
+  "index_seconds": 813.771813,
+  "prepare_seconds": 115.82716704159975,
+  "exit_code": 0,
+  "swap_bytes": 0,
+  "validation": {
+    "index_components": 5,
+    "read_pairs": 356,
+    "mapped_primary_records": 712,
+    "known_high_mapq_positions": 678,
+    "wrong_high_mapq_positions": 0
+  },
+  "bwa_version": "2.3",
+  "source_commit": "7aa5ff6c3330490e5629ab9b7327683d2dce02d6",
+  "runtime_enforcement": "프로세스별RLIMIT_AS64GiB·0.1초전체RSS57.6GiB보호.독립커널memory.max권한없음.",
+  "pipeline": {
+    "status": "전체완료검증중",
+    "haplotag_jobs": 2,
+    "haplotag_tree_peak_observed_bytes": 30716968960
+  },
+  "baseline_note": "과거HG00139 BWA기록약69GB는다른표본이며동일입력A/B실측은아님."
+}

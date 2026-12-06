@@ -70,7 +70,8 @@ def active_ram(pool, rows, candidate=None, final_stage='12', config=None):
     if not all_rows:
         return 0
     current = live_leases(pool)
-    total = 16 * GIB
+    from integrate_wgs_rna.low_memory import control_memory
+    total = control_memory(config or {})
     for row in all_rows:
         full = full_ram([row], config) - 16 * GIB
         entry=starting_memory(row,config)
@@ -121,7 +122,8 @@ def admit(config, pool, rows, candidate=None, prefetch=(), download_target=3):
     peak = active_ram(pool, rows, candidate, final_stage=config.get('_wgs_compact_stage', '12'), config=config) + download_ram
     if peak > limit:
         return False, f'RAM 예약 초과: {peak}/{limit}'
-    increment = active_ram(pool,[],candidate,config=config)-16*GIB if candidate else 0
+    from integrate_wgs_rna.low_memory import control_memory
+    increment = active_ram(pool,[],candidate,config=config)-control_memory(config) if candidate else 0
     if current is not None and cgroup and current + increment + download_ram > cgroup * 9 // 10:
         return False, 'cgroup 실측+신규 예약 여유 부족'
     try:

@@ -138,13 +138,16 @@ def _alignment_candidate(config, lengths, available_cpus, available_memory, envi
             memory=memory_model['reserved_memory_bytes']
         if memory > available_memory:
             continue
+        from ..low_memory import enabled as low_memory
+        batch = ({'bwa_batch_bases': int(config.bwa_batch_bases or 40_000_000)}
+                 if fixed_illumina and low_memory(env) else
+                 {'bwa_batch_bases': ordinary[0]*10_000_000} if overlap and fixed_illumina else {})
         return {'hap_jobs': haps, 'threads': threads, 'sort_threads': auxiliary,
                 'fastq_threads': fastq, 'fastq_native_thread_limit': 1+fastq+int(fastq>0),
                 'input_decode_threads':decoder,
                 'cpu_balance': 'mapping_more' if overlap and fixed_illumina else profile,
                 'reserved_cpus': cpus, 'reserved_memory_bytes': memory, 'memory_model': memory_model,
-                **({'bwa_batch_bases': ordinary[0] * 10_000_000}
-                   if overlap and fixed_illumina else {}),
+                **batch,
                 **({'cpu_execution_policy': 'fixed_affinity_overlap',
                     'logical_pipeline_cpus': logical, 'cpu_affinity_ids': fixed_ids} if overlap else {})}
     return None

@@ -36,10 +36,19 @@ class ChromosomeBudget:
         self.initial = cpus
         self.active = self.peak = 0
         self.lock = threading.Lock()
+        self.memory_slots = None
+        from .low_memory import enabled,chromosome_jobs
+        if enabled():
+            if self.path:
+                memory_bytes=json.loads(self.path.read_text())['memory_bytes']
+            else:
+                from .memory_policy import memory_limit,GIB
+                memory_bytes=memory_limit()*9//10-4*GIB
+            self.memory_slots=chromosome_jobs(cpus,memory_bytes)
 
     def capacity(self, grow: bool) -> int:
         if self.path is None:
-            return min(self.initial, max(1, self.remaining))
+            return min(self.initial, max(1, self.remaining), self.memory_slots or self.initial)
         root = self.path.parent.parent
         with (root / "pool.lock").open("a+") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -58,6 +67,8 @@ class ChromosomeBudget:
                             pass
                 free_for_us = max(0, int(row["total_cpus"]) - other)
                 capacity = max(capacity, min(self.remaining, free_for_us))
+            if self.memory_slots is not None:
+                capacity=min(capacity,self.memory_slots)
             row["cpus"] = capacity
             row["peak_cpus"] = max(int(row.get("peak_cpus", 0)), capacity)
             candidate = self.path.with_suffix("." + uuid.uuid4().hex + ".tmp")
@@ -102,6 +113,8 @@ def run_parallel(config, sample: str, alignment: Path, tag_vcf: Path,
         source_header = source.header.to_dict()
     jobs = min(cpus, max(1, len(contigs)))
     budget = ChromosomeBudget(cpus, len(contigs))
+    if budget.memory_slots is not None:
+        jobs=min(jobs,budget.memory_slots)
     report = {"schema": "mfm_parallel_haplotag_v1", "sample": sample,
               "input_alignment": str(alignment), "cpus": cpus, "jobs": jobs,
               "contigs": contigs, "status": "running", "started": time.time(),
@@ -146,6 +159,8 @@ def run_parallel(config, sample: str, alignment: Path, tag_vcf: Path,
     try:
         # 공유 임대가 있는 경우 여유 코어가 생기면 미실행 염색체를 즉시 추가한다.
         max_workers = max(1, len(contigs)) if budget.path else jobs
+        if budget.memory_slots is not None:
+            max_workers=min(max_workers,budget.memory_slots)
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             shards = list(pool.map(shard, enumerate(contigs)))
         reserve_tail(config, sample, "combine_and_tags")

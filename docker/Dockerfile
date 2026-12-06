@@ -11,7 +11,7 @@ ARG MINIFORGE_SHA256=281b0ac7d550802efc81af633225a5e6116d29ae72f3ab4eae7168c3931
 RUN test "$(uname -m)" = x86_64 \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
-       bash bzip2 ca-certificates curl libgomp1 openssh-client procps rsync tini util-linux \
+       bash build-essential bzip2 ca-certificates curl git libgomp1 openssh-client procps rsync tini util-linux zlib1g-dev \
     && rm -rf /var/lib/apt/lists/* \
     && curl --fail --location --retry 5 \
        "https://github.com/conda-forge/miniforge/releases/download/${MINIFORGE_VERSION}/Miniforge3-${MINIFORGE_VERSION}-Linux-x86_64.sh" \
@@ -44,7 +44,8 @@ ENV MFM_CORE_ENV=/opt/conda/envs/jj_mfm \
     TMPDIR=/scratch/tmp \
     XDG_CACHE_HOME=/cache \
     MFM_NATIVE_CACHE_ROOT=/cache/native \
-    MFM_IMAGE_NATIVE_CACHE=/opt/mfm-image/native
+    MFM_IMAGE_NATIVE_CACHE=/opt/mfm-image/native \
+    MFM_BWA_INDEX_BUILD_MANIFEST=/opt/mfm-image/low-memory/verified.json
 
 WORKDIR /opt/mfm
 COPY . /opt/mfm/
@@ -52,8 +53,19 @@ RUN chmod -R a+rX /opt/mfm \
     && python tools/check_cloud_package.py \
     && bash 00_environment.sh verify-core \
     && bash 00_environment.sh verify-rna \
+    && git clone --branch v2.3 --depth 1 --recurse-submodules \
+       https://github.com/bwa-mem2/bwa-mem2.git /tmp/bwa-lowmem-source \
+    && bash tools/low_memory/build_bwa_index.sh /tmp/bwa-lowmem-source /opt/mfm-image/low-memory 2 \
+    && python tools/low_memory/verify_bwa_index.py \
+       --builder /opt/mfm-image/low-memory/bwa-mem2-lowmem \
+       --baseline /opt/conda/envs/jj_mfm/bin/bwa-mem2 \
+       --work-dir /tmp/bwa-lowmem-check \
+       --manifest /opt/mfm-image/low-memory/verified.json \
+    && chmod -R a+rX /opt/mfm-image/low-memory \
+    && rm -rf /tmp/bwa-lowmem-source /tmp/bwa-lowmem-check \
     && mkdir -p /opt/mfm-image/native /scratch/home /scratch/tmp /cache/native \
     && MFM_NATIVE_CACHE_ROOT=/opt/mfm-image/native python docker/smoke.py \
+    && MFM_NATIVE_CACHE_ROOT=/opt/mfm-image/native python -m unittest discover -s tests -p test_low_memory.py \
     && chmod -R a+rX /opt/mfm-image/native \
     && chmod 0755 docker/entrypoint.sh \
     && groupadd --gid 10001 mfm \
