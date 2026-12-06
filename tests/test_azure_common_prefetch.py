@@ -98,6 +98,34 @@ def test_second_helper_is_rejected_without_taking_ram(fixture,monkeypatch):
             helper.run(effective,report)
 
 
+def test_retry_waits_for_old_helper_without_taking_a_second_ram_lease(fixture,monkeypatch):
+    config,base,source,name=fixture
+    effective,report=helper.plan(config,16)
+    entered=threading.Event();called=threading.Event()
+    from contextlib import contextmanager
+    @contextmanager
+    def lease(*args):
+        called.set()
+        yield
+    monkeypatch.setattr(helper,'download_memory_lease',lease)
+    original=helper.fcntl.flock
+    def flock(handle,operation):
+        if operation==fcntl.LOCK_EX:entered.set()
+        return original(handle,operation)
+    with (base/'.azure_common_prefetch.lock').open('a+') as owner:
+        fcntl.flock(owner,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        monkeypatch.setattr(helper.fcntl,'flock',flock)
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future=pool.submit(helper.run,effective,report,wait=True)
+            try:
+                assert entered.wait(5)
+                assert not called.is_set()
+            finally:
+                original(owner,fcntl.LOCK_UN)
+            assert future.result(timeout=10)==0
+    assert called.is_set()
+
+
 @pytest.mark.parametrize('workers',[0,17,True])
 def test_invalid_parallelism_is_rejected(fixture,workers):
     config,*_=fixture
@@ -109,6 +137,52 @@ def test_wrong_host_and_excluded_ninth_vm_are_rejected(fixture,monkeypatch):
     monkeypatch.setattr(helper.socket,'gethostname',lambda:'mfm-wgsonly9')
     for run in ['azure_short_node_01_261207','azure_short_node_09_261207']:
         with pytest.raises(ValueError):helper.plan(dict(config,run_id=run),16)
+
+
+def recovery_fixture(config):
+    from handoff import download_only, planner
+    config.update(state_root=str(Path(config['data_root']).parent/'state'),
+                  output_root=str(Path(config['data_root']).parent/'output'))
+    state=Path(config['state_root'])/'cloud_azure_main_subset_test'
+    state.mkdir(parents=True)
+    rows=[dict(sample_id=s,data_group='wgs',project_id='P') for s in ('failed','running','done','active')]
+    stored=dict(config,state_root=str(state),selection_target='azure_main',local_jobs=1,
+                selection_fingerprint=hashlib.sha256('\n'.join(r['sample_id'] for r in rows).encode()).hexdigest())
+    (state/'effective_config.json').write_text(json.dumps(stored))
+    planner.write_tsv(state/'selected_samples.tsv',rows)
+    downloads=Path(download_only.configure(stored)['state_root'])/'samples'
+    downloads.mkdir(parents=True)
+    (state/'samples').mkdir()
+    for name in ('failed','done','active'):
+        (downloads/(name+'.json')).write_text(json.dumps(dict(status='failed',error='checksum')))
+    (downloads/'running.json').write_text(json.dumps(dict(status='running')))
+    (state/'samples/done.json').write_text(json.dumps(dict(status='success')))
+    return config,state,downloads
+
+
+def test_retry_enqueues_only_failed_downloads_and_preserves_live_work(fixture):
+    config,state,downloads=recovery_fixture(fixture[0])
+    before=(downloads/'failed.json').read_bytes()
+    (state/'queue').mkdir()
+    with (state/'samples/active.lock').open('a+') as active:
+        fcntl.flock(active,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        assert helper.retry_failed_downloads(config)==['failed']
+    requests=json.loads((state/'queue/작업재개요청.json').read_text())['samples']
+    assert set(requests)=={'failed'}
+    assert requests['failed']['retry_download'] is True
+    assert requests['failed']['stage']=='01'
+    assert (downloads/'failed.json').read_bytes()==before
+
+
+@pytest.mark.parametrize('mismatch',['fingerprint','output_root'])
+def test_retry_rejects_changed_selection_or_paths(fixture,mismatch):
+    config,state,_=recovery_fixture(fixture[0])
+    path=state/'effective_config.json'
+    stored=json.loads(path.read_text())
+    stored['selection_fingerprint' if mismatch=='fingerprint' else 'output_root']='different'
+    path.write_text(json.dumps(stored))
+    with pytest.raises(ValueError):helper.retry_failed_downloads(config)
+    assert not (state/'queue/작업재개요청.json').exists()
 
 
 def test_sixteen_real_http_ranges_resume_the_same_verified_prefix(tmp_path,monkeypatch):

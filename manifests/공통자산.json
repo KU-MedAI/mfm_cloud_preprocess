@@ -16,7 +16,7 @@
       "sha256": "751e40a005ce5926048edfc449eeaf57ce58e67de5343d33ad084110d79e900c",
       "md5": "66b57b31dbce68f65ec2db64856bb266",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr1.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr10.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -28,11 +28,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr10.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 130813,
-      "sha256": "cc31c3b531b719474b49b860bdf16da58579195f1e73de511fe7c8cdcef22d00",
-      "md5": "ce1cfe1dbd4c6db1bfde0ddff5aebf3c",
+      "size_bytes": 131504,
+      "sha256": "e59464f9bcf7780f10e515c07094cdaf0f2a5f7af2f92f66238833f7dbe00b2e",
+      "md5": "000c37d8b7f1f11b8d0d856260dd3363",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr10.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr11.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -48,7 +48,7 @@
       "sha256": "bea344dde7e229d2b8d720b67f3340ba99880aae3cfacf148c97cec283f33f6d",
       "md5": "4bd52a938ed0fbdf7c8592c584047185",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr11.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr12.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -64,7 +64,7 @@
       "sha256": "ac60fa15aa0d86e75256a69f1800b4fdebc9f5f2eaa2366a7b44014ad612aaa7",
       "md5": "3ad53aa6309fbe51bae7a0108b71c99c",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr12.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr13.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -76,11 +76,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr13.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 96765,
-      "sha256": "afdca0285c53c155fd83b116aac1948338a0f7542558cd072c4d480345bc368a",
-      "md5": "32ed9863d186dfa8e688e2805fc0f471",
+      "size_bytes": 97011,
+      "sha256": "4ae79955c99c26c7172b70e95010256b92e943a747c3c67027a628da1758c924",
+      "md5": "3bcd8fcb840bead776c77c8ae8665afc",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr13.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr14.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -92,11 +92,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr14.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 80256,
-      "sha256": "a6cc4a340687ffb6d584f5c9f9c5749c3bb7b7e4e9f318463a1799d8b37190d6",
-      "md5": "0d2f37dd9e76e26071cf72a3eec7fd83",
+      "size_bytes": 80685,
+      "sha256": "611d18b7c0afd35f67ecdc522df6e2a52ec18e4dcb407597f2dba3c00b2acb04",
+      "md5": "acbc4f9d801ac3bcca24f36644633acb",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr14.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr15.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -112,7 +112,7 @@
       "sha256": "a04a6bc495590ab8bfe49099a4a0c2f1c98e63f15504dcaeb434bd0ae778d835",
       "md5": "c113e556b87ad2346c1e7f90b03d1af1",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr15.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr16.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -124,11 +124,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr16.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 82289,
-      "sha256": "e41c3699d96fe8227989efb2486ec6c58c87e93f319f75f1d1bf28a320c4dd91",
-      "md5": "8f017c37f347a106b6c98ace7b88869c",
+      "size_bytes": 82739,
+      "sha256": "2d103461a8e13f7f59e5103a11b35839758c7495c50b96c5c118183419cbade0",
+      "md5": "b21320e7acdfea15da5e934dec346ef2",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr16.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr17.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -144,7 +144,7 @@
       "sha256": "e19d1261e93c10d87f82190098ab13ff6f05a5f8e007bbdd00dc01c3480430e6",
       "md5": "b08ee190c1eeb9ce36cdd17445e19d41",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr17.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr18.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -156,11 +156,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr18.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 72029,
-      "sha256": "e4366a4f67aa65723f74bf7bc5e8e9d85c4257c720a8a76979192520c392ed3c",
-      "md5": "ca09fd6234700e5b644bf797ae68a7f7",
+      "size_bytes": 72484,
+      "sha256": "d525236faedbcd24b1980defc6af13ee2f6102aec2b8bdd73adfb2bd626d315c",
+      "md5": "a539c1808b37148165202c913bec0874",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr18.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr19.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -172,11 +172,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr19.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 56968,
-      "sha256": "af12b00642d0aec892ded15bcc8130d2dab7ac58585f049d49c994903f1feba4",
-      "md5": "6059c2d5de1152feec5ddcff34d6e864",
+      "size_bytes": 57005,
+      "sha256": "ac5522c18743c7a2d8dff39573f0b6cf50c2f2c1f7b96bd0b9dc6a8fc8b2c815",
+      "md5": "f70b288343a7d5cc40124b672fd2727f",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr19.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -188,11 +188,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 193908,
-      "sha256": "42ef15e821acef948c5e68efe94d89b0e7ab6040a634a028e419bf6e865a786e",
-      "md5": "f61f628d89023374606c9e776cf148a3",
+      "size_bytes": 194167,
+      "sha256": "e47ca9e6200d4be17792f79582bf5754d3810c04be3f6834f35a9fc688d8478f",
+      "md5": "266321223ca7175d14472c2cd90e9640",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr2.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr20.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -208,7 +208,7 @@
       "sha256": "75813eaee99b87874b17616b88b0d711496dd6e9ae33b74d4a014a48a734d20b",
       "md5": "59a2ff0c589ca6b78f45a17304f2117e",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr20.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr21.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -220,11 +220,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr21.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 36469,
-      "sha256": "fc48a25511f158465ed1de7632f4f9ad5fb6d116dc3e1dd2e03fec2401c16f2d",
-      "md5": "2fe35783eb318b9fe73ddcbf5d147e26",
+      "size_bytes": 36570,
+      "sha256": "eb5d7005f86591c85c28dc9e0d8ee8239101c4ae7f1b1a297ac337fe6291456a",
+      "md5": "e4ba5aab9882c7d8b34455db121d836b",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr21.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr22.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -236,11 +236,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr22.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 37280,
-      "sha256": "ba238f33de38735bdeb06306b95bf00230c1bc291f85a8641eaaad3f9879e5f3",
-      "md5": "9ddf4b0bd3ea3f76ef0b71ebf343f84d",
+      "size_bytes": 37411,
+      "sha256": "016cbb66398337629e4b06de238703a17bbfbc25f48f7f660876e8968e2da4de",
+      "md5": "33a3d517ba4d93fe40fd6db4b78329a7",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr22.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr3.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -252,11 +252,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr3.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 194756,
-      "sha256": "a89577487877a8f2351ee985bbbe498424e7e439facbaa15784b29744274eeaa",
-      "md5": "368107bb8524c53a5548d8cdd3ee264d",
+      "size_bytes": 195533,
+      "sha256": "58c7e717b528b08d0072a590b0e2208dec998e38eb7427371826852c1cbc1cef",
+      "md5": "139688baa3807bf080db42bd179a9288",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr3.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr4.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -272,7 +272,7 @@
       "sha256": "e2434154bdef5f605ce35a5e913a8317888cd824ff925ba61baf555431495d11",
       "md5": "187fde704eed33f4b6d77ccb424dfbf8",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr4.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr5.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -288,7 +288,7 @@
       "sha256": "004fcfc0ba53484ae4a3558a830eb24bf009bdbde7287d61a6981ce992a00582",
       "md5": "54f202bec0e4c2190245e4c5611d8f45",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr5.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr6.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -300,11 +300,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr6.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 166863,
-      "sha256": "4c0a0a4d53195767113bf4c60ed42d542de3b7f54dbe01ee893dbcea0b2bced7",
-      "md5": "cc8c91b130cdc999e09d7c1356112b58",
+      "size_bytes": 168154,
+      "sha256": "d6959b676342df598443b7890e9d98f3ed6a0bd5fc18c2738d5dd73cc664314b",
+      "md5": "463c5d983b6f74a506f599bcec63e1a0",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr6.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr7.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -320,7 +320,7 @@
       "sha256": "473cb6727f94cff3e17845cdfc70e8ed1ced6fa310fafb27381653503d6af3a7",
       "md5": "21d1ff903a660a35ae517e3e7595e223",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr7.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr8.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -332,11 +332,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr8.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 141116,
-      "sha256": "70f01fe1208c1f95d038b66111084d6c8d654f420bd7cad6e21345dc6b397da3",
-      "md5": "5d0c9a829ae73d343bfd6648561d2f3b",
+      "size_bytes": 142323,
+      "sha256": "7a1754bf008d94960c14481f6aac202eac37302f2e2847dc1994153131f5d0b9",
+      "md5": "ddc5df59bc46ed4c03814e12cdaa16e6",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr8.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr9.filtered.SNV_INDEL_SV_phased_panel.vcf.gz",
@@ -348,11 +348,11 @@
     },
     {
       "path": "common_vcf/1kGP_high_coverage_Illumina.chr9.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "size_bytes": 119427,
-      "sha256": "83f5ca167ef7dde687867be6d359612abcd965b4c52446ec5e78dab8d977d3f0",
-      "md5": "ef69e782e6d37f2ed5d39207df79ed66",
+      "size_bytes": 120124,
+      "sha256": "abae8e31b61b131b8053d4e634bc41cb57d1f745acc141ac4193770ef0ea5d77",
+      "md5": "243cd3d9440dc06a29a32c464886de56",
       "source_url": "https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/1000G_2504_high_coverage/working/20220422_3202_phased_SNV_INDEL_SV/1kGP_high_coverage_Illumina.chr9.filtered.SNV_INDEL_SV_phased_panel.vcf.gz.tbi",
-      "derivation": "검증된 공용 원본 사본"
+      "derivation": "공식 URL 원본 전체 수신으로 크기·SHA256·MD5·TBI 형식 확인(2026-12-07)"
     },
     {
       "path": "references/GCA_000001405.15_GRCh38_no_alt_analysis_set.fna",
@@ -459,7 +459,7 @@
       "derivation": "기존 UCSC GRCh38 chr1–22 대문자 참조. HGSVC2/3 공용 VCF 4개 전체 46,753,784개 REF 엄격검사 통과. 원본과 hardlink로 데이터 복제 없음."
     }
   ],
-  "total_bytes": 45566780707,
+  "total_bytes": 45566787478,
   "source_validation": {
     "ncbi_gzip_md5": "a08035b6a6e31780e96a34008ff21bd6",
     "autosomes": "NCBI 동일서열 생성",
@@ -488,5 +488,12 @@
     "verification": "공식 원본 전체 독립 수신 해시; 공식 FAI byte 일치 확인",
     "correction_reason": "기존 로컬 기준 FASTA의 chr2 M5가 공식 dict와 달라 검증 기준 교정",
     "official_dict_sha256": "91f7a9993b70c9c85b3a51a20b888d866cd55938ce1ccd3a325a38954d2fbdeb"
+  },
+  "panel_index_validation": {
+    "verified_at": "2026-12-07T07:08:18.112865+09:00",
+    "checked_files": 22,
+    "corrected_files": 13,
+    "verification": "공식 URL의 22개 TBI 전체 독립 수신·SHA256/MD5·gzip/TBI header·contig 확인. 각 VCF의 Content-Range 크기와 첫 variant BGZF virtual offset 확인. VCF 본체 전체 재수신 검사는 아님.",
+    "correction_reason": "기존 배포 기준의 13개 TBI 크기·해시가 공식 URL 파일과 달라 정상 수신도 거절되는 문제를 교정함."
   }
 }

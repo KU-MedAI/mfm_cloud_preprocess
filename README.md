@@ -62,6 +62,8 @@ SSH 종료 후에도 계속 실행하려면 위 명령을 `nohup bash mfm_azure/
 
 공통 VCF 수신이 오래 걸리면 **기존 큐를 유지한 채 별도 Azure 터미널에서** `python3 tools/azure_common_prefetch.py --config /mnt/mfm/job.json --workers 16`으로 남은 공통 파일을 선행 수신 가능함. 기존 파일 잠금·부분 재개·SHA256을 재사용하고 약2.4GiB RAM을 공유풀에 예약함. 같은 파일에 동시 쓰지 않으며 개인 CRAM은 기존 큐가 계속 수신함. [적용 명령·확인 범위](docs/클라우드_실행.md#실행-중인-azure-vm의-공통-vcf-선행-수신)를 참조함.
 
+2026-12-07 공통 `.tbi` 13개의 배포 검증 기준을 공식 파일 기준으로 교정함. 기존 수신분을 삭제하지 않으며, 오류 후 보류된 다운로드는 `--retry-failed-downloads`로 공식 재개 요청을 등록함. [업데이트·재개 명령](docs/클라우드_실행.md#공통-tbi-검증-오류-복구)을 사용함.
+
 ## Docker 실행
 
 Docker 엔진이 설치된 VM에서 실행함.

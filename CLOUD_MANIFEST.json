@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 12645,
-      "sha256": "0efc35d26f1981b9c7c7dfbbb9e1c941d109bcb37c2b6581be2fd09f107346ac"
+      "size_bytes": 12993,
+      "sha256": "69b59838a7a2497678763f53355d0f290ff3a2f4ed7bb354e0cc27066aeda2b7"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -640,8 +640,8 @@
     },
     {
       "path": "docs/클라우드_실행.md",
-      "size_bytes": 16132,
-      "sha256": "7acdc17efbef430bc3e2c947af52c039d1d543170a75719b34b59662d8f17e01"
+      "size_bytes": 19154,
+      "sha256": "b1495e9aece3657930224e13c247e04ee6771b65a0cfcd4411da09cff702a28b"
     },
     {
       "path": "download_1000g/DOWNLOAD_GUIDE.md",
@@ -1450,8 +1450,8 @@
     },
     {
       "path": "manifests/공통자산.json",
-      "size_bytes": 31719,
-      "sha256": "259c51965b20651a3faf0bf6ba99fa255a1d1c743f16d8f7ac9e0851a4e3312d"
+      "size_bytes": 33529,
+      "sha256": "8870af045232d4a3de3a5501f4f2f7ae424d1f3d5f7886f01342e01b006be511"
     },
     {
       "path": "manifests/리드별/RAM재검토.tsv",
@@ -2166,7 +2166,7 @@
     {
       "path": "manifests/클라우드_분담/입력URL/CSV_분리검증.json",
       "size_bytes": 2822,
-      "sha256": "6e3b9b25f119d96bf8398b033c179deb55329feef49cd8a9cd7228ddf1e47f52"
+      "sha256": "551dc4031e54ef3d6d927ad96f9656f6b18a20cebfbc02008cb21ac45570734c"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/aws_main_1257.csv",
@@ -2186,22 +2186,22 @@
     {
       "path": "manifests/클라우드_분담/입력URL/common_aws_main_1257.csv",
       "size_bytes": 451624,
-      "sha256": "7ab3224bc73fe2dd97e0f6452f8a062bc0e1239a6efda5ab52124acb47007c84"
+      "sha256": "1f4ef449bd7b2e92e55b7c68cdcabb146a157ed97b26ec3fe4b2f6029c7e5894"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/common_azure_main_1257.csv",
       "size_bytes": 454076,
-      "sha256": "b5e72fd8a7e0c7fc3064f7ecfb3ecfcf7b992b13a5c7e8f3cb450541504fc9a0"
+      "sha256": "357911a373bd26fb95594dae24d4b30dbb8c85269362dccbbf104ab905d8593f"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/common_azure_poc_228.csv",
       "size_bytes": 112383,
-      "sha256": "a0fd20401f3c5c5ad1afe5dc9176765ed9154bf9718a528a0e0fda027ec21c8f"
+      "sha256": "77d33fab00d108717605cd269d773a306dd5327341ec7e64beb30b3032471b4a"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/common_server_470.csv",
       "size_bytes": 193641,
-      "sha256": "2193efe821d2157701bdf44394e3659ddcfcac180e42b4f59025ebb035c6800d"
+      "sha256": "f0e1643357852950878af72c3d9fcdfec4fa14d647f4fbc51a9931858f83a143"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/common_server_long_pair_33.csv",
@@ -2211,17 +2211,17 @@
     {
       "path": "manifests/클라우드_분담/입력URL/common_server_pair_221.csv",
       "size_bytes": 100017,
-      "sha256": "1117fe6141044bf8c5888e0a1e7a6cbafd3d08abdca539bb7d5b474573edfb4f"
+      "sha256": "00da8e28488ce861139898b927b8c4b1c3994cdf008361ff26cf9aae1cff02bb"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/common_server_short_pair_188.csv",
       "size_bytes": 97023,
-      "sha256": "1b182e606a7bc209d316e854d20241b1a9021324e0c076d0eb471f8c0a9d7dfa"
+      "sha256": "7f1debf17cc046b97cb13b24e6ae40030efcade7f45c05231e558c1610baf4c7"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/common_server_wgs_249.csv",
       "size_bytes": 118128,
-      "sha256": "73d8074176ceaf44c59a003b8544d583638634cbd951817db40ecb368015300d"
+      "sha256": "2291f135dabec928ac2886a0a35c023edcc1716ec99728fcd34783d5fb26b883"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/server_470.csv",
@@ -2341,7 +2341,7 @@
     {
       "path": "manifests/클라우드_분담/입력URL/파일수_요약.csv",
       "size_bytes": 815,
-      "sha256": "6a09375e738a01f0d3fd5916483f6ddc354d8718c4eb989287f0a62132c0d005"
+      "sha256": "647232a0f20eca2760da1136ae7862a107978e9cdb2b6690ed8ca19839360455"
     },
     {
       "path": "portable_config.example.sh",
@@ -3885,8 +3885,8 @@
     },
     {
       "path": "tests/test_azure_common_prefetch.py",
-      "size_bytes": 6179,
-      "sha256": "2626123c0fe10e46b439fa7ccc925f0144b496ff049b23f8e8b6fb8f0648dc88"
+      "size_bytes": 9749,
+      "sha256": "76e15d1b79709afc986480a70795fa58c2e7531458d565d02368edb36173e502"
     },
     {
       "path": "tests/test_azure_nas.py",
@@ -4250,8 +4250,8 @@
     },
     {
       "path": "tests/test_http_integrity.py",
-      "size_bytes": 11786,
-      "sha256": "ea6aaa5ff6453271140850a14415a5fd7fd154522dd91a1925ee37acf72d9a80"
+      "size_bytes": 12947,
+      "sha256": "2c7043c7a4724a4bbb1c9d2674331a065038e3abe5fde5b96a14235b77bd5ea4"
     },
     {
       "path": "tests/test_http_parallel.py",
@@ -4940,8 +4940,8 @@
     },
     {
       "path": "tools/azure_common_prefetch.py",
-      "size_bytes": 4482,
-      "sha256": "677b5969a983c0c4ebc77d292022b7c3c89b6ed0e2f8e01f303a435b36b2d0e6"
+      "size_bytes": 7253,
+      "sha256": "78540172f9de0ea6a05f7734a406015a44febd142c626ef16352d1e104cd61de"
     },
     {
       "path": "tools/azure_scratch.py",
@@ -5364,7 +5364,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-07T06:51:12.112701+09:00",
+  "updated_at": "2026-12-07T07:13:32.739291+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }
