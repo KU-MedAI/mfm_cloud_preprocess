@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F80 VM 4대의 동결 배정과 실행 경로·자원을 점검함."""
+"""Azure VM 8대의 동결 배정과 실행 경로·실제 자원을 점검함."""
 from __future__ import annotations
 
 import argparse
@@ -14,26 +14,28 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / 'src')]
 from handoff import resources
 from handoff.queue_resources import full_ram
+from handoff.download_budget import memory_plan
 
 ASSIGNMENTS = ROOT / 'examples/azure_three_nodes'
+NODES = tuple(f'node_{i:02d}' for i in range(1, 9))
 
 
-def build_plan(node: str, work_root: Path) -> dict:
+def build_plan(node: str, work_root: Path, *, cpu_count=None, allocated_memory=None) -> dict:
     with (ASSIGNMENTS / 'samples.tsv').open() as stream:
         assigned = list(csv.DictReader(stream, delimiter='\t'))
-    if {r['node'] for r in assigned} != {'node_01', 'node_02', 'node_03', 'node_04'}:
+    if {r['node'] for r in assigned} != set(NODES):
         raise ValueError('VM 배정표의 노드 구성이 다릅니다.')
     ids = [r['sample_id'] for r in assigned]
-    if len(ids) != 16 or len(set(ids)) != 16:
-        raise ValueError('VM 배정표는 중복 없는 16명이어야 합니다.')
+    if len(ids) != len(NODES) * 4 or len(set(ids)) != len(ids):
+        raise ValueError('VM 배정표는 중복 없는 32명이어야 합니다.')
     with (ROOT / 'manifests/클라우드_분담/azure_main.tsv').open() as stream:
         master = {r['sample_id']: r for r in csv.DictReader(stream, delimiter='\t')}
-    for vm in ('node_01', 'node_02', 'node_03', 'node_04'):
+    for vm in NODES:
         rows = [r for r in assigned if r['node'] == vm]
         if sorted(r['role'] for r in rows) != ['primary'] * 3 + ['reserve']:
             raise ValueError('각 VM은 우선 3명·예비 1명이어야 합니다.')
     if node not in {r['node'] for r in assigned}:
-        raise ValueError('노드는 node_01, node_02, node_03, node_04 중 하나여야 합니다.')
+        raise ValueError('노드는 node_01부터 node_08 중 하나여야 합니다.')
     for sample in ids:
         row = master.get(sample, {})
         if (row.get('platform'), row.get('data_group')) != ('illumina', 'wgs'):
@@ -42,6 +44,16 @@ def build_plan(node: str, work_root: Path) -> dict:
     if work_root == Path('/') or work_root == ROOT or ROOT in work_root.parents:
         raise ValueError('작업 루트는 코드 저장소 밖의 별도 데이터 경로여야 합니다.')
     config = json.loads((ASSIGNMENTS / 'config.json').read_text())
+    if node not in NODES[:3]:
+        cpus = cpu_count if cpu_count is not None else resources.cpu_budget({'cpu_pool_limit': 'auto'})
+        allocated = allocated_memory if allocated_memory is not None else resources.memory_budget(
+            {'memory_limit_bytes': resources.DEFAULT_MEMORY_LIMIT_BYTES})
+        gib = 1024**3
+        ram_gib = min(512, allocated // gib - 8)
+        if cpus < 1 or ram_gib < 1:
+            raise ValueError('CPU 또는 OS 여유를 제외한 RAM이 부족합니다.')
+        config.update(sample_cpus=cpus, cpu_pool_limit=cpus, memory_limit_bytes=ram_gib * gib)
+        config['slurm'].update(cpus=cpus, memory=f'{ram_gib}G')
     config.update(data_root=str(work_root / 'data/input'),
                   output_root=str(work_root / 'data/output'),
                   state_root=str(work_root / 'data/state'),
@@ -55,8 +67,8 @@ def build_plan(node: str, work_root: Path) -> dict:
     samples = [r['sample_id'] for r in assigned if r['node'] == node and r['role'] == 'primary']
     reserve = [r['sample_id'] for r in assigned if r['node'] == node and r['role'] == 'reserve']
     reservation = max(full_ram([master[s]], config) for s in samples)
-    if reservation > config['memory_limit_bytes'] * 9 // 10:
-        raise ValueError('예상 RAM 예약이 노드 예산을 넘습니다.')
+    if reservation + memory_plan(config)['reservation_bytes'] > config['memory_limit_bytes'] * 9 // 10:
+        raise ValueError('전처리와 다운로드 예상 RAM 예약이 실제 노드 예산을 넘습니다.')
     return dict(node=node, samples=samples, reserve=reserve, work_root=str(work_root),
                 config=config, max_queue_reservation_bytes=reservation)
 
@@ -64,13 +76,14 @@ def build_plan(node: str, work_root: Path) -> dict:
 def check_host(plan: dict) -> dict:
     config = plan['config']
     if platform.system() != 'Linux' or platform.machine() != 'x86_64':
-        raise ValueError('이 실행 설정은 Linux x86_64 F80 VM용입니다.')
+        raise ValueError('이 실행 설정은 Linux x86_64 Azure VM용입니다.')
     cpus = resources.cpu_budget(config)
     ram = resources.memory_budget(config)
     if cpus < config['sample_cpus'] or ram < config['memory_limit_bytes']:
-        raise ValueError(f'F80 실행에는 80CPU·304GiB 운영 RAM이 필요합니다. '
+        raise ValueError(f'실행 설정에는 {config["sample_cpus"]}CPU·'
+                         f'{config["memory_limit_bytes"] / 1024**3:.0f}GiB 운영 RAM이 필요합니다. '
                          f'현재 할당: {cpus}CPU, {ram / 1024**3:.1f}GiB. '
-                         '64GiB PoC 노드용 설정이 아닙니다.')
+                         '다른 노드의 설정을 재사용하지 마세요.')
     path = Path(plan['work_root'])
     while not path.exists():
         path = path.parent

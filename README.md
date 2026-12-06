@@ -2,9 +2,11 @@
 
 Linux x86_64에서 Bash로 실행함. Docker 또는 Conda 환경의 로컬·Slurm 실행을 지원함. 기본 출력은 WGS pileup36채널과 RNA full(ASE/CNV 포함)임. 아래 HG00308은 WGS–RNA pair 한 명을 처리하는 예시임.
 
-## Azure VM 4대 배정 실행
+## Azure VM 8대 배정 실행
 
-**현재 F80 VM 4대용임. 64GiB PoC 설정과 구분함.** VM당 80CPU·운영 RAM 304GiB·동시 1명으로 Short WGS-only pileup36을 처리함.
+**1–3번은 기존 F80의 80CPU·304GiB 설정을 유지함. 4–8번은 실행 VM의 실제 CPU·RAM을 감지함.** Short WGS-only pileup36을 VM당 동시 1명씩 처리함. 예비는 자동 실행하지 않음.
+
+4–8번의 샘플 CPU는 affinity/cgroup/Slurm에서 허용한 전체 CPU임. 운영 RAM은 실제 할당에서 OS 여유 8GiB를 뺀 정수 GiB(최대512GiB), 예약 예산은 그90%임. 따라서 RAM251GiB VM은 약243GiB를 운영 상한으로 사용함. 전처리와 전송 버퍼 예약이 이 예산을 넘으면 큐 대기 대신 설치 전에 오류로 종료함. 64GiB 전체 전처리 검증을 의미하지 않음.
 
 | VM 인자 | 자동 처리할 우선 샘플 | 예비 — 자동 실행 안 함 |
 |---|---|---|
@@ -12,20 +14,34 @@ Linux x86_64에서 Bash로 실행함. Docker 또는 Conda 환경의 로컬·Slur
 | `node_02` | HG01499, HG02054, HG01889 | NA19663 |
 | `node_03` | NA19142, HG02776, HG02348 | NA18749 |
 | `node_04` | HG01204, HG03296, NA19080 | NA19749 |
+| `node_05` | HG01974, HG02019, HG02084 | HG03730 |
+| `node_06` | HG01977, NA19649, HG02008 | NA19651 |
+| `node_07` | NA07345, HG01051, HG03830 | HG01961 |
+| `node_08` | HG01393, HG02789, HG02317 | NA10830 |
 
-Linux x86_64의 `git`, `curl`, `python3`, `flock`을 사용함. **각 VM의 `/mnt/mfm`은 미리 마운트되어 쓰기 가능한 작업 디스크 경로여야 함.** 필요하면 아래 명령의 마지막 경로를 실제 마운트 경로로 바꿈. 스크립트는 디스크를 포맷하지 않으며 여유가 500GB 미만이면 설치 전에 종료함.
+Linux x86_64의 `git`, `curl`, `python3`, `flock`을 사용함. **각 VM의 `/mnt/mfm`은 마운트되어 쓰기 가능한 작업 디스크 경로여야 함.** 전처리 실행기는 디스크를 포맷하지 않으며 여유가 500GB 미만이면 설치 전에 종료함. 440GiB 디스크 한 개는 약472GB이므로 여러 개를 묶어야 함.
 
-각 VM에서 해당하는 한 줄을 실행함. PR 검토 중에도 실행할 수 있도록 이번 검토 브랜치를 지정함.
+새 VM에서는 먼저 코드를 받은 뒤 별도 초기화 도구를 사용함. 기존 clone이 있으면 그 폴더에서 `git pull --ff-only origin jungjin/azure-three-nodes-261207`로 최신 코드를 받음. 아래 `sudo` 명령은 **새 빈 Azure 임시 NVMe 전체를 초기화하는 명시적 실행**임. 모델·파티션·서명·마운트와 기존 경로를 검사하며, 기존 데이터/배열이 있으면 자동 재초기화하지 않음. 여러 장은 RAID0으로 묶고 `/mnt/mfm`에 마운트함. OS 디스크는 대상에 포함하지 않음.
 
 ```bash
-# VM 1
-git clone --depth 1 --branch jungjin/azure-three-nodes-261207 https://github.com/KU-MedAI/mfm_cloud_preprocess.git mfm_azure && bash mfm_azure/scripts/run_azure_node.sh node_01 /mnt/mfm
-# VM 2
-git clone --depth 1 --branch jungjin/azure-three-nodes-261207 https://github.com/KU-MedAI/mfm_cloud_preprocess.git mfm_azure && bash mfm_azure/scripts/run_azure_node.sh node_02 /mnt/mfm
-# VM 3
-git clone --depth 1 --branch jungjin/azure-three-nodes-261207 https://github.com/KU-MedAI/mfm_cloud_preprocess.git mfm_azure && bash mfm_azure/scripts/run_azure_node.sh node_03 /mnt/mfm
-# VM 4
-git clone --depth 1 --branch jungjin/azure-three-nodes-261207 https://github.com/KU-MedAI/mfm_cloud_preprocess.git mfm_azure && bash mfm_azure/scripts/run_azure_node.sh node_04 /mnt/mfm
+if [[ -d "$HOME/mfm_azure/.git" ]]; then
+  git -C "$HOME/mfm_azure" pull --ff-only origin jungjin/azure-three-nodes-261207
+else
+  git clone --depth 1 --branch jungjin/azure-three-nodes-261207 \
+    https://github.com/KU-MedAI/mfm_cloud_preprocess.git "$HOME/mfm_azure"
+fi
+# 읽기 전용 계획만 확인함. 디스크 변경 없음.
+bash "$HOME/mfm_azure/scripts/setup_azure_scratch.sh"
+# 선택한 빈 임시 디스크를 초기화·마운트함. 기존 마운트는 재사용함.
+sudo bash "$HOME/mfm_azure/scripts/setup_azure_scratch.sh" --initialize-empty
+```
+
+초기화 도구는 필요한 `parted`·`mdadm`이 없으면 apt로 설치함. 실패 후 기존 디스크 서명이 남으면 자동으로 지우지 않으므로 상태를 먼저 확인함. fstab 수정이나 VM 재부팅은 하지 않음. 임시 디스크 데이터는 VM 중지/할당 해제/유지보수 시 사라질 수 있으므로 결과를 외부 저장소로 옮겨야 함. [Microsoft 임시 NVMe 안내](https://learn.microsoft.com/en-us/azure/virtual-machines/enable-nvme-temp-faqs)
+
+디스크 준비 후 해당 VM의 노드 번호로 실행함. `node_04`를 표의 `node_01`~`node_08` 중 해당 인자로 바꿈. **위에서 받은 코드 폴더를 재사용하며 다시 clone하지 않음.**
+
+```bash
+bash "$HOME/mfm_azure/scripts/run_azure_node.sh" node_04 /mnt/mfm
 ```
 
 실행 순서: 실제 자원·배정 점검 → Miniforge/`jj_mfm` 자동 설치 → `environment.yml`·`requirements.txt` 확인 → `doctor`·`dry-run` → 공통 reference·VCF 준비 → 원본 다운로드·공식 내장 큐 전처리임. Conda가 이미 있으면 재사용하며, 별도 Python 제어기는 사용하지 않음. 처음 환경 설치와 공통 입력 수집에도 시간이 필요함.

@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 10004,
-      "sha256": "ffddb74b0b69e64139c5c0dba2b89615bf9ab63060b9e76ebcab0b8350afe178"
+      "size_bytes": 11710,
+      "sha256": "4c4e407d73db36e3d8c8e33df71b267605eddf7db2fa4cbf7e16a4ec4193e2c5"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -870,8 +870,8 @@
     },
     {
       "path": "examples/azure_three_nodes/samples.tsv",
-      "size_bytes": 404,
-      "sha256": "cb050f7772d05d65b1382ece7d8615cdeedf1b70e1375b535b1a15d3f0beba25"
+      "size_bytes": 788,
+      "sha256": "bc2592bc9cad2b8f744a963fa67fd8d7fe81859b5c810c6eb1063859ea9f3cec"
     },
     {
       "path": "examples/multiformat_sample_manifest.tsv",
@@ -2600,8 +2600,8 @@
     },
     {
       "path": "scripts/run_azure_node.sh",
-      "size_bytes": 2701,
-      "sha256": "ae64efe8569b92c7c245dcf7d9326a383ba24070f738ea4677fde4f91a833841"
+      "size_bytes": 2685,
+      "sha256": "33c94b2dcea0acee60cc71b50882c85978bec009bd6731feb818a804d43d6275"
     },
     {
       "path": "scripts/run_compat_pipeline.sh",
@@ -2617,6 +2617,11 @@
       "path": "scripts/run_one_local.sh",
       "size_bytes": 1698,
       "sha256": "2ef405c7f4257d15ae1d929bef00c7ce40a7a9edaf625927cd959d605ee7de51"
+    },
+    {
+      "path": "scripts/setup_azure_scratch.sh",
+      "size_bytes": 2568,
+      "sha256": "c0c43c3b9b5ea76ebac784613a5791a80b4c29473c31a4a8b4c7b713d87cdba6"
     },
     {
       "path": "scripts/share_run_shard.sh",
@@ -3859,9 +3864,14 @@
       "sha256": "c62e1b258c0cdaf321fb651cfff2b9c2d4e03d259357818de20b269f0ba6c737"
     },
     {
+      "path": "tests/test_azure_scratch.py",
+      "size_bytes": 3444,
+      "sha256": "2e983e52aabf5210c0dff37d6bd61d8760705281693713119c12f84ae704bfc4"
+    },
+    {
       "path": "tests/test_azure_three_nodes.py",
-      "size_bytes": 6303,
-      "sha256": "ddd18ffb8d5144e425f42daa3dae3944f1fda94dd7dd294ed9ebf7aca91d5999"
+      "size_bytes": 7700,
+      "sha256": "fd2a7e5999caabc5bb69a8fe3b7c4e9ff69a7a359889ce3750f6850e025db75a"
     },
     {
       "path": "tests/test_batch_priority.py",
@@ -4899,9 +4909,14 @@
       "sha256": "f145713141a4cccf095a30e0cc45ea6233c5fbcbe9e39a69c897dfdf500b1530"
     },
     {
+      "path": "tools/azure_scratch.py",
+      "size_bytes": 2148,
+      "sha256": "498aa8943b870fe126afecc08b5dfac5a438039c7699a5054c601486bceb8d44"
+    },
+    {
       "path": "tools/azure_three_nodes.py",
-      "size_bytes": 5897,
-      "sha256": "901e95831d42b19184a57606e04f80f6bfe3ba9ab723ada41a18e0d51b2c8db7"
+      "size_bytes": 6825,
+      "sha256": "00a7d43aadab7253bda9450fe18e16227d071ec5da53284f880b187b2c408801"
     },
     {
       "path": "tools/check_cloud_package.py",
@@ -5309,7 +5324,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-06T18:44:01.685661+00:00",
+  "updated_at": "2026-12-06T19:11:41.824559+00:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }

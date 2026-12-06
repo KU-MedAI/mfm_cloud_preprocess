@@ -26,6 +26,10 @@ def test_assignments_and_native_selection(tmp_path):
         ['HG01499', 'HG02054', 'HG01889'],
         ['NA19142', 'HG02776', 'HG02348'],
         ['HG01204', 'HG03296', 'NA19080'],
+        ['HG01974', 'HG02019', 'HG02084'],
+        ['HG01977', 'NA19649', 'HG02008'],
+        ['NA07345', 'HG01051', 'HG03830'],
+        ['HG01393', 'HG02789', 'HG02317'],
     ]
     from handoff.cli import selection
     all_ids = []
@@ -42,13 +46,13 @@ def test_assignments_and_native_selection(tmp_path):
         assert plan['config']['pipeline_env']['COMPACT_VALIDATION_LEVEL'] == 'full'
         assert plan['config']['pipeline_env']['STAGE12_TRACE_POLICY'] == 'required'
         all_ids += samples + plan['reserve']
-    assert len(set(all_ids)) == 16
+    assert len(set(all_ids)) == 32
     assert list(tmp_path.iterdir()) == []
 
 
 def test_unknown_node_and_code_directory_rejected(tmp_path):
     with pytest.raises(ValueError, match='노드는'):
-        azure.build_plan('node_05', tmp_path)
+        azure.build_plan('node_09', tmp_path)
     with pytest.raises(ValueError, match='코드 저장소 밖'):
         azure.build_plan('node_01', azure.ROOT / 'data')
 
@@ -66,8 +70,8 @@ def test_repeat_and_other_node_cannot_overwrite_config(tmp_path):
 
 
 @pytest.mark.parametrize('cpus,ram,free,pattern', [
-    (16, 64 * 1024**3, 10**12, 'F80'),
-    (80, 64 * 1024**3, 10**12, '64GiB'),
+    (16, 64 * 1024**3, 10**12, '현재 할당'),
+    (80, 64 * 1024**3, 10**12, '운영 RAM'),
     (80, 304 * 1024**3, 100 * 1024**3, '500GB'),
 ])
 def test_host_failure_before_install(monkeypatch, tmp_path, cpus, ram, free, pattern):
@@ -89,6 +93,27 @@ def test_f80_host_accepted(monkeypatch, tmp_path):
     monkeypatch.setattr(azure.resources, 'memory_budget', lambda _: 304 * 1024**3)
     monkeypatch.setattr(azure.shutil, 'disk_usage', lambda _: SimpleNamespace(free=10**12))
     assert azure.check_host(azure.build_plan('node_01', tmp_path))['cpu_budget'] == 80
+
+
+@pytest.mark.parametrize('cpus,physical_gib,operation_gib', [(16,251,243), (80,314,306), (64,503,495)])
+def test_real_resources_on_new_nodes(tmp_path, cpus, physical_gib, operation_gib):
+    plan = azure.build_plan('node_04', tmp_path, cpu_count=cpus,
+                            allocated_memory=physical_gib * 1024**3)
+    config = plan['config']
+    assert config['sample_cpus'] == config['cpu_pool_limit'] == cpus
+    assert config['memory_limit_bytes'] == operation_gib * 1024**3
+    assert config['slurm']['memory'] == f'{operation_gib}G'
+    assert config['slurm']['cpus'] == cpus
+    assert plan['max_queue_reservation_bytes'] + azure.memory_plan(config)['reservation_bytes'] < config['memory_limit_bytes'] * .9
+
+
+def test_small_ram_fails_before_queue_and_old_nodes_keep_config(tmp_path):
+    with pytest.raises(ValueError, match='RAM 예약'):
+        azure.build_plan('node_04', tmp_path, cpu_count=16, allocated_memory=64 * 1024**3)
+    for node in ('node_01', 'node_02', 'node_03'):
+        plan = azure.build_plan(node, tmp_path, cpu_count=16, allocated_memory=64 * 1024**3)
+        assert plan['config']['sample_cpus'] == 80
+        assert plan['config']['memory_limit_bytes'] == 304 * 1024**3
 
 
 @pytest.mark.parametrize('fail_prepare', [False, True])
