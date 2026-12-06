@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 12092,
-      "sha256": "c6094c03b829046cdaec8e876ca15c007a10323c99b7701a5e6ebc81f7a25e51"
+      "size_bytes": 12645,
+      "sha256": "0efc35d26f1981b9c7c7dfbbb9e1c941d109bcb37c2b6581be2fd09f107346ac"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -640,8 +640,8 @@
     },
     {
       "path": "docs/클라우드_실행.md",
-      "size_bytes": 14014,
-      "sha256": "9de95a2e9c52fa28bc5064331ff5b6522668b5edb32c7fb9050482c14f2f8ab4"
+      "size_bytes": 16132,
+      "sha256": "7acdc17efbef430bc3e2c947af52c039d1d543170a75719b34b59662d8f17e01"
     },
     {
       "path": "download_1000g/DOWNLOAD_GUIDE.md",
@@ -3884,6 +3884,11 @@
       "sha256": "c62e1b258c0cdaf321fb651cfff2b9c2d4e03d259357818de20b269f0ba6c737"
     },
     {
+      "path": "tests/test_azure_common_prefetch.py",
+      "size_bytes": 6179,
+      "sha256": "2626123c0fe10e46b439fa7ccc925f0144b496ff049b23f8e8b6fb8f0648dc88"
+    },
+    {
       "path": "tests/test_azure_nas.py",
       "size_bytes": 8109,
       "sha256": "e03a5d12174d050e3bc54aafd7ad011f4461fb384e233a1a8ddd07e332f3695d"
@@ -4934,6 +4939,11 @@
       "sha256": "f145713141a4cccf095a30e0cc45ea6233c5fbcbe9e39a69c897dfdf500b1530"
     },
     {
+      "path": "tools/azure_common_prefetch.py",
+      "size_bytes": 4482,
+      "sha256": "677b5969a983c0c4ebc77d292022b7c3c89b6ed0e2f8e01f303a435b36b2d0e6"
+    },
+    {
       "path": "tools/azure_scratch.py",
       "size_bytes": 2148,
       "sha256": "498aa8943b870fe126afecc08b5dfac5a438039c7699a5054c601486bceb8d44"
@@ -4945,8 +4955,8 @@
     },
     {
       "path": "tools/check_cloud_package.py",
-      "size_bytes": 6238,
-      "sha256": "1d18e0c03267a61bd17160ab3fe08857a89d3655871d2f4df4063735cdb2091d"
+      "size_bytes": 6276,
+      "sha256": "c543785e28345babef4e2e92d1363a77771f0918a0f70630ee67260a00d6e376"
     },
     {
       "path": "tools/check_model_input.py",
@@ -5354,7 +5364,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-07T05:57:52.140331+09:00",
+  "updated_at": "2026-12-07T06:51:12.112701+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }

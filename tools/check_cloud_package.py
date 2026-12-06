@@ -33,6 +33,7 @@ REQUIRED = {
     'tools/nas_transfer.py', 'tools/pull_completed.py', 'docs/NAS_수동이관.md',
     'tools/pull_azure_completed.py', 'scripts/setup_azure_nas.sh',
     'scripts/azure_nas_ssh.sh',
+    'tools/azure_common_prefetch.py',
     'examples/azure_nas/sources.tsv', 'docs/Azure_NAS자동수신.md',
 }
 

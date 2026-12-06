@@ -60,6 +60,8 @@ SSH 종료 후에도 계속 실행하려면 위 명령을 `nohup bash mfm_azure/
 
 **NAS3 자동 수신:** 별도 NAS3 터미널에서 `bash scripts/setup_azure_nas.sh`로 전용 키·8대 접속을 준비한 뒤 안내되는 `NAS_azure_pull.sh`를 tmux에서 실행함. 한 명씩 최종QC 완료본만 수신·전파일 검증하며 Azure 결과는 보존함. [NAS3 실행 명령과 기존 B200 수신 병행 방법](docs/Azure_NAS자동수신.md)을 참조함.
 
+공통 VCF 수신이 오래 걸리면 **기존 큐를 유지한 채 별도 Azure 터미널에서** `python3 tools/azure_common_prefetch.py --config /mnt/mfm/job.json --workers 16`으로 남은 공통 파일을 선행 수신 가능함. 기존 파일 잠금·부분 재개·SHA256을 재사용하고 약2.4GiB RAM을 공유풀에 예약함. 같은 파일에 동시 쓰지 않으며 개인 CRAM은 기존 큐가 계속 수신함. [적용 명령·확인 범위](docs/클라우드_실행.md#실행-중인-azure-vm의-공통-vcf-선행-수신)를 참조함.
+
 ## Docker 실행
 
 Docker 엔진이 설치된 VM에서 실행함.
