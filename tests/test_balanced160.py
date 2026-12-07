@@ -29,12 +29,17 @@ class Balanced160Tests(unittest.TestCase):
         return json.loads((ROOT/'docker/config.160g.example.json').read_text())
 
     def test_twenty_cpus_and_balanced_profile_are_resolved_without_low(self):
-        config = resources.resolve(self.config(), cpu_count=20,
-                                   available_memory_bytes=160*GIB, free_storage_bytes=2*1024**4)
+        with patch.object(resources, 'cgroup_limits', return_value=(0, 160*GIB, 20)):
+            config = resources.resolve(self.config(), cpu_count=20,
+                                       available_memory_bytes=160*GIB, free_storage_bytes=2*1024**4)
         self.assertEqual((config['sample_cpus'], config['cpu_pool_limit']), (20, 20))
         self.assertEqual(config['memory_limit_bytes'], 160*GIB)
         self.assertEqual(config['pipeline_env']['MFM_MEMORY_PROFILE'], 'balanced')
         self.assertNotIn('MFM_BWA_INDEX_BUILD_MANIFEST', config['pipeline_env'])
+        with patch.object(resources, 'cgroup_limits', return_value=(0, 160*GIB, 2)):
+            with self.assertRaisesRegex(ValueError, '실제 CPU 한도'):
+                resources.resolve(self.config(), cpu_count=20,
+                    available_memory_bytes=160*GIB, free_storage_bytes=2*1024**4)
 
     def test_cli_dry_run_with_container_cpu_override(self):
         with tempfile.TemporaryDirectory() as raw:
