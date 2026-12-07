@@ -5,6 +5,7 @@ import os
 import threading
 import time
 import random
+import shutil
 import sys
 import tempfile
 import unittest
@@ -20,7 +21,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from integrate_wgs_rna import personal_realign as module
 
 SAMTOOLS = "samtools"
-BWA_MEM2 = "bwa-mem2"
+BWA_MEM2 = shutil.which("bwa-mem2") or "bwa-mem2"
 
 
 def make_record(name: str, flag: int, start: int, mate_start: int, sequence: str, duplicate: bool = False):

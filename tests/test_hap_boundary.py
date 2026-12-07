@@ -22,7 +22,7 @@ class BoundaryTests(unittest.TestCase):
         lease=pool/'leases/owner.json';lease.write_text(json.dumps({'sample':'S','cpus':5,'total_cpus':16,'memory_bytes':80*GIB,'manager_pid':os.getpid(),'child_pid':None,'realign_phase':'align_restore_sort_qc','effective_alignment':{'hap_jobs':1}}))
         (pool/'leases/other.json').write_text(json.dumps({'cpus':4,'memory_bytes':4*GIB,'manager_pid':os.getpid(),'child_pid':None}))
         requests=pool/'hap_boundary_requests.json';requests.write_text(json.dumps({'samples':{'S':{'status':'armed','manager_pid':os.getpid(),'manager_start':process_start(os.getpid()),'sample_root':str(root),'hap_read_mode':'all_to_both'}}}))
-        env={'MFM_CPU_POOL_LEASE_FILE':str(lease),'MFM_RAM_LIMIT_BYTES':str(500*GIB),'MFM_WGS_ALIGN_REQUESTED':'auto','MFM_WGS_SORT_REQUESTED':'auto','WGS_AUTO_THREADS':'1','SAMTOOLS_BIN':shutil.which('samtools')}
+        env={'MFM_RESOURCE_RESERVATIONS':'1','MFM_CPU_POOL_LEASE_FILE':str(lease),'MFM_RAM_LIMIT_BYTES':str(500*GIB),'MFM_WGS_ALIGN_REQUESTED':'auto','MFM_WGS_SORT_REQUESTED':'auto','WGS_AUTO_THREADS':'1','SAMTOOLS_BIN':shutil.which('samtools')}
         return pool,root,script,log/'S.HAP2.resource.json',lease,requests,metadata,env
 
     def test_HAP1실제BAM검증후HAP2만증설하고1회적용(self):

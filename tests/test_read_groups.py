@@ -13,6 +13,7 @@ class Tests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.config=read_groups.cli.load_config(read_groups.ROOT/'handoff_config.example.json')
+        self.config['pipeline_env']['MFM_RESOURCE_RESERVATIONS']='1'
         self.config['state_root']=str(Path(self.temp.name)/'state')
         self.config['data_root']=str(Path(self.temp.name)/'data')
         self.config['output_root']=str(Path(self.temp.name)/'output')

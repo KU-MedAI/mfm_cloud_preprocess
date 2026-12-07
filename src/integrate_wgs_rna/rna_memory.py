@@ -26,23 +26,25 @@ def estimate_star_memory(mode,threads,*,reference_bases=4_000_000_000,index_byte
                'thread_buffers':thread_buffers,'other_buffers':buffers}
     else:
         raise ValueError('STAR 자원 계획 mode가 올바르지 않음')
-    if profile=='low':
-        # HAP 하나씩 실행한 기존37GB 관측을 기준으로 입력·버퍼를 명시한다.
+    if profile in {'low', 'input_based'}:
+        # HAP 단일 실측으로 보정한 입력·버퍼 모델이며 동시 작업의 임대는 합산한다.
         # 새로운 입력의 최악 피크 보장이 아니며 전체 RSS 보호를 함께 사용한다.
-        thread_buffers=threads*max(8*1024**2,int(io_buffer_bytes))
+        thread_buffers=threads*max((8*1024**2 if profile=='low' else GIB//4),int(io_buffer_bytes))
+        other_buffers=(4 if profile=='low' else 8)*GIB
         if mode=='genomeGenerate':
             parts={'reference_and_suffix_buffers':max(genome_generate_ram,reference_bases*10),
-                   'reference_copy_buffers':2*reference_bases,'thread_buffers':thread_buffers,'other_buffers':4*GIB}
+                   'reference_copy_buffers':2*reference_bases,'thread_buffers':thread_buffers,'other_buffers':other_buffers}
         else:
             parts={'index_and_two_pass_buffers':(13*index_bytes+9)//10,
-                   'bam_sort_buffer':int(bam_sort_ram or index_bytes),'thread_buffers':thread_buffers,'other_buffers':4*GIB}
+                   'bam_sort_buffer':int(bam_sort_ram or index_bytes),'thread_buffers':thread_buffers,'other_buffers':other_buffers}
     elif profile!='balanced':
-        raise ValueError('STAR 메모리 모델 profile은 balanced|low여야 함')
+        raise ValueError('STAR 메모리 모델 profile은 balanced|low|input_based여야 함')
     predicted=(sum(parts.values())*115+99)//100
-    reserved=max((16 if profile=='low' else 128)*GIB,((predicted+GIB-1)//GIB)*GIB)
+    floor={'low':16, 'input_based':32, 'balanced':128}[profile]
+    reserved=max(floor*GIB,((predicted+GIB-1)//GIB)*GIB)
     return {'schema':'mfm_star_memory_v1','mode':mode,'threads':threads,'components':parts,
             'margin_percent':15,'memory_bytes':reserved,'reference_bases':reference_bases,
-            'index_bytes':index_bytes,'profile':profile,'basis':('입력·버퍼 및 과거 HAP 단일실측 보정; 전체RSS보호 필요' if profile=='low' else '보수 기본 모델')}
+            'index_bytes':index_bytes,'profile':profile,'basis':('입력·버퍼 및 과거 HAP 단일실측 보정; 전체RSS보호 필요' if profile!='balanced' else '보수 기본 모델')}
 
 
 def command_memory_plan(command):
@@ -52,7 +54,7 @@ def command_memory_plan(command):
         return command[command.index(option)+1] if option in command else default
     mode=value('--runMode');threads=int(value('--runThreadN','1'))
     from .low_memory import enabled
-    profile='low' if enabled() else 'balanced'
+    profile='low' if enabled() else 'input_based'
     if mode=='alignReads':
         directory=Path(value('--genomeDir'))
         size=sum((directory/name).stat().st_size for name in ['Genome','SA','SAindex'])
@@ -80,6 +82,9 @@ def command_memory_plan(command):
 
 def apply_star_memory(lease_path,plan,*,running=False):
     """계산 결과는 바꾸지 않고 공유 RAM 예약만 갱신한다. 실행 중 증가는 거부한다."""
+    from .resource_policy import reservations_enabled
+    if not reservations_enabled():
+        return None
     path=Path(lease_path);root=path.parent.parent
     with (root/'pool.lock').open('a+') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
@@ -102,14 +107,16 @@ def apply_star_memory(lease_path,plan,*,running=False):
 
 
 def prepare_star_resources(command):
+    from .resource_policy import reservations_enabled
+    if not reservations_enabled():
+        return
     lease=os.environ.get('MFM_CPU_POOL_LEASE_FILE')
     if not lease or os.environ.get('MFM_RNA_MEMORY_PROFILE','input_based')!='input_based':
         return
     plan=command_memory_plan(command)
     if plan is not None:
         row=apply_star_memory(lease,plan)
-        from .low_memory import enabled
-        if row is not None and enabled():
+        if row is not None:
             from .memory_policy import memory_limit,limit_worker_address_space
             # 시작용4GiB 주소공간 한도를 STAR 자식에게 그대로 상속하지 않는다.
             limit_worker_address_space(memory_limit(Path(lease).parent.parent))

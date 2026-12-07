@@ -15,6 +15,7 @@ from .queue_resources import effective_memory, full_ram
 from .stage_resources import starting_memory
 from .download_budget import memory_plan
 from integrate_wgs_rna.low_memory import control_memory, enabled as low_memory
+from integrate_wgs_rna.resource_policy import reservations_enabled
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,7 +41,7 @@ def plans(lab, read_type, batch, config):
                     +memory_plan(config)['reservation_bytes'])
         blocked = {r['sample_id']: '시작단계·전송 RAM예약 초과: '
                    + str(admission(r)) + '/' + str(limit)
-                   for r in rows if admission(r) > limit}
+                   for r in rows if reservations_enabled(config.get('pipeline_env', {})) and admission(r) > limit}
         eligible = [r for r in rows if r['sample_id'] not in blocked]
         # 순서는 분담 TSV의 원래 순서를 유지하고 Scheduler에서 우선순위를 적용함.
         item_config = copy.deepcopy(config)

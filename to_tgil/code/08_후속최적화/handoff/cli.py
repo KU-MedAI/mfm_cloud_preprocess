@@ -15,19 +15,23 @@ from .downloads import sample_resources,fetch,fetch_or_index,remove_owned,safe_p
 
 ROOT=Path(__file__).resolve().parents[1]
 ORIGINAL_LAYOUT=(ROOT/"09_personal_fasta.sh").is_file()
+CLOUD_TARGETS=('azure_poc','azure_main','aws_main','server')
 
 def processing_complete(root,sample,mode,require_cleanup=False):
     from .archive_receipt import read as read_archive
     archived=read_archive(root)
     if archived is not None:return archived['sample']==sample and archived['mode']==mode
     if require_cleanup or not ORIGINAL_LAYOUT:return cleanup_complete(root,sample,mode)
+    root=Path(root)
+    if (root/'metadata/cleanup_completed.json').exists() or (root/'metadata/cleanup_in_progress.json').exists():
+        return cleanup_complete(root,sample,mode)
     try:
         report=json.loads((Path(root)/"qc/final_package_validation.json").read_text())
         return (report.get("schema")=="mfm_final_package_validation_v1"
                 and report.get("sample")==sample and report.get("mode")==mode
                 and report.get("status")=="pass" and report.get("failed_checks")==[]
                 and (Path(root)/"individual_fasta/permanent_assets.json").is_file()
-                and (Path(root)/"realigned").is_dir())
+                and (report.get("wgs_payload") in {"sequence_only","pileup_feature"} or (Path(root)/"realigned").is_dir()))
     except (OSError,ValueError,TypeError):return False
 
 def atomic_json(path,data):
@@ -50,7 +54,11 @@ def load_config(path=None, resource_overrides=None):
     c.setdefault('queue_policy', {'mode':'long_read_first','pair_first':True})
     c.setdefault('remove_owned_raw_inputs',not ORIGINAL_LAYOUT);c.setdefault('cleanup_shared_fasta',not ORIGINAL_LAYOUT)
     if ORIGINAL_LAYOUT:
-        c['remove_owned_raw_inputs']=False;c['cleanup_shared_fasta']=False
+        policy=c.get('pipeline_env',{})
+        model_only=(str(policy.get('MFM_MODEL_ONLY_CLEANUP','0'))=='1'
+                    and str(policy.get('CLEAN_INTERMEDIATES_ON_SUCCESS','0'))=='1')
+        c['remove_owned_raw_inputs']=bool(c['remove_owned_raw_inputs']) and model_only
+        c['cleanup_shared_fasta']=False
     c=acceleration.apply(resources.resolve(c,resource_overrides))
     # Slurm array의 CPU 요청과 실제 sample 내부 예산은 항상 같다.
     if os.environ.get('SLURM_JOB_ID'):
@@ -61,7 +69,7 @@ def load_config(path=None, resource_overrides=None):
         else:
             c['sample_cpus'] = allocated
     roots=[Path(c[x]) for x in ['data_root','output_root','state_root']]
-    if len(set(roots))!=3 or any(p==Path('/') or str(p).startswith('/NHNHOME/korea/mfm_data/pilot5') for p in roots):
+    if len(set(roots))!=3 or any(p==Path('/') for p in roots):
         raise ValueError('전달본의 input/output/state는 각각 별도 경로여야 합니다.')
     protected=Path(c['bundled_assets_root'])
     if any(p==protected or protected in p.parents for p in roots):
@@ -72,7 +80,31 @@ def load_config(path=None, resource_overrides=None):
     return c
 
 def selection(args):
-    if args.selection:
+    effective=json.loads(Path(args.effective_config).read_text()) if getattr(args,'effective_config',None) else {}
+    target=getattr(args,'target',None) or effective.get('selection_target')
+    if target:
+        if target not in CLOUD_TARGETS:raise ValueError('알 수 없는 클라우드 대상: '+str(target))
+        if args.lab or args.batch or (args.selection and not args.effective_config):
+            raise ValueError('--target은 --lab/--batch/--selection과 함께 지정하지 않습니다.')
+        if args.effective_config and effective.get('selection_target')!=target:
+            raise ValueError('저장된 실행과 --target이 다릅니다.')
+        if args.effective_config and not args.selection:
+            raise ValueError('저장된 클라우드 실행에는 --selection 스냅샷이 필요합니다.')
+        allowed=planner.read_tsv(ROOT/'manifests/클라우드_분담'/f'{target}.tsv')
+        allowed_ids={r['sample_id'] for r in allowed}
+        if args.selection:
+            rows=planner.read_tsv(args.selection)
+            expected=set(effective.get('selection_scope_samples') or allowed_ids)
+            fingerprint=hashlib.sha256('\n'.join(r['sample_id'] for r in rows).encode()).hexdigest()
+            if {r['sample_id'] for r in rows}!=expected or not expected<=allowed_ids or fingerprint!=effective.get('selection_fingerprint'):
+                raise ValueError('클라우드 대상의 저장된 선택 목록/순서가 다릅니다.')
+        else:
+            rows=allowed
+            if args.sample and getattr(args,'command',None)!='resume':
+                if len(set(args.sample))!=len(args.sample) or set(args.sample)-allowed_ids:
+                    raise ValueError('해당 클라우드 대상에 없는 샘플 또는 중복 샘플입니다.')
+                rows=[r for r in rows if r['sample_id'] in args.sample]
+    elif args.selection:
         rows=planner.read_tsv(args.selection)
     else:
         if not args.lab:raise ValueError('--lab tgil|medai를 지정하세요. 전체3212 실행은 기본 동작이 아닙니다.')
@@ -82,9 +114,9 @@ def selection(args):
         if args.batch:rows=[r for r in rows if r['batch_id']==args.batch.zfill(3)]
         if args.sample:rows=[r for r in rows if r['sample_id'] in args.sample]
         if args.sample and {r['sample_id'] for r in rows}!=set(args.sample):raise ValueError('선택한 lab/batch에 속하지 않은 샘플이 있습니다.')
-    if not rows or len(rows)>220:raise ValueError('선택 범위는 1~220개여야 합니다.')
+    if not rows or (not target and len(rows)>220):raise ValueError('기존 배치 선택은 1~220개, 클라우드 대상 선택은 비어 있지 않아야 합니다.')
     if len({r['sample_id'] for r in rows})!=len(rows):raise ValueError('샘플 중복')
-    if len({(r['assigned_lab'],r['batch_id']) for r in rows})!=1:raise ValueError('한 실행은 한 lab/batch만 허용합니다.')
+    if not target and len({(r['assigned_lab'],r['batch_id']) for r in rows})!=1:raise ValueError('한 실행은 한 lab/batch만 허용합니다.')
     from .assignment_snapshot import master_path
     master={r['sample_id']:r for r in planner.read_tsv(master_path(ROOT,args))}
     for r in rows:
@@ -94,11 +126,18 @@ def selection(args):
     return [master[r['sample_id']] for r in rows]
 
 def batch_config(c,rows):
-    c=dict(c);key=('tgil' if rows[0]['assigned_lab']=='TGIL' else 'medai')+'_'+rows[0]['batch_id']
+    c=dict(c)
+    fingerprint=hashlib.sha256('\n'.join(r['sample_id'] for r in rows).encode()).hexdigest()
+    if c.get('selection_target'):
+        key='cloud_'+c['selection_target']
+        if c.get('selection_scope_samples'):
+            key+='_'+rows[0]['sample_id'] if len(rows)==1 else '_subset_'+fingerprint[:12]
+    else:
+        key=('tgil' if rows[0]['assigned_lab']=='TGIL' else 'medai')+'_'+rows[0]['batch_id']
     if c.get('output_layout') != 'run_root':
         c['output_root']=str(Path(c['output_root'])/key)
     c['state_root']=str(Path(c['state_root'])/key)
-    c['batch_key']=key;c['selection_fingerprint']=hashlib.sha256('\n'.join(r['sample_id'] for r in rows).encode()).hexdigest()
+    c['batch_key']=key;c['selection_fingerprint']=fingerprint
     return c
 
 def prepare(c,rows):
@@ -171,6 +210,7 @@ def bind_manifest(c,row,resources,refs):
 def sample_root(c,row):return Path(c['output_root'])/row['data_group']/row['project_id']/row['sample_id']
 
 def claim(c,sample):
+    if c.get('selection_target'):return True
     state=Path(c['state_root']);state.mkdir(parents=True,exist_ok=True)
     with (state/'capacity.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
@@ -311,15 +351,19 @@ def worker(c,row,executor='local'):
                     env['MFM_LONGREAD_MEMORY_PLAN']=json.dumps(memory_plan)
                     atomic_json(root/'metadata/longread_memory_plan.json',memory_plan)
                 if env.get('COMPACT_VALIDATION_LEVEL')!='full' or env.get('STAGE12_TRACE_POLICY')!='required' or env.get('ALLOW_CLEANUP_WITHOUT_TRACE')!='0':raise ValueError('전달본은 COMPACT_VALIDATION_LEVEL=full, STAGE12_TRACE_POLICY=required, ALLOW_CLEANUP_WITHOUT_TRACE=0이 필수입니다.')
-                expected_cleanup='0' if ORIGINAL_LAYOUT else '1'
-                if env.get('CLEAN_INTERMEDIATES_ON_SUCCESS')!=expected_cleanup:raise ValueError('original은 중간 산출물 보존(0), 전달본은 모델 입력 정리(1)가 필수입니다.')
+                model_only=(ORIGINAL_LAYOUT and (env.get('MFM_MODEL_ONLY_CLEANUP')=='1'
+                            or (env.get('MFM_WGS_PAYLOAD') in {'sequence_only','pileup_feature'} and env.get('CLEAN_INTERMEDIATES_ON_SUCCESS')=='1')))
+                expected_cleanup='1' if model_only or not ORIGINAL_LAYOUT else '0'
+                if env.get('CLEAN_INTERMEDIATES_ON_SUCCESS')!=expected_cleanup:
+                    raise ValueError('모델 전용 정리는 MFM_MODEL_ONLY_CLEANUP=1과 CLEAN_INTERMEDIATES_ON_SUCCESS=1을 함께 지정해야 합니다.')
                 (root/'metadata').mkdir(parents=True,exist_ok=True)
                 (root/'metadata/download_inputs.json').write_text(json.dumps(resources,ensure_ascii=False,indent=2)+'\n')
                 log=stats/(sample+'.run.log')
                 from .local_scratch import workspace
                 with workspace(c,row,root,bound['work_root'],env,executor) as env:
                     with log.open('a') as output:subprocess.run(['bash',str(ROOT/'run_sample.sh'),sample],env=env,stdout=output,stderr=subprocess.STDOUT,check=True)
-                    if not processing_complete(root,sample,mode):raise ValueError('cleanup 완료 보고서의 schema/sample/mode 또는 정리 후 PASS 계약이 일치하지 않습니다.')
+                    if not processing_complete(root,sample,mode,require_cleanup=model_only):
+                        raise ValueError('cleanup 완료 보고서의 schema/sample/mode 또는 정리 후 PASS 계약이 일치하지 않습니다.')
                     info.update(status='success',model_bytes=model_bytes(root))
                     if c['remove_owned_raw_inputs']:info['removed_raw_inputs']=remove_owned(resources,c['data_root'],state)
             except Exception as e:info.update(status='failed',error=str(e))
@@ -353,7 +397,8 @@ def cpu_pool_summary(state,c):
       average_queue_wait_sec=round(sum(waits)/len(waits),3),
       queue_wait_over_1s_fraction=round(sum(x>1 for x in waits)/len(waits),4),
       below_stage_cap_fraction=round(sum(g<m for g,m in zip(grants,maxima))/len(events),4),
-      leased_cpu_seconds=round(sum(g*t for g,t in zip(grants,elapsed)),3),
+      leased_cpu_seconds=round(sum(int(r.get('reserved_cpus', g))*t for r,g,t in zip(events,grants,elapsed)),3),
+      resource_modes=sorted({r.get('resource_mode','reserved') for r in events}),
       stage_event_counts=dict(sorted(stage_counts.items())))
     return result
 
@@ -364,8 +409,8 @@ def finish(c,rows):
         records.append(json.loads(p.read_text()) if p.exists() else {'sample':r['sample_id'],'status':'not_started'})
     total=sum(r.get('model_bytes',0) for r in records if r['status']=='success')
     result={'selection_count':len(rows),'success':sum(r['status']=='success' for r in records),
-      'model_input_bytes':total,'target_bytes':c['model_target_bytes'],'records':records,
-      'capacity_note':'시작한 작업은 완료한다. 동시 진행 수에 따라10TB를 초과할 수 있다.',
+      'model_input_bytes':total,'target_bytes':None if c.get('selection_target') else c['model_target_bytes'],'records':records,
+      'capacity_note':'선택한 클라우드 대상 전체 완료를 기준으로 한다.' if c.get('selection_target') else '시작한 작업은 완료한다. 동시 진행 수에 따라10TB를 초과할 수 있다.',
       'cpu_pool_summary':cpu_pool_summary(state,c)}
     state.mkdir(parents=True,exist_ok=True)
     (state/'batch_summary.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
@@ -413,6 +458,7 @@ def main():
     for name in ['plan','doctor','dry-run','run','prepare','worker','finish','download','download-worker','download-finish','import-state','resume']:
         s=sub.add_parser(name)
         s.add_argument('--config');s.add_argument('--effective-config');s.add_argument('--selection')
+        s.add_argument('--target',choices=CLOUD_TARGETS,help='클라우드 분담 명단 전체 선택; --sample으로 대상 안의 샘플 선택 가능')
         s.add_argument('--lab',choices=['tgil','medai']);s.add_argument('--batch');s.add_argument('--sample',action='append')
         s.add_argument('--executor',choices=['local','slurm'],default='local');s.add_argument('--task-index',type=int)
         s.add_argument('--resource-profile',choices=['auto','throughput','balanced','conservative'])
@@ -431,19 +477,32 @@ def main():
         if name=='download':s.add_argument('--dry-run',action='store_true',dest='download_dry_run')
     a=p.parse_args()
     if a.command=='plan':
+        if a.target:raise ValueError('클라우드 대상 확인은 dry-run --target을 사용하세요. plan은 기존 배정 재생성 명령입니다.')
         calibration=ROOT/'manifests/분담/calibration.json'
         d=json.loads(calibration.read_text()) if calibration.exists() else {}
         print(json.dumps(planner.build(ROOT,calibration=d),ensure_ascii=False,indent=2));return 0
+    if a.target and not a.config and not a.effective_config:
+        a.config=str(ROOT/'manifests/클라우드_분담/설정'/f'{a.target}_pileup.json')
     resource_overrides={name:getattr(a,name) for name in (
         'cpu_allocation_mode','resource_profile','local_jobs','sample_cpus','elastic_max_jobs','download_jobs',
         'slurm_concurrency','slurm_cpus','cpu_pool_limit')}
     c=acceleration.apply(load_config(a.effective_config or a.config,resource_overrides),acceleration.overrides(a))
+    if a.effective_config:
+        stored=c.get('selection_target')
+        if a.target and stored!=a.target:raise ValueError('저장된 실행과 --target이 다릅니다.')
+        a.target=a.target or stored
+    elif a.target:
+        c['selection_target']=a.target
+        if a.sample and a.command!='resume':c['selection_scope_samples']=sorted(a.sample)
+        else:c.pop('selection_scope_samples',None)
+    else:
+        c.pop('selection_target',None);c.pop('selection_scope_samples',None)
     if a.command=='doctor':
         from .local_queue import plan as queue_plan
         print(json.dumps({'config':c,'local_queue':queue_plan(c),'slurm_commands':{x:shutil.which(x) for x in ['sbatch','sinfo','scontrol']},
           'free_space':{k:shutil.disk_usage(Path(c[k]).parent if Path(c[k]).parent.exists() else ROOT).free for k in ['data_root','output_root','state_root']},
           'next':'실행 서버에서 sinfo -o "%P %c %m %l", scontrol show partition을 확인하고 경로·자원을 설정하세요.'},ensure_ascii=False,indent=2));return 0
-    if not a.selection and not a.lab and c.get('default_selection'):
+    if not a.target and not a.selection and not a.lab and c.get('default_selection'):
         a.selection=str((ROOT/c['default_selection']).resolve())
     rows=selection(a)
     if not a.effective_config:c=batch_config(c,rows)
@@ -466,6 +525,7 @@ def main():
     if a.command=='dry-run':
         d={'selected':len(rows),'sample_ids':[r['sample_id'] for r in rows], 'estimated_model_bytes':sum(int(r['estimated_model_bytes']) for r in rows),
           'config':c,'downloads_first_sample':sample_downloads(c,rows[0],sample_resources(ROOT,rows[0])),'side_effects':'다운로드·설치·제출·전처리를 실행하지 않는다.'}
+        if a.target:d.update(selection_target=a.target,completion_policy='all_selected')
         if a.executor=='local':
             from .local_queue import plan as queue_plan
             d['local_queue']=queue_plan(c)

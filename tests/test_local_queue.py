@@ -206,7 +206,7 @@ class LocalTests(unittest.TestCase):
         full=memory.active_ram(pool,[row],final_stage='12')
         self.assertEqual(legacy,full)
         self.assertEqual(full,16*memory.GIB+110_000_000_000)
-        self.assertGreater(memory.active_ram(self.base/"empty",[row]),full)
+        self.assertEqual(memory.active_ram(self.base/"empty",[row]),16*memory.GIB+memory.starting_memory(row))
         pair=dict(row,data_group='wgs_rna_pair')
         self.assertEqual(memory.active_ram(pool,[pair],final_stage='10'),full)
 

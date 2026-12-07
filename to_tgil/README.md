@@ -44,3 +44,5 @@
 
 - `code/08_후속최적화`: 압축·NUMA/RAM·네이티브 QC·NVMe·FASTQ·서열 검증 개선 원문임.
 - [변경 범위와 검증 한계](docs/후속_성능개선.md)에 정리함.
+
+- CPU/RAM 사전 예약은 기본 해제함. 도구 예산과 실제 RSS 보호는 유지함. [적용 범위](docs/자원예약_해제.md)와 후속최적화의 resource_policy.py·resource_execution.py를 함께 참고함.

@@ -10,6 +10,7 @@ from .resources import cpu_budget, memory_budget
 from .stage_resources import longread_memory_plan, starting_memory
 from .lease_identity import lease_matches_config
 from .download_budget import memory_plan
+from integrate_wgs_rna.resource_policy import reservations_enabled
 import sys
 try:
     from integrate_wgs_rna.pool_leases import lease_alive
@@ -37,13 +38,16 @@ def cpu_limit(config):
 
 
 def full_ram(rows, config=None):
+    """큐 입장 예약임. 후속 단계 피크는 도구 시작 전에 별도 재예약한다."""
+    if not reservations_enabled(os.environ if config is None else config.get('pipeline_env', {})):
+        return 0
     if not rows:
         return 0
     total = 16 * GIB
     for row in rows:
         size = int(row.get('known_input_total_bytes') or row.get('wgs_input_bytes') or 0)
         if row['platform'] == 'illumina':
-            total += 192 * GIB + max(8 * GIB, size * 3 // 5)
+            total += starting_memory(row, config)
         else:
             plan = longread_memory_plan(row, config)
             total += plan['admission_bytes'] if plan else max(4 * size + 160_000_000_000, 192 * GIB)
@@ -52,10 +56,10 @@ def full_ram(rows, config=None):
 
 def live_leases(pool):
     root=Path(pool)
-    if not (root/'leases').is_dir():return {}
     result = {}
     # 큐의 읽기 판정은 원자 JSON 스냅샷만 사용한다. 실제 예약은 할당기가 잠금 안에서 재검사한다.
-    for path in (root/'leases').glob('*.json'):
+    records = [*(root/'leases').glob('*.json'), *(root/'unreserved/memory_observers').glob('*.json')]
+    for path in records:
         try:
             row = json.loads(path.read_text())
             if lease_alive(row):
@@ -66,6 +70,8 @@ def live_leases(pool):
 
 
 def active_ram(pool, rows, candidate=None, final_stage='12', config=None):
+    if not reservations_enabled(os.environ if config is None else config.get('pipeline_env', {})):
+        return 0
     all_rows = [*rows, *([candidate] if candidate else [])]
     if not all_rows:
         return 0
@@ -103,6 +109,8 @@ def output_space(config):
 def admit(config, pool, rows, candidate=None, prefetch=(), download_target=3):
     allowed, reason = output_space(config)
     if not allowed: return False, reason
+    if not reservations_enabled(config.get('pipeline_env', {})):
+        return True, ''
     from integrate_wgs_rna.gpu_compare_resources import enabled,config_environment
     if enabled(config_environment(config)):return True,'GPU 비교 CPU/RAM 예약 예외'
     if candidate and config.get('cpu_allocation_mode') == 'fixed_sample':
@@ -137,6 +145,18 @@ def admit(config, pool, rows, candidate=None, prefetch=(), download_target=3):
 
 def download_admit(config, pool, *, local_only=False):
     """다음 샘플의 전장 RAM 대신 실제 전송 버퍼 피크만 추가 예약함."""
+    if not reservations_enabled(config.get('pipeline_env', {})):
+        path = Path(pool) / 'policy.json'
+        policy = json.loads(path.read_text()) if path.exists() else {}
+        floor = int(policy.get('download_min_free_bytes', 0))
+        if floor and not local_only:
+            try:
+                stat = os.statvfs(config['data_root'])
+                if stat.f_bavail * stat.f_frsize < floor:
+                    return False, '디스크 여유 확보까지 선행 다운로드 대기'
+            except OSError:
+                return False, '다운로드 전 디스크 여유 확인 실패'
+        return True, ''
     from integrate_wgs_rna.gpu_compare_resources import enabled,config_environment
     if enabled(config_environment(config)):return True,'명시 비교 입력 검증·전송 예약 예외'
     current, cgroup, _ = cgroup_limits()

@@ -82,7 +82,8 @@ class RealignPhases:
         value = os.environ.get('MFM_CPU_POOL_LEASE_FILE')
         self.path = Path(value) if value else None
         from ..gpu_compare_resources import enabled
-        self.unreserved=enabled()
+        from ..resource_policy import reservations_enabled
+        self.unreserved=not reservations_enabled() or enabled()
         if self.unreserved:self.path=None
         affinity = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
         caps = [affinity]

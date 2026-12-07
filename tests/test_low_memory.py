@@ -20,6 +20,8 @@ from integrate_wgs_rna.realign.align_resources import alignment_plan
 
 class Tests(unittest.TestCase):
     def setUp(self):
+        guard = patch.dict(os.environ, {'MFM_RESOURCE_RESERVATIONS':'1'})
+        guard.start();self.addCleanup(guard.stop)
         # 작은 실제 입력으로 예약을 시험하므로 CI 호스트 RAM과 모델을 분리한다.
         host=patch('integrate_wgs_rna.memory_policy.allocation_memory_limit',return_value=64*GIB)
         host.start();self.addCleanup(host.stop)
@@ -73,7 +75,7 @@ assert counts['records']==10
 
     def config(self, profile):
         return dict(memory_limit_bytes=64*GIB, sample_cpus=16,
-                    cpu_allocation_mode='dynamic', pipeline_env={'MFM_MEMORY_PROFILE':profile})
+                    cpu_allocation_mode='dynamic', pipeline_env={'MFM_MEMORY_PROFILE':profile, 'MFM_RESOURCE_RESERVATIONS':'1'})
 
     def test_64GiB에서_기존차단과_저메모리입장을_구분(self):
         with patch('handoff.queue_resources.cgroup_limits', return_value=(0,64*GIB,None)), \
@@ -84,7 +86,7 @@ assert counts['records']==10
             self.assertFalse(before[0]);self.assertIn('RAM 예약 초과',before[1])
             self.assertEqual(after,(True,''))
             self.assertEqual(active_ram('/tmp/unused',[],self.row(),config=self.config('low')),36*GIB)
-            self.assertEqual(full_ram([self.row()]),220*GIB)
+            self.assertEqual(full_ram([self.row()]),80*GIB)
 
     def test_시작예약과_실제단계예약이_같음(self):
         self.assertEqual(starting_memory(self.row(),self.config('low')),stage_memory('WGS','01'))

@@ -34,7 +34,7 @@ class FixedRealignCpuTests(unittest.TestCase):
         _atomic(self.owner, dict(sample='S', sample_cpu_owner=True, fixed_sample_token='A',
             cpus=16, cpu_ids=self.ids, memory_bytes=4*GIB, pool_dir=str(self.root),
             manager_pid=os.getpid(), manager_start=process_start(os.getpid())))
-        self.env = dict(MFM_CPU_ALLOCATION_MODE='fixed_sample', MFM_FIXED_SAMPLE_TOKEN='A',
+        self.env = dict(MFM_RESOURCE_RESERVATIONS='1', MFM_CPU_ALLOCATION_MODE='fixed_sample', MFM_FIXED_SAMPLE_TOKEN='A',
             MFM_CPU_POOL_DIR=str(self.root), MFM_CPU_BUDGET='16', MFM_RAM_LIMIT_BYTES=str(512*GIB),
             MFM_WGS_ALIGN_REQUESTED='auto', MFM_WGS_SORT_REQUESTED='auto', MFM_WGS_HAP_REQUESTED='auto')
         self.config = PersonalRealignConfig(cohort='T', output_root=self.root, sample_list=None,
@@ -339,7 +339,7 @@ class ActualFixedIllumina(unittest.TestCase):
                     sort_mem='32M',hap_jobs=2,include_unmapped=False,inspect_reads=40)
                 fixed=dict(cpu_allocation_mode='fixed_sample',sample_cpus=16,cpu_pool_limit=16,
                     memory_limit_bytes=1650000000000,state_root=str(root),run_id=label,
-                    pipeline_env={'MFM_CPU_POOL_DIR':str(pool)})
+                    pipeline_env={'MFM_CPU_POOL_DIR':str(pool),'MFM_RESOURCE_RESERVATIONS':'1'})
                 with patch.dict(os.environ,env,clear=True),sample_slot(fixed,'S') as owned:
                     with patch.dict(os.environ,owned):
                         _atomic(lease,dict(manager_pid=os.getpid(),cpus=4,total_cpus=16,

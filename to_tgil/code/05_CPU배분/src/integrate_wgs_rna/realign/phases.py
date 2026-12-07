@@ -68,6 +68,10 @@ def index_memory(lengths):
     longest = max(lengths.values())
     reserved = (longest * 28 + 2 * GIB) * 12 // 10
     address_space = max(reserved, (longest * 40 + 2 * GIB) * 11 // 10)
+    from ..low_memory import enabled,index_builder
+    if enabled():
+        index_builder()
+        reserved=(longest*18+2*GIB)*105//100
     return reserved, address_space
 
 
@@ -78,7 +82,8 @@ class RealignPhases:
         value = os.environ.get('MFM_CPU_POOL_LEASE_FILE')
         self.path = Path(value) if value else None
         from ..gpu_compare_resources import enabled
-        self.unreserved=enabled()
+        from ..resource_policy import reservations_enabled
+        self.unreserved=not reservations_enabled() or enabled()
         if self.unreserved:self.path=None
         affinity = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
         caps = [affinity]
@@ -223,7 +228,13 @@ class RealignPhases:
         maximum = len(lengths) if requested == 'auto' else min(len(lengths), int(requested))
         # 직렬 index 생성은 BWA의 -t 옵션이 없으며 한 CPU를 예약함.
         per_index, self.index_address_space = index_memory(lengths)
-        return self.reserve('bwa_index', max_units=maximum, memory_per_unit=per_index)
+        from ..low_memory import enabled
+        base = 4 * GIB
+        if enabled():
+            # 큰 배열은 생성기 예약에 포함하며 Python 관리자의 실측 RSS는 별도 보존함.
+            rss = int(Path('/proc/self/statm').read_text().split()[1]) * os.sysconf('SC_PAGE_SIZE')
+            base = max(GIB // 2, rss * 11 // 10 + 64 * 1024**2)
+        return self.reserve('bwa_index', max_units=maximum, memory_per_unit=per_index, base_memory=base)
 
     def hap_completed(self, config, remaining_lengths):
         """한 HAP의 정렬+index+QC가 모두 끝난 뒤 그 몫만 반환함."""

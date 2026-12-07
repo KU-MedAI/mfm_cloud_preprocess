@@ -154,12 +154,16 @@ def tick(root, requested, owner, *, exclusive=False):
 
 
 def main():
+    from integrate_wgs_rna.resource_policy import reservations_enabled
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--pool-dir',type=Path,required=True)
     p.add_argument('--total-cpus',type=int,required=True)
     p.add_argument('--owner-pid',type=int,default=0)
     p.add_argument('--once',action='store_true')
     a=p.parse_args();root=a.pool_dir
+    if not reservations_enabled():
+        print('[RESOURCE-WATCHDOG] 예약 해제: 단계 실행기에서 RSS를 계측하며 예약 할당기는 시작하지 않음', flush=True)
+        return 0
     for name in ['leases','waiters']: (root/name).mkdir(parents=True,exist_ok=True)
     started=False
     while True:

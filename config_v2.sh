@@ -4,6 +4,8 @@
 # 이 파일은 process_code/v2의 config_v2.sh 역할을 integrated v2에 맞춘 것이다.
 # root-level 단계별 shell wrapper는 모두 이 파일을 source한다.
 set -euo pipefail
+# 사전 예약은 기본 해제함. 도구 예산·실제 할당 한도·RSS 보호는 유지함.
+export MFM_RESOURCE_RESERVATIONS=${MFM_RESOURCE_RESERVATIONS:-0}
 # native/NumPy 보조 thread는 기본1로 두고 단계별 병렬화 예산을 따름.
 export OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}
 export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1}

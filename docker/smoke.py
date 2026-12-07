@@ -22,6 +22,8 @@ def main():
         'test_native_illumina_input',
         'test_pileup_gather',
         'test_allocation_memory_limits',
+        'test_balanced160',
+        'test_unreserved_resources',
         'test_pileup_complete',
         'test_sequence_chunk_qc',
         'test_pileup_storage',
