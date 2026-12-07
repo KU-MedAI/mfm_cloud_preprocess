@@ -11,7 +11,7 @@ from unittest.mock import patch
 from handoff.download_only import download_memory_lease
 from handoff.local_queue import Adapter
 from handoff.queue_resources import active_ram, admit, download_admit, full_ram
-from integrate_wgs_rna.memory_policy import GIB
+from integrate_wgs_rna.memory_policy import GIB, memory_limit
 from integrate_wgs_rna.resource_policy import reservations_enabled
 from integrate_wgs_rna.sample_cpu import sample_slot
 
@@ -107,7 +107,7 @@ class UnreservedTests(unittest.TestCase):
                 self.assertIsNone(child['MFM_CPU_POOL_LEASE_FILE'])
                 self.assertIsNone(child['MFM_FIXED_SAMPLE_TOKEN'])
                 self.assertLessEqual(int(child['MFM_SAMPLE_CPU_BUDGET']), 2)
-                self.assertEqual(int(child['MFM_RAM_LIMIT_BYTES']), 64*GIB)
+                self.assertEqual(int(child['MFM_RAM_LIMIT_BYTES']), memory_limit())
                 row = json.loads(audit.read_text())
                 self.assertEqual((row['reserved_cpus'], row['final_reserved_memory_bytes'], row['queue_wait_sec']), (0, 0, 0))
         self.assertFalse((self.pool/'waiters').exists())
