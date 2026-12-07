@@ -26,7 +26,11 @@ class Balanced160Tests(unittest.TestCase):
             guard.start();self.addCleanup(guard.stop)
 
     def config(self):
-        return json.loads((ROOT/'docker/config.160g.example.json').read_text())
+        config = json.loads((ROOT/'docker/config.pileup.example.json').read_text())
+        config.update(sample_cpus=20, cpu_pool_limit=20, memory_limit_bytes=160*GIB, local_jobs=1)
+        config['pipeline_env'].update(MFM_MEMORY_PROFILE='balanced', MFM_MEMORY_PROFILE_REQUESTED='balanced')
+        config['slurm'].update(cpus=20, memory='160G', concurrency=1)
+        return config
 
     def test_twenty_cpus_and_balanced_profile_are_resolved_without_low(self):
         with patch.object(resources, 'cgroup_limits', return_value=(0, 160*GIB, 20)):
