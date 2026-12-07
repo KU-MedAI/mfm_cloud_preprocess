@@ -57,11 +57,20 @@ def longread_memory_plan(row, config=None):
 
 def starting_memory(row,config=None):
     """시작단계만예약하고다음단계는공유풀에서다시확보함."""
-    from integrate_wgs_rna.low_memory import starting_memory as low_entry
+    from integrate_wgs_rna.low_memory import starting_memory as low_entry, row_environment
     entry=low_entry(row,config or {})
     if entry is not None:return entry
     from .sequence_mode import selected,needs_wgs
     if selected(config or {},row) and not needs_wgs(config or {},row):return 20*GIB
+    if row.get('platform') == 'illumina':
+        env = row_environment(config or {}, row)
+        stage = str(env.get('WGS_START_AT', '01')).zfill(2)
+        if (stage == '10' and env.get('MFM_REALIGN_PHASE_RESOURCES', 'auto') != '0'
+                and env.get('WGS_REALIGN_JOBS', '1') == '1'):
+            return 4*GIB
+        large = 384 if env.get('MFM_MEMORY_PROFILE') == 'high' else 192
+        return {'04':large, '08':large, '09':4,
+                '10':large, '11':8, '12':4}.get(stage, 64)*GIB
     plan=longread_memory_plan(row,config)
     if plan is None:return None
     config=config or {};env=dict(config.get('pipeline_env',{}));env.update(config.get('sample_pipeline_env',{}).get(row.get('sample_id',''),{}))

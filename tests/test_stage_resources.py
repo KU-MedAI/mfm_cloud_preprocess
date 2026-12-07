@@ -52,8 +52,8 @@ class Tests(unittest.TestCase):
         for layout,stages in [('original',{'01':'prepare_alignment','09':'consensus_entry','10':'personal_realign_entry','12':'compact_entry'}),('legacy',{'01':'prepare_alignment','07':'consensus_entry','08':'personal_realign_entry','10':'compact_entry'})]:
             with patch.dict('os.environ',{'MFM_LONGREAD_MEMORY_PLAN':json.dumps(plan),'MFM_CPU_POOL_LAYOUT':layout}):
                 for stage,label in stages.items():self.assertEqual(module.stage_memory('WGS',stage),plan['stage_estimates_bytes'][label])
-                self.assertEqual(module.stage_memory('RNA','13' if layout=='legacy' else '15'),plan['stage_estimates_bytes']['rna_star_index'])
-                self.assertEqual(module.stage_memory('RNA','14' if layout=='legacy' else '16'),plan['stage_estimates_bytes']['rna_star_align'])
+                self.assertEqual(module.stage_memory('RNA','13' if layout=='legacy' else '15'),4*GIB)
+                self.assertEqual(module.stage_memory('RNA','14' if layout=='legacy' else '16'),4*GIB)
 
 
     def test_VCF입장과haplotag예산분리및구형계획호환(self):

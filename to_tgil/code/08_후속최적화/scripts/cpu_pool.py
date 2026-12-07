@@ -43,6 +43,9 @@ def lock_pool(handle):
 
 def stage_memory(branch: str, stage: str) -> int:
     """단계 시작 전 예상 RAM을 예약한다. compact 세부 예측은 입력 준비 후 갱신한다."""
+    from integrate_wgs_rna.low_memory import enabled,stage_memory as low_entry
+    if enabled() and branch.upper() in {'WGS','RNA'}:
+        return low_entry(branch,stage,int(os.environ.get('MFM_SAMPLE_CPU_BUDGET',os.environ.get('MFM_CPU_BUDGET','16'))),memory_limit())
     if branch.upper() == 'BENCH' and 'MFM_BENCH_ENTRY_MEMORY_BYTES' in os.environ:
         value = int(os.environ['MFM_BENCH_ENTRY_MEMORY_BYTES'])
         if value < 4 * GIB:
@@ -64,6 +67,11 @@ def stage_memory(branch: str, stage: str) -> int:
     if branch.upper()=='RNA' and stage==('14' if legacy else '16') and os.environ.get('MFM_RNA_BACKEND','cpu')=='parabricks':
         return (int(os.environ.get('MFM_GPU_HOST_MEMORY_BYTES',str(128*GIB)))+8*GIB)*11//10
     declared = os.environ.get('MFM_LONGREAD_MEMORY_PLAN')
+    if (branch.upper() == 'RNA'
+            and stage in ({'13','14'} if legacy else {'15','16'})
+            and os.environ.get('MFM_RNA_MEMORY_PROFILE', 'input_based') == 'input_based'):
+        # FASTA/인덱스가 준비되면 STAR 실행 직전에 합산 RAM을 다시 확보한다.
+        return 4*GIB
     if declared:
         plan = json.loads(declared)
         if plan.get('schema') != 'mfm_longread_stage_memory_v1':

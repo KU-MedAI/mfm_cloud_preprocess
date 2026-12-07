@@ -67,6 +67,11 @@ def stage_memory(branch: str, stage: str) -> int:
     if branch.upper()=='RNA' and stage==('14' if legacy else '16') and os.environ.get('MFM_RNA_BACKEND','cpu')=='parabricks':
         return (int(os.environ.get('MFM_GPU_HOST_MEMORY_BYTES',str(128*GIB)))+8*GIB)*11//10
     declared = os.environ.get('MFM_LONGREAD_MEMORY_PLAN')
+    if (branch.upper() == 'RNA'
+            and stage in ({'13','14'} if legacy else {'15','16'})
+            and os.environ.get('MFM_RNA_MEMORY_PROFILE', 'input_based') == 'input_based'):
+        # FASTA/인덱스가 준비되면 STAR 실행 직전에 합산 RAM을 다시 확보한다.
+        return 4*GIB
     if declared:
         plan = json.loads(declared)
         if plan.get('schema') != 'mfm_longread_stage_memory_v1':

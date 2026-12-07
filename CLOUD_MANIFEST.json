@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 6856,
-      "sha256": "a7b30e2f15b681b43c863b225109e4bc2cd021bd2cea242f76c21532daca3260"
+      "size_bytes": 7086,
+      "sha256": "0b3e16d5cdd2ec8da543c348abfbd13ae77183fe27c0ea7164cf97cdedade5cc"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -409,6 +409,11 @@
       "sha256": "024f59efb7c608e3f2ca26c855126353085ce09354089638e2e6fe479d7501e1"
     },
     {
+      "path": "docker/config.160g.example.json",
+      "size_bytes": 2152,
+      "sha256": "224c36ae1a3f7192c1565cb5dda7b65049991e4f78cce882a6783c28ea415ff8"
+    },
+    {
       "path": "docker/config.low64.example.json",
       "size_bytes": 1960,
       "sha256": "5c8afff1ce8cb31100325331171070ece37a4f4b67f96ec67b70e2e54967d0dc"
@@ -425,8 +430,13 @@
     },
     {
       "path": "docker/smoke.py",
-      "size_bytes": 4303,
-      "sha256": "289dfe6bf8b3f1eff6a008464673f562a5fe39ed199dd0364036b7ba1f219ac3"
+      "size_bytes": 4331,
+      "sha256": "e9aed66ce0fe6a3edef3d583bbb1cee9d4ba47a8957d5f850ec379cef6b1042a"
+    },
+    {
+      "path": "docs/160GiB_병렬실행.md",
+      "size_bytes": 4325,
+      "sha256": "e18fba903c8ed8c1f77948e87a44e409eb96df09be5c3eff93928a2230ea4c7b"
     },
     {
       "path": "docs/64GiB_저메모리.md",
@@ -1085,8 +1095,8 @@
     },
     {
       "path": "handoff/queue_resources.py",
-      "size_bytes": 7911,
-      "sha256": "b7c8d10f32dd739c163ce451bab95ab8f9770c641648a5aec2ef058fbccf7bc5"
+      "size_bytes": 8001,
+      "sha256": "ba4de0be75fa70098d0b7302c73579e056d1e957ec90e649d9bcb45b655e8141"
     },
     {
       "path": "handoff/read_groups.py",
@@ -1135,8 +1145,8 @@
     },
     {
       "path": "handoff/stage_resources.py",
-      "size_bytes": 4726,
-      "sha256": "ea8a42f6582457af0fba45c9a68bc207d3631f0fa870b9b5cce210d174c26c73"
+      "size_bytes": 5248,
+      "sha256": "9a48896e6eb5ef75a9c1274eda187631cb80158893511feef66dec6f6629706c"
     },
     {
       "path": "handoff/state_bindings.py",
@@ -2585,8 +2595,8 @@
     },
     {
       "path": "scripts/cpu_pool.py",
-      "size_bytes": 29576,
-      "sha256": "13702b0cc71d4e91a798fdc6e036bb6b8745b810461ceac1cfca167e21625817"
+      "size_bytes": 29885,
+      "sha256": "e0dd96941f9a2aa3773e2f8e0eca821fb200c835ded3408850ea1f53f74ef36d"
     },
     {
       "path": "scripts/download_shard.py",
@@ -3725,8 +3735,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/rna_memory.py",
-      "size_bytes": 6419,
-      "sha256": "2a27ce36233919f3da66948155e9fcb175c1dccff46ffa681d5747062592a785"
+      "size_bytes": 6558,
+      "sha256": "e4e545cbea9de699f2df9516173a01cf24e37d551a1f0312d3a47df083359651"
     },
     {
       "path": "src/integrate_wgs_rna/rna_task_chunks.py",
@@ -3912,6 +3922,11 @@
       "path": "tests/test_azure_three_nodes.py",
       "size_bytes": 7700,
       "sha256": "fd2a7e5999caabc5bb69a8fe3b7c4e9ff69a7a359889ce3750f6850e025db75a"
+    },
+    {
+      "path": "tests/test_balanced160.py",
+      "size_bytes": 7933,
+      "sha256": "f5a65e663177cb2620d780dda570a56d9d021457c0dbd207a876c0345685f9b2"
     },
     {
       "path": "tests/test_batch_priority.py",
@@ -4340,8 +4355,8 @@
     },
     {
       "path": "tests/test_low_memory.py",
-      "size_bytes": 10157,
-      "sha256": "d13f57b7e558d827c4a08b48cbd1faa3a2f0e6962d6e0a369ac6d60805fb84ef"
+      "size_bytes": 10156,
+      "sha256": "003bb759551100c450c7574b9db497082269ff3191d63f0e74ab7d9b8cd2f58e"
     },
     {
       "path": "tests/test_manifest_progress.py",
@@ -4625,8 +4640,8 @@
     },
     {
       "path": "tests/test_resource_defaults.py",
-      "size_bytes": 11657,
-      "sha256": "1a29b7b1e5676b490decd4083ddf6754b187a4105116a469b76322e22519992a"
+      "size_bytes": 11996,
+      "sha256": "641e9d2a6fae91cc5158fa455c3297c36fd68fe2565d79b88de09bfca635f0cb"
     },
     {
       "path": "tests/test_resource_efficiency.py",
@@ -4805,8 +4820,8 @@
     },
     {
       "path": "tests/test_stage22_bwa.py",
-      "size_bytes": 10985,
-      "sha256": "4fa50147be481ee6e315e352509062de7e4ab8d1b0a747a2fc3873cc9bad0dcb"
+      "size_bytes": 11027,
+      "sha256": "c1779fc378f2b6edca2a060b85fa861bf0847e1f7607254284e51dfcd0b87431"
     },
     {
       "path": "tests/test_stage70_trace_validator.py",
@@ -4840,8 +4855,8 @@
     },
     {
       "path": "tests/test_stage_resources.py",
-      "size_bytes": 10855,
-      "sha256": "ad1bd46a2f6b6076a18a2ce3528be561b462cdb0b5acb71e8be0853573f8b391"
+      "size_bytes": 10771,
+      "sha256": "e996d79414993aa049c47ef2e83a0b253df579abab93efc290da747183c04af9"
     },
     {
       "path": "tests/test_stage_runner_cpu_pool.sh",
@@ -5389,7 +5404,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-07T16:59:49.105096+09:00",
+  "updated_at": "2026-12-07T09:27:41.759270+00:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }

@@ -6,6 +6,8 @@ Linux x86_64에서 Bash로 실행함. Docker 또는 Conda 환경의 로컬·Slur
 
 Docker 엔진이 설치된 VM에서 실행함.
 
+**20vCPU·160GiB 실행:** 이전 `balanced` 방식으로 염색체·HAP 병렬 처리를 사용함. [실행 명령·RAM 예약 기준](docs/160GiB_병렬실행.md)과 [전용 JSON](docker/config.160g.example.json)을 사용함.
+
 **64GiB 저메모리 검증 설정:** [적용 방법·실측 범위](docs/64GiB_저메모리.md)와 [전용 JSON](docker/config.low64.example.json)을 제공함. `low`에서 RNA HAP을 하나씩 처리하고 검증된 저메모리 BWA 생성기를 사용함. 일반 기본값은 `balanced`이며 전체 Azure64GiB 전처리 완주는 별도 검증 중임.
 
 ### 1. 이미지 빌드

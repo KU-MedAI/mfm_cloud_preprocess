@@ -37,13 +37,14 @@ def cpu_limit(config):
 
 
 def full_ram(rows, config=None):
+    """큐 입장 예약임. 후속 단계 피크는 도구 시작 전에 별도 재예약한다."""
     if not rows:
         return 0
     total = 16 * GIB
     for row in rows:
         size = int(row.get('known_input_total_bytes') or row.get('wgs_input_bytes') or 0)
         if row['platform'] == 'illumina':
-            total += 192 * GIB + max(8 * GIB, size * 3 // 5)
+            total += starting_memory(row, config)
         else:
             plan = longread_memory_plan(row, config)
             total += plan['admission_bytes'] if plan else max(4 * size + 160_000_000_000, 192 * GIB)

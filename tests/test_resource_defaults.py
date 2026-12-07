@@ -58,9 +58,13 @@ class ResourceDefaultsTest(unittest.TestCase):
                     stack.enter_context(patch.object(cli.os, 'sched_getaffinity', return_value=set(range(72))))
                     for name, value in [('claim', True), ('sample_resources', []), ('sample_downloads', []),
                                         ('sample_root', root / 'output/S'), ('prepare_rna', (config, [])),
-                                        ('sample_environment', {}), ('processing_complete', True), ('model_bytes', 0),
+                                        ('sample_environment', {'COMPACT_VALIDATION_LEVEL':'full',
+                                         'STAGE12_TRACE_POLICY':'required','ALLOW_CLEANUP_WITHOUT_TRACE':'0',
+                                         'CLEAN_INTERMEDIATES_ON_SUCCESS':'0'}),
+                                        ('processing_complete', True), ('model_bytes', 0),
                                         ('bind_manifest', (root / 'manifest.tsv',
-                                         {'common_vcf_dir': str(root), 'source_decode_reference_fasta': str(reference)}))]:
+                                         {'common_vcf_dir': str(root), 'source_decode_reference_fasta': str(reference),
+                                          'work_root': str(root / 'work/S')}))]:
                         stack.enter_context(patch.object(cli, name, return_value=value))
                     runner = stack.enter_context(patch.object(cli.subprocess, 'run', side_effect=launch))
                     self.assertEqual(0, cli.worker(config, row, executor))

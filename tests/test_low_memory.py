@@ -84,7 +84,7 @@ assert counts['records']==10
             self.assertFalse(before[0]);self.assertIn('RAM 예약 초과',before[1])
             self.assertEqual(after,(True,''))
             self.assertEqual(active_ram('/tmp/unused',[],self.row(),config=self.config('low')),36*GIB)
-            self.assertEqual(full_ram([self.row()]),220*GIB)
+            self.assertEqual(full_ram([self.row()]),80*GIB)
 
     def test_시작예약과_실제단계예약이_같음(self):
         self.assertEqual(starting_memory(self.row(),self.config('low')),stage_memory('WGS','01'))
