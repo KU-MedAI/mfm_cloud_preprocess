@@ -45,7 +45,7 @@ class SharedFastqTests(unittest.TestCase):
         self.assertEqual([expected,expected],[(self.root/f'received{h}.fq').read_bytes() for h in (1,2)])
         self.assertEqual(stream.metrics['status'],'pass');self.assertEqual(stream.metrics['bytes_per_hap'],len(expected))
         self.assertEqual(stream.metrics['source_count'],1);self.assertEqual(stream.metrics['accepted_haps'],[1,2])
-        self.assertLessEqual(stream.metrics['queue_blocks_observed'],256)
+        self.assertLessEqual(stream.metrics['queue_blocks_observed'],2*module.QUEUE_BLOCKS)
         self.assertFalse(Path(stream.directory.name).exists());self.assertFalse(stream.thread.is_alive())
         self.assertTrue(all(not m.thread.is_alive() for m in stream.mirrors))
 
@@ -56,6 +56,20 @@ class SharedFastqTests(unittest.TestCase):
             with stream:self.consumers(stream,slow=.0001)
         self.assertEqual([(self.root/f'received{h}.fq').read_bytes() for h in (1,2)],[payload,payload])
         self.assertLessEqual(stream.metrics['queue_blocks_observed'],4)
+
+    def test_default_smaller_queues_backpressure_without_byte_loss(self):
+        record=b'@read HP:i:1\tPS:i:10\n'+b'A'*150+b'\n+\n'+b'I'*150+b'\n'
+        payload=record*(((module.QUEUE_BLOCKS+8)*module.BLOCK)//len(record)+1)
+        source=self.root/'bounded_default.fastq';source.write_bytes(payload);stream=self.stream()
+        with patch.object(stream,'source_command',return_value=['/bin/cat',str(source)]):
+            with stream:self.consumers(stream,slow=.0001)
+        for hap in (1,2):
+            self.assertEqual((self.root/f'received{hap}.fq').read_bytes(),payload)
+        self.assertEqual(stream.metrics['queue_capacity_bytes'],64*1024**2)
+        self.assertEqual(stream.metrics['memory_upper_bytes'],128*1024**2)
+        self.assertGreaterEqual(stream.metrics['queue_blocks_observed'],module.QUEUE_BLOCKS)
+        self.assertLessEqual(stream.metrics['queue_blocks_observed'],2*module.QUEUE_BLOCKS)
+        self.assertEqual(stream.metrics['accepted_haps'],[1,2])
 
     def test_consumer_failure_before_fifo_open_reaps_other_groups(self):
         stream=self.stream();began=time.monotonic()
@@ -70,7 +84,7 @@ class SharedFastqTests(unittest.TestCase):
         payload=subprocess.check_output(self.stream().source_command(),stderr=subprocess.DEVNULL)
         stream=self.stream();code='import sys;sys.stdout.buffer.write('+repr(payload)+');sys.stdout.flush();sys.exit(7)'
         with patch.object(stream,'source_command',return_value=[sys.executable,'-S','-c',code]):
-            with self.assertRaises(RuntimeError):
+            with self.assertRaisesRegex(RuntimeError,'생산자 실패'):
                 with stream:self.consumers(stream)
         self.assertEqual(stream.metrics['status'],'failed');self.assertEqual(stream.metrics['accepted_haps'],[])
         self.assertIn('생산자 실패',stream.metrics['error'])

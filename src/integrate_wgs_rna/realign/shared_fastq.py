@@ -11,8 +11,9 @@ from .phases import _atomic
 from .prepared_cache import fingerprint
 
 BLOCK=1<<20
-QUEUE_BLOCKS=128
-MEMORY_BYTES=512<<20
+QUEUE_BLOCKS=32
+# 두 큐64MiB와 전송 중 블록·파이프 여유를 함께 보호한다.
+MEMORY_BYTES=128<<20
 
 
 def eligible(config,sample,prepared,needs,phase):
@@ -31,7 +32,7 @@ def eligible(config,sample,prepared,needs,phase):
     for hap in (1,2):
         prefix=config.output_prefix.format(sample=sample,hap=hap,haplotype=f'HAP{hap}')
         if (config.output_root/sample/config.realigned_subdir/f'HAP{hap}'/f'{prefix}.{config.output_format}').exists():return False
-    # 제거되는 두 번째 BGZF decoder/I/O의 768MiB 예약 안에서 512MiB를 사용함.
+    # 제거되는 두 번째 BGZF decoder/I/O의 768MiB 예약 안에서 128MiB를 사용함.
     return (config.fastq_threads+1)*(GIB//4)>=MEMORY_BYTES
 
 
@@ -73,7 +74,7 @@ class SharedFastq:
             self.metrics=dict(status='running',source=str(self.source_path),producer_pid=self.source.pid,
                 source_count=1,fastq_decode_threads=self.config.fastq_threads,source_logical_cpus=7,
                 conservative_pipeline_cpu_upper=34,actual_cpu_budget=16,queue_capacity_bytes=2*QUEUE_BLOCKS*BLOCK,
-                memory_upper_bytes=MEMORY_BYTES,memory_policy='기존 두 번째 해독기768MiB 예약 안의512MiB를 사용함',started_at=time.time())
+                memory_upper_bytes=MEMORY_BYTES,memory_policy='두 큐64MiB와 전송 여유를128MiB로 보호함; 기존 두 번째 해독기 예약 안에 포함',started_at=time.time())
             _atomic(self.metrics_path,self.metrics)
             return self
         except BaseException as error:
@@ -103,6 +104,8 @@ class SharedFastq:
             self.children[hap]=child
         try:
             while child.poll() is None:self.check();self.stop.wait(.05)
+            # 생산자 오류로 소비자를 회수한 경우 최초 오류를 우선 전달한다.
+            self.check()
             if child.returncode:raise subprocess.CalledProcessError(child.returncode,command)
             # 같은 FASTQ의 전량 공급 성공을 확인하기 전에는 PART를 게시하지 않음.
             while not self.done.wait(.05):self.check()

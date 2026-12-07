@@ -615,8 +615,8 @@
     },
     {
       "path": "docs/고정CPU_재정렬.md",
-      "size_bytes": 17580,
-      "sha256": "0aeb8643cf0fe9dfa8f7864835cf2fc0a8acca511a61adadad0f863769cf4a8d"
+      "size_bytes": 18562,
+      "sha256": "345c39d1da42256d366a880674779f4ca4ec74f00dcdee0f6e49a60a348113e9"
     },
     {
       "path": "docs/단계별_입출력_상세.md",
@@ -635,8 +635,8 @@
     },
     {
       "path": "docs/전과정_성능검수.md",
-      "size_bytes": 19884,
-      "sha256": "b3fcf966b92607405403cfcac166d1110edc60e4eb01f8433ddc9d883e0cf3de"
+      "size_bytes": 20866,
+      "sha256": "cc4920699d98344e631994cb7c319e402526cce30cce138c29776be84417546a"
     },
     {
       "path": "docs/전처리_상세.md",
@@ -3680,8 +3680,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/realign/shared_fastq.py",
-      "size_bytes": 9015,
-      "sha256": "cedaf60f54f1f4b3db4cf7e2d4bf81e90e19d3d433a5f39523fa05b5343b8130"
+      "size_bytes": 9254,
+      "sha256": "9d2402be55a021556844d989d45277951ebdf06e46ef7eaeaad27d53202775fe"
     },
     {
       "path": "src/integrate_wgs_rna/realign/stream_resources.py",
@@ -4770,8 +4770,8 @@
     },
     {
       "path": "tests/test_shared_fastq.py",
-      "size_bytes": 12881,
-      "sha256": "f852e0d1fbe76ad428c65241f7acbc85956bcbaef3e054fe61d69a500b6e91df"
+      "size_bytes": 13907,
+      "sha256": "ab8f9c4381d4660dd6d7c606dde1457b8eb11a77a65d9a424aec0d537ca60018"
     },
     {
       "path": "tests/test_shared_rna_helpers.py",
@@ -5389,7 +5389,7 @@
       "sha256": "5199dd9f1e8aca86ebe8ac0f7ed0b4c8369aa4c69bb27354b6d007f4f8702f6b"
     }
   ],
-  "updated_at": "2026-12-07T06:30:56.636080+09:00",
+  "updated_at": "2026-12-07T16:59:49.105096+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1"
 }
