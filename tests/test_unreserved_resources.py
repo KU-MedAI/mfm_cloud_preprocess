@@ -85,7 +85,8 @@ class UnreservedTests(unittest.TestCase):
 
     def test_read_group_keeps_large_samples_in_the_queue(self):
         from handoff import read_groups
-        config = read_groups.cli.load_config(ROOT/'handoff_config.example.json')
+        config = read_groups.cli.load_config(ROOT/'handoff_config.example.json',
+            resource_overrides={'sample_cpus':2, 'cpu_pool_limit':2, 'local_jobs':1})
         config['pipeline_env']['MFM_LONGREAD_MEMORY_MODEL'] = 'legacy'
         config['pipeline_env']['MFM_RESOURCE_RESERVATIONS'] = '0'
         with patch('handoff.read_groups.effective_memory', return_value=64*GIB):
