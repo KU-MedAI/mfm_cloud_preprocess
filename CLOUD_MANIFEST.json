@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 7352,
-      "sha256": "bd15737e996979d2dfb7e4d1a2be56747299e1d3444d9aa851c7c48205fee4b3"
+      "size_bytes": 7337,
+      "sha256": "d53e637a1c25d5f677b3a7a9cc67b37708875c155263f6e28c69ec89d1709634"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -409,11 +409,6 @@
       "sha256": "024f59efb7c608e3f2ca26c855126353085ce09354089638e2e6fe479d7501e1"
     },
     {
-      "path": "docker/config.160g.example.json",
-      "size_bytes": 2190,
-      "sha256": "fe5e30d976b26129e54edb91fcfdb403e3de767c949042d7ffd437d5a78f72a1"
-    },
-    {
       "path": "docker/config.low64.example.json",
       "size_bytes": 1998,
       "sha256": "1a6c50883ae92a8f49757a8d00f1e76d46603978952acdcca74adebe64d9b6ee"
@@ -432,11 +427,6 @@
       "path": "docker/smoke.py",
       "size_bytes": 4368,
       "sha256": "e6d4e5129f1c5156ce2ef0e2434611c0c14115f5c5bbc46d9dd98c3502b3a343"
-    },
-    {
-      "path": "docs/160GiB_병렬실행.md",
-      "size_bytes": 4456,
-      "sha256": "d9003ecb4730298c6added2bb7e62bcfae5c0118132a897f6454e3da3467d151"
     },
     {
       "path": "docs/64GiB_저메모리.md",
@@ -645,8 +635,8 @@
     },
     {
       "path": "docs/자원예약_해제.md",
-      "size_bytes": 3274,
-      "sha256": "bd84c4b9d76149996eb48ff16e0cfde26b00951a91cd041d174ed45a7cde15a1"
+      "size_bytes": 3546,
+      "sha256": "5519640f9ca9cedf9a541fe5894bc6657850b7aff313826856dbc59325e4e63f"
     },
     {
       "path": "docs/전과정_성능검수.md",
@@ -3940,8 +3930,8 @@
     },
     {
       "path": "tests/test_balanced160.py",
-      "size_bytes": 8476,
-      "sha256": "e9a24cbb0cfa717911aacf28cb1e57287700b62b09306d27c848a9dbf1530992"
+      "size_bytes": 8781,
+      "sha256": "9037dc6498cda5b92e3547d2c112f18edc4a7b3c7ae3d657baa8bf1800bc717d"
     },
     {
       "path": "tests/test_batch_priority.py",

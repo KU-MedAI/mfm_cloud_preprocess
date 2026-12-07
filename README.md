@@ -6,7 +6,7 @@ Linux x86_64에서 Bash로 실행함. Docker 또는 Conda 환경의 로컬·Slur
 
 Docker 엔진이 설치된 VM에서 실행함.
 
-**20vCPU·160GiB 실행:** 이전 `balanced` 방식으로 염색체·HAP 병렬 처리를 사용함. [실행 명령·자원 설정](docs/160GiB_병렬실행.md)과 [전용 JSON](docker/config.160g.example.json)을 사용함.
+**자원 설정:** 기존 `job.json`의 `sample_cpus`, `cpu_pool_limit`, `memory_limit_bytes`, `local_jobs`를 조정함. VM별 예제 파일을 추가하지 않으며 실제 할당 한도 안에서 처리함.
 
 **자원 예약 기본 해제:** 큐·다운로드·샘플·하위 단계에서 CPU/RAM을 사전 예약하지 않음. 샘플 CPU 예산, 동시수, 도구 버퍼와 실제 할당 한도·RSS 보호는 유지함. [설정과 적용 범위](docs/자원예약_해제.md).
 
