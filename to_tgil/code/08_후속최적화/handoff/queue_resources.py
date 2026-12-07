@@ -56,10 +56,10 @@ def full_ram(rows, config=None):
 
 def live_leases(pool):
     root=Path(pool)
-    if not (root/'leases').is_dir():return {}
     result = {}
     # 큐의 읽기 판정은 원자 JSON 스냅샷만 사용한다. 실제 예약은 할당기가 잠금 안에서 재검사한다.
-    for path in (root/'leases').glob('*.json'):
+    records = [*(root/'leases').glob('*.json'), *(root/'unreserved/memory_observers').glob('*.json')]
+    for path in records:
         try:
             row = json.loads(path.read_text())
             if lease_alive(row):

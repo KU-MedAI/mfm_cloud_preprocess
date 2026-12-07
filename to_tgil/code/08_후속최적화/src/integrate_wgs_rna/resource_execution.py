@@ -56,7 +56,8 @@ def run(args, command, adjust, stage_cap, audit):
     observation = None
     try:
         observation = register_memory_observer(root, dict(manager_pid=os.getpid(), child_pid=process.pid,
-            sample=args.sample, branch=args.branch, stage=args.stage, started_at=started))
+            sample=args.sample, branch=args.branch, stage=args.stage, started_at=started,
+            cpus=0, memory_bytes=0, output_root=env.get('OUTPUT_ROOT'), run_id=env.get('RUN_ID')))
         while True:
             try:
                 return process.wait(timeout=.5)

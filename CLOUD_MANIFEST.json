@@ -1100,8 +1100,8 @@
     },
     {
       "path": "handoff/queue_resources.py",
-      "size_bytes": 9021,
-      "sha256": "406d0b470cec822ca07c670233dc9518e8aac355b185d663d4e36943f8c5359d"
+      "size_bytes": 9054,
+      "sha256": "fa877b49ef0102b0afd5558835e74805593fde5e752c845050695d4be6449c6b"
     },
     {
       "path": "handoff/read_groups.py",
@@ -3710,8 +3710,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/resource_execution.py",
-      "size_bytes": 4806,
-      "sha256": "59894a9d1dd64009a9d514957a4d89c7b66ad86f1b2e513b4fe871df62827226"
+      "size_bytes": 4904,
+      "sha256": "dceb513e30ff114db5a88b1c52f8d4fe1c1bb9531e618442a096fbd885908deb"
     },
     {
       "path": "src/integrate_wgs_rna/resource_fairness.py",
@@ -4920,8 +4920,8 @@
     },
     {
       "path": "tests/test_unreserved_resources.py",
-      "size_bytes": 7211,
-      "sha256": "532cf2731e462f32e474ba7946f01a1c5b4c025ea79228eff0a578ff628f13c2"
+      "size_bytes": 8100,
+      "sha256": "c535a6282cc7aec96102a8d9e484e9f1f6e463827d7d3607ff84022469394b44"
     },
     {
       "path": "tests/test_validation_cpu_loan.py",

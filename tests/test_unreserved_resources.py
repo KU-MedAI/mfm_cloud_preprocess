@@ -93,6 +93,23 @@ class UnreservedTests(unittest.TestCase):
         self.assertEqual(item['blocked'], {})
         self.assertEqual(len(item['rows']), item['total'])
 
+    def test_detached_stage_is_detected_without_a_reservation(self):
+        from handoff.queue_resources import live_leases
+        pool = self.root/'observation_only'
+        records = pool/'unreserved/memory_observers'
+        records.mkdir(parents=True)
+        record = records/'stage.json'
+        record.write_text(json.dumps(dict(manager_pid=os.getpid(), sample='new', branch='WGS',
+            stage='10', cpus=0, memory_bytes=0, observation_only=True)))
+        adapter = object.__new__(Adapter)
+        adapter.config = self.config
+        adapter.SHARED_CPU_POOL = pool
+        adapter.sample_state = lambda sample: self.root/'samples'
+        self.assertEqual(live_leases(pool)['new'][0]['memory_bytes'], 0)
+        self.assertTrue(adapter.detached_running({'sample_id':'new'}))
+        record.unlink()
+        self.assertFalse(adapter.detached_running({'sample_id':'new'}))
+
     def test_every_stage_runs_with_no_lease_and_reports_zero_reservations(self):
         code = 'import json,os; print(json.dumps({k:os.environ.get(k) for k in ["MFM_CPU_POOL_LEASE_FILE","MFM_FIXED_SAMPLE_TOKEN","MFM_SAMPLE_CPU_BUDGET","MFM_RAM_LIMIT_BYTES"]}))'
         for branch, stage in [('WGS', s) for s in ('01','03','06','09','10','12')] + [('RNA','15'),('RNA','16'),('IO','cram_crc')]:
