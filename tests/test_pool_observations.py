@@ -39,7 +39,8 @@ class ObservationTests(unittest.TestCase):
     def test_stale_live_watchdog_does_not_spawn_duplicates(self):
         from handoff.local_queue import Adapter
         with tempfile.TemporaryDirectory() as raw:
-            obj=SimpleNamespace(root=ROOT,SHARED_CPU_POOL=Path(raw),BASE=Path(raw),cpus=68)
+            obj=SimpleNamespace(root=ROOT,SHARED_CPU_POOL=Path(raw),BASE=Path(raw),cpus=68,
+                config={"pipeline_env":{"MFM_RESOURCE_RESERVATIONS":"1"}})
             with patch('handoff.local_queue.read_observation',return_value={'pid':123,'updated':0}),patch('scripts.resource_watchdog.active_owner',return_value=True),patch('handoff.local_queue.subprocess.Popen') as start:
                 Adapter.ensure_watchdog(obj);Adapter.ensure_watchdog(obj)
                 start.assert_not_called()
@@ -47,7 +48,8 @@ class ObservationTests(unittest.TestCase):
     def test_booting_watchdog_is_kept_until_it_exits(self):
         from handoff.local_queue import Adapter
         with tempfile.TemporaryDirectory() as raw:
-            obj=SimpleNamespace(root=ROOT,SHARED_CPU_POOL=Path(raw),BASE=Path(raw),cpus=68)
+            obj=SimpleNamespace(root=ROOT,SHARED_CPU_POOL=Path(raw),BASE=Path(raw),cpus=68,
+                config={"pipeline_env":{"MFM_RESOURCE_RESERVATIONS":"1"}})
             with patch('handoff.local_queue.read_observation',return_value={}),patch('scripts.resource_watchdog.active_owner',return_value=False),patch('handoff.local_queue.subprocess.Popen') as start:
                 start.return_value.poll.return_value=None
                 Adapter.ensure_watchdog(obj);Adapter.ensure_watchdog(obj)

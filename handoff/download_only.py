@@ -69,6 +69,11 @@ def initialize(c,rows):
 
 @contextmanager
 def download_memory_lease(c,sample):
+    from integrate_wgs_rna.resource_policy import reservations_enabled
+    if not reservations_enabled(c.get('pipeline_env', {})):
+        memory_plan(c)  # 범위 수 입력 검사는 유지하고 사전 RAM 예약은 적용하지 않음.
+        yield
+        return
     estimate=memory_plan(c);memory=estimate['reservation_bytes']
     pool=c.get('pipeline_env',{}).get('MFM_CPU_POOL_DIR')
     if not pool:

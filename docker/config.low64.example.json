@@ -12,6 +12,7 @@
   "cleanup_shared_fasta": false,
   "extra_decode_references": [],
   "pipeline_env": {
+    "MFM_RESOURCE_RESERVATIONS": "0",
     "MFM_MODEL_ONLY_CLEANUP": "0",
     "CLEAN_INTERMEDIATES_ON_SUCCESS": "0",
     "CLEAN_SHARED_ASSETS_ON_SUCCESS": "0",

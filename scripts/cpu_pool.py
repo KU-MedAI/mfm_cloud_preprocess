@@ -25,6 +25,7 @@ from integrate_wgs_rna.pool_leases import prune_leases, process_alive, fitting_w
 from integrate_wgs_rna.memory_policy import GIB, memory_limit, usable_memory, protect_pool_memory, available_memory
 from integrate_wgs_rna.cpu_loan_policy import available_loan_cpus, available_regular_cpus
 from integrate_wgs_rna.resource_fairness import priority_request, fair_cpu_capacity, request_key
+from integrate_wgs_rna.resource_policy import reservations_enabled
 
 
 SETTLE_SECONDS = 0.35
@@ -43,6 +44,8 @@ def lock_pool(handle):
 
 def stage_memory(branch: str, stage: str) -> int:
     """단계 시작 전 예상 RAM을 예약한다. compact 세부 예측은 입력 준비 후 갱신한다."""
+    if not reservations_enabled():
+        return 0
     from integrate_wgs_rna.low_memory import enabled,stage_memory as low_entry
     if enabled() and branch.upper() in {'WGS','RNA'}:
         return low_entry(branch,stage,int(os.environ.get('MFM_SAMPLE_CPU_BUDGET',os.environ.get('MFM_CPU_BUDGET','16'))),memory_limit())
@@ -372,6 +375,9 @@ def run(args: argparse.Namespace, command: list[str]) -> int:
     gpu_pool_config = apply_stage_environment(os.environ)
     if gpu_pool_config:
         print('[GPU-POOL-CONFIG] '+json.dumps(gpu_pool_config,ensure_ascii=False), file=sys.stderr, flush=True)
+    if not reservations_enabled():
+        from integrate_wgs_rna.resource_execution import run as execute
+        return execute(args, command, adjust_argv, stage_cap, lambda row: append_jsonl(args.audit, row))
     from integrate_wgs_rna.gpu_compare_resources import enabled,run_unreserved
     if enabled():return run_unreserved(args,command,adjust_argv,lambda row:append_jsonl(args.audit,row))
     root = args.pool_dir

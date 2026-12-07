@@ -21,6 +21,7 @@ from .sequence_mode import completion_mode
 from .state_bindings import StateBindings
 from .lease_identity import lease_matches_config
 from .queue_recovery import request_recovery, recovery_stage_running
+from integrate_wgs_rna.resource_policy import reservations_enabled
 
 
 def locked(state, sample):
@@ -173,6 +174,8 @@ class Adapter:
                 if self.verified(row) and not locked(self.sample_state(row['sample_id']), row['sample_id'])}
 
     def target_reached(self):
+        if self.config.get('selection_target'):
+            return False
         total = 0
         for row in self.rows:
             sample = row['sample_id']
@@ -249,6 +252,8 @@ class Adapter:
 
     def ensure_watchdog(self):
         """구 worker를 중단하지 않고 새 정책의 RSS 감시·대기 할당을 유지함."""
+        if not reservations_enabled(self.config.get('pipeline_env', {})):
+            return
         script=self.root/'scripts/resource_watchdog.py'
         if not script.is_file():
             return
@@ -346,13 +351,14 @@ def run(config, rows, api):
             from .stage_resources import longread_memory_plan
             api.atomic_json(adapter.BASE / 'ram_admission_plan.json', {
                 'schema': 'mfm_queue_memory_plan_v2', 'limit_bytes': adapter.config['memory_limit_bytes'],
-                'reservation_bytes': adapter.config['memory_limit_bytes']*9//10,
+                'reservation_bytes': adapter.config['memory_limit_bytes']*9//10 if reservations_enabled(adapter.config.get('pipeline_env', {})) else 0,
+                'reservation_applied': reservations_enabled(adapter.config.get('pipeline_env', {})),
                 'samples': {row['sample_id']: longread_memory_plan(row,adapter.config) for row in rows}})
             download_only.initialize(adapter.download_config, rows)
             adapter.ensure_watchdog()
             adapter.scheduler = Scheduler(adapter, [(1, rows)], rows)
             adapter.event('queue_started', cpu_pool=adapter.cpus, ram_limit_bytes=adapter.config['memory_limit_bytes'],
-                          ram_reservation_bytes=adapter.config['memory_limit_bytes'] * 9 // 10,
+                          ram_reservation_bytes=adapter.config['memory_limit_bytes'] * 9 // 10 if reservations_enabled(adapter.config.get('pipeline_env', {})) else 0,
                           compute_slots=adapter.MAX_ACTIVE_SAMPLES, disk_admission_check=False)
             result = adapter.scheduler.run()
             adapter.bindings.mirror(api)
@@ -378,6 +384,7 @@ def plan(config):
     resolution = config.get('resource_resolution', {})
     requested = resolution.get('requested_local_jobs', 'auto')
     return {'mode': 'ready_first_local', 'poll_seconds': 1,
+            'completion_policy': 'all_selected' if config.get('selection_target') else 'model_target_bytes',
             'cpu_pool': cpu_limit(config), 'ram_limit_bytes': effective_memory(config),
             'ram_reservation_bytes': effective_memory(config) * 9 // 10,
             'compute_slots': int(config['local_jobs']),

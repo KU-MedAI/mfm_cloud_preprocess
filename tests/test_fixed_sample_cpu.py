@@ -23,6 +23,8 @@ from integrate_wgs_rna.processing_buffers import apply, minimap_arguments, star_
 
 class FixedSampleCpuTests(unittest.TestCase):
     def setUp(self):
+        guard = patch.dict(os.environ, {'MFM_RESOURCE_RESERVATIONS':'1'})
+        guard.start();self.addCleanup(guard.stop)
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
@@ -35,7 +37,7 @@ class FixedSampleCpuTests(unittest.TestCase):
     def config(self, cpus=2, total=4):
         return dict(cpu_allocation_mode='fixed_sample', sample_cpus=cpus, cpu_pool_limit=total,
                     memory_limit_bytes=512*GIB, state_root=str(self.root), run_id='test',
-                    pipeline_env={'MFM_CPU_POOL_DIR': str(self.root / 'pool')})
+                    pipeline_env={'MFM_CPU_POOL_DIR': str(self.root / 'pool'), 'MFM_RESOURCE_RESERVATIONS':'1'})
 
     def wait_file(self, file, process, timeout=10):
         until = time.monotonic() + timeout

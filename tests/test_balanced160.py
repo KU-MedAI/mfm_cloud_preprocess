@@ -64,15 +64,15 @@ class Balanced160Tests(unittest.TestCase):
                    vcf_source='illumina_panel', phase_source='provided',
                    known_input_total_bytes=1000*GIB)
         config = self.config();config['cpu_allocation_mode'] = 'dynamic'
-        self.assertEqual(full_ram([row], config), 80*GIB)
+        self.assertEqual(full_ram([row], config), 0)
         with tempfile.TemporaryDirectory() as root, \
                 patch('handoff.queue_resources.cgroup_limits', return_value=(0, 160*GIB, 20)), \
                 patch('handoff.queue_resources.read_observation', side_effect=FileNotFoundError):
             self.assertEqual(admit(config, root, [], row), (True, ''))
             with patch('handoff.queue_resources.cgroup_limits', return_value=(0, 64*GIB, 20)):
                 allowed, reason = admit(config, root, [], row)
-                self.assertFalse(allowed)
-                self.assertIn('RAM 예약 초과', reason)
+                self.assertTrue(allowed)
+                self.assertEqual(reason, '')
 
     def test_balanced_shell_keeps_both_haps_and_the_original_sort_buffer(self):
         env = dict(PATH=os.environ['PATH'], MFM_MEMORY_PROFILE='balanced',
@@ -103,6 +103,8 @@ source ./config_v2.sh
         self.assertLessEqual(plan['reserved_memory_bytes'], 128*GIB)
 
     def test_star_haps_can_both_reserve_actual_memory_and_reject_excess(self):
+        guard = patch.dict(os.environ, {'MFM_RESOURCE_RESERVATIONS':'1'})
+        guard.start();self.addCleanup(guard.stop)
         with tempfile.TemporaryDirectory() as raw:
             root = Path(raw);(root/'leases').mkdir()
             (root/'leases/sample.json').write_text(json.dumps({'branch':'SAMPLE', 'memory_bytes':4*GIB}))
@@ -128,15 +130,16 @@ source ./config_v2.sh
         spec = importlib.util.spec_from_file_location('cpu_pool_160', ROOT/'scripts/cpu_pool.py')
         module = importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
         with patch.dict(os.environ, {'MFM_MEMORY_PROFILE':'balanced',
+                'MFM_RESOURCE_RESERVATIONS':'0',
                 'MFM_RNA_MEMORY_PROFILE':'input_based', 'MFM_LONGREAD_MEMORY_PLAN':'',
                 'MFM_CPU_POOL_LAYOUT':'original', 'MFM_RNA_BACKEND':'cpu'}):
             for stage in ('15', '16'):
-                self.assertEqual(module.stage_memory('RNA', stage), 4*GIB)
+                self.assertEqual(module.stage_memory('RNA', stage), 0)
             with patch.dict(os.environ, {'MFM_LONGREAD_MEMORY_PLAN':json.dumps({
                     'schema':'mfm_longread_stage_memory_v1', 'stage_estimates_bytes':{
                         'rna_star_index':128*GIB, 'rna_star_align':128*GIB}})}):
                 for stage in ('15', '16'):
-                    self.assertEqual(module.stage_memory('RNA', stage), 4*GIB)
+                    self.assertEqual(module.stage_memory('RNA', stage), 0)
 
 
 if __name__ == '__main__':

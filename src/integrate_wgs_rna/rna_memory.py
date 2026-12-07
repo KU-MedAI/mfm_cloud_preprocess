@@ -82,6 +82,9 @@ def command_memory_plan(command):
 
 def apply_star_memory(lease_path,plan,*,running=False):
     """계산 결과는 바꾸지 않고 공유 RAM 예약만 갱신한다. 실행 중 증가는 거부한다."""
+    from .resource_policy import reservations_enabled
+    if not reservations_enabled():
+        return None
     path=Path(lease_path);root=path.parent.parent
     with (root/'pool.lock').open('a+') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
@@ -104,6 +107,9 @@ def apply_star_memory(lease_path,plan,*,running=False):
 
 
 def prepare_star_resources(command):
+    from .resource_policy import reservations_enabled
+    if not reservations_enabled():
+        return
     lease=os.environ.get('MFM_CPU_POOL_LEASE_FILE')
     if not lease or os.environ.get('MFM_RNA_MEMORY_PROFILE','input_based')!='input_based':
         return

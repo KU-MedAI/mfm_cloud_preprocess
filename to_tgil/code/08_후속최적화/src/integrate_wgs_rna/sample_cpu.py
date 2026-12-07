@@ -84,6 +84,24 @@ def available(root, total):
 
 @contextmanager
 def sample_slot(config, sample):
+    from .resource_policy import reservations_enabled
+    if not reservations_enabled(config.get('pipeline_env', {})):
+        if config.get('cpu_allocation_mode', 'dynamic') != 'fixed_sample':
+            yield {'MFM_RESOURCE_RESERVATIONS':'0', 'MFM_FIXED_SAMPLE_TOKEN':'', 'MFM_CPU_POOL_LEASE_FILE':''}
+            return
+        from .gpu_compare_resources import cpu_limit
+        requested = config.get('sample_cpus', 'auto')
+        total = config.get('effective_cpu_budget') or config.get('cpu_pool_limit', 'auto')
+        total = len(os.sched_getaffinity(0)) if total == 'auto' else int(total)
+        if requested != 'auto' and int(requested) < 1:
+            raise ValueError('sample_cpus는 양수여야 함')
+        cpus = cpu_limit(total if requested == 'auto' else min(total, int(requested)))
+        yield {'MFM_CPU_ALLOCATION_MODE': config.get('cpu_allocation_mode', 'dynamic'),
+               'MFM_FIXED_SAMPLE_ID': sample, 'MFM_FIXED_SAMPLE_CPUS': str(cpus),
+               'MFM_CPU_BUDGET': str(cpus), 'MFM_SAMPLE_CPU_BUDGET': str(cpus),
+               'MFM_FIXED_SAMPLE_TOKEN': '', 'MFM_CPU_POOL_LEASE_FILE': '',
+               'MFM_RESOURCE_RESERVATIONS': '0'}
+        return
     if config.get('cpu_allocation_mode', 'dynamic') != 'fixed_sample':
         yield {}
         return
@@ -202,7 +220,8 @@ def main():
     config = dict(cpu_allocation_mode='fixed_sample', sample_cpus=args.sample_cpus,
                   effective_cpu_budget=args.total_cpus, state_root=str(args.pool_dir.parent), run_id='direct',
                   memory_limit_bytes=int(os.environ.get('MFM_RAM_LIMIT_BYTES', '1650000000000')),
-                  pipeline_env={'MFM_CPU_POOL_DIR': str(args.pool_dir)})
+                  pipeline_env={'MFM_CPU_POOL_DIR': str(args.pool_dir),
+                                'MFM_RESOURCE_RESERVATIONS': os.environ.get('MFM_RESOURCE_RESERVATIONS', '0')})
     with sample_slot(config, args.sample) as values:
         proc = subprocess.Popen(command, env=dict(os.environ, **values), start_new_session=True)
         def forward(sig, _frame):

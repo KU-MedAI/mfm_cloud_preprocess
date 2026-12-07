@@ -3,6 +3,7 @@
 pipeline_fixed_cpu_entry() {
   local sample=$1
   shift
+  [[ ${MFM_RESOURCE_RESERVATIONS:-0} == 1 ]] || return 0
   [[ ${MFM_CPU_ALLOCATION_MODE:-dynamic} == fixed_sample ]] || return 0
   if [[ -n ${MFM_FIXED_SAMPLE_TOKEN:-} ]]; then
     [[ "$sample" == "${MFM_FIXED_SAMPLE_ID:-}" ]] || { echo '[FATAL] 상속한 CPU 소유권과 sample이 다름' >&2; return 1; }

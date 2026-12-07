@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 7086,
-      "sha256": "0b3e16d5cdd2ec8da543c348abfbd13ae77183fe27c0ea7164cf97cdedade5cc"
+      "size_bytes": 7352,
+      "sha256": "bd15737e996979d2dfb7e4d1a2be56747299e1d3444d9aa851c7c48205fee4b3"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -370,8 +370,8 @@
     },
     {
       "path": "cloud_config.pileup.example.json",
-      "size_bytes": 1540,
-      "sha256": "3a002b357596581ad4ab64898cbdd0be6a0f0f87b88a700a3fb5248f04ed5409"
+      "size_bytes": 1578,
+      "sha256": "fcc074d66a2e3cef3c09854c8961d285ce03601feadef0c3c6fcaa88c7668e83"
     },
     {
       "path": "cohorts/pacbio_1kgp/README.md",
@@ -400,8 +400,8 @@
     },
     {
       "path": "config_v2.sh",
-      "size_bytes": 70326,
-      "sha256": "645eedb4647429cd701df32b05c2c995bbd9d13c6551117980e8c19f50bb1a35"
+      "size_bytes": 70490,
+      "sha256": "bf9a3c6cd8a97e2a157c7077c837041e59b4ee27b5699e6dbcc177c67890e975"
     },
     {
       "path": "docker/Dockerfile",
@@ -410,18 +410,18 @@
     },
     {
       "path": "docker/config.160g.example.json",
-      "size_bytes": 2152,
-      "sha256": "224c36ae1a3f7192c1565cb5dda7b65049991e4f78cce882a6783c28ea415ff8"
+      "size_bytes": 2190,
+      "sha256": "fe5e30d976b26129e54edb91fcfdb403e3de767c949042d7ffd437d5a78f72a1"
     },
     {
       "path": "docker/config.low64.example.json",
-      "size_bytes": 1960,
-      "sha256": "5c8afff1ce8cb31100325331171070ece37a4f4b67f96ec67b70e2e54967d0dc"
+      "size_bytes": 1998,
+      "sha256": "1a6c50883ae92a8f49757a8d00f1e76d46603978952acdcca74adebe64d9b6ee"
     },
     {
       "path": "docker/config.pileup.example.json",
-      "size_bytes": 1575,
-      "sha256": "1cfa278c32e9152444182ffcc2e8c5e78e1db37e118e11e9664b532e45bb2775"
+      "size_bytes": 1613,
+      "sha256": "6ac966ef31153d8b12e712af2f9602221f330610a6f8ced81773f27889a230a5"
     },
     {
       "path": "docker/entrypoint.sh",
@@ -430,13 +430,13 @@
     },
     {
       "path": "docker/smoke.py",
-      "size_bytes": 4331,
-      "sha256": "e9aed66ce0fe6a3edef3d583bbb1cee9d4ba47a8957d5f850ec379cef6b1042a"
+      "size_bytes": 4368,
+      "sha256": "e6d4e5129f1c5156ce2ef0e2434611c0c14115f5c5bbc46d9dd98c3502b3a343"
     },
     {
       "path": "docs/160GiB_병렬실행.md",
-      "size_bytes": 4325,
-      "sha256": "e18fba903c8ed8c1f77948e87a44e409eb96df09be5c3eff93928a2230ea4c7b"
+      "size_bytes": 4456,
+      "sha256": "d9003ecb4730298c6added2bb7e62bcfae5c0118132a897f6454e3da3467d151"
     },
     {
       "path": "docs/64GiB_저메모리.md",
@@ -642,6 +642,11 @@
       "path": "docs/실행과_출력구조.md",
       "size_bytes": 8136,
       "sha256": "4c31995fb8bcb01b3bc992442d98bd99fb7b539271bd77cc866dbe68851f97c6"
+    },
+    {
+      "path": "docs/자원예약_해제.md",
+      "size_bytes": 3274,
+      "sha256": "bd84c4b9d76149996eb48ff16e0cfde26b00951a91cd041d174ed45a7cde15a1"
     },
     {
       "path": "docs/전과정_성능검수.md",
@@ -975,8 +980,8 @@
     },
     {
       "path": "handoff/cli.py",
-      "size_bytes": 38979,
-      "sha256": "ba6af5f52ffbe9f58c4d074aa7f73ab1f084228035e217333e3813a75e4452c7"
+      "size_bytes": 39099,
+      "sha256": "a8b48c9d1bc14363ef1aef7c5c8097edb84c0a80fb4763f52120a063cb3107f8"
     },
     {
       "path": "handoff/completion_cleanup.py",
@@ -990,8 +995,8 @@
     },
     {
       "path": "handoff/download_only.py",
-      "size_bytes": 12641,
-      "sha256": "c6af3570e561f81465ed3d687b74142b4de94a4829f5c048fc057851fb66e9c8"
+      "size_bytes": 12910,
+      "sha256": "eb0a63f840038f43b87ee4548f4671bd9aac696c67c17d2d5c8956848a777dca"
     },
     {
       "path": "handoff/download_retry.py",
@@ -1060,8 +1065,8 @@
     },
     {
       "path": "handoff/local_queue.py",
-      "size_bytes": 21012,
-      "sha256": "55217e41e17fbddebe9ad642f127fe6483a78e063a604be6e40cfac85f6a69c1"
+      "size_bytes": 21415,
+      "sha256": "856eed3bc69dd4c80e9c1e146f64c5d2fbd0c40fe6a9e426e96019edb1a0964a"
     },
     {
       "path": "handoff/local_scratch.py",
@@ -1095,13 +1100,13 @@
     },
     {
       "path": "handoff/queue_resources.py",
-      "size_bytes": 8001,
-      "sha256": "ba4de0be75fa70098d0b7302c73579e056d1e957ec90e649d9bcb45b655e8141"
+      "size_bytes": 9021,
+      "sha256": "406d0b470cec822ca07c670233dc9518e8aac355b185d663d4e36943f8c5359d"
     },
     {
       "path": "handoff/read_groups.py",
-      "size_bytes": 8617,
-      "sha256": "7664d9cc53bfcd21c510a7fabc5944769cff80fd5da5ad655396786f54bfdbd0"
+      "size_bytes": 8741,
+      "sha256": "9018cca32400a0ecceae08fc177d6daffa00cefe062831652d8d8a8b349dc01b"
     },
     {
       "path": "handoff/ready_queue.py",
@@ -1175,8 +1180,8 @@
     },
     {
       "path": "handoff_config.example.json",
-      "size_bytes": 1622,
-      "sha256": "d18a0f0d69d9a9f5bbef8680733be1c5375b451f6c8e80e0c72c88bdf4ddd95d"
+      "size_bytes": 1660,
+      "sha256": "72443f9f1feb7f337c13fc9afa7d1076f96cd950a786ad67c893b24f7a93ade6"
     },
     {
       "path": "legacy/18_window_coverage_zarr.py",
@@ -1195,8 +1200,8 @@
     },
     {
       "path": "lib/fixed_cpu_entry.sh",
-      "size_bytes": 1001,
-      "sha256": "58dca01a68af63db3b11cfdcafa27a5d7e779df19ef528db21f86514f7910094"
+      "size_bytes": 1058,
+      "sha256": "b8c0f62728de154ac99fd7bc6d4a0ae5ec967ece1c96c99ba0c4add5d61d877e"
     },
     {
       "path": "lib/hap_stage_group.sh",
@@ -2595,8 +2600,8 @@
     },
     {
       "path": "scripts/cpu_pool.py",
-      "size_bytes": 29885,
-      "sha256": "e0dd96941f9a2aa3773e2f8e0eca821fb200c835ded3408850ea1f53f74ef36d"
+      "size_bytes": 30216,
+      "sha256": "2410ff6c3b17e6a517307ea999c7b03cb54b256466934bd3209aa8de40e73664"
     },
     {
       "path": "scripts/download_shard.py",
@@ -2630,8 +2635,8 @@
     },
     {
       "path": "scripts/resource_watchdog.py",
-      "size_bytes": 9895,
-      "sha256": "935ed24785ead104536284525b51200ba391b15aa2d8d3d663482bc74c68b02d"
+      "size_bytes": 10165,
+      "sha256": "2cdf6a0b3f463172183681c36b0d417a017a82c2d02a5cea577a9d188376437f"
     },
     {
       "path": "scripts/run_azure_node.sh",
@@ -3665,8 +3670,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/realign/phases.py",
-      "size_bytes": 20346,
-      "sha256": "afc39af96c0d731235b0ea441efb384b8e0ba1d4e4a592dd47c48faf8997bf23"
+      "size_bytes": 20435,
+      "sha256": "2d0955800fea571d03d561eadc069fe4316dbf2df3dbc74d1f32627393aa4d06"
     },
     {
       "path": "src/integrate_wgs_rna/realign/policy.py",
@@ -3704,9 +3709,19 @@
       "sha256": "5863b77d8f30a7b7638445d12f22e26f9ce6c186f6db6a17e565c5c6efd45fe5"
     },
     {
+      "path": "src/integrate_wgs_rna/resource_execution.py",
+      "size_bytes": 4806,
+      "sha256": "59894a9d1dd64009a9d514957a4d89c7b66ad86f1b2e513b4fe871df62827226"
+    },
+    {
       "path": "src/integrate_wgs_rna/resource_fairness.py",
       "size_bytes": 3296,
       "sha256": "008840836c58b3bba5b66a9f5e6f20ef352f7d67c773aa182273f37924a84a9e"
+    },
+    {
+      "path": "src/integrate_wgs_rna/resource_policy.py",
+      "size_bytes": 448,
+      "sha256": "4faba907b59e5a92e0e04156bb6343cb02f0381d9f0c8d39054e43cfaa7d61f7"
     },
     {
       "path": "src/integrate_wgs_rna/restore_duplicate_flags.py",
@@ -3735,8 +3750,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/rna_memory.py",
-      "size_bytes": 6558,
-      "sha256": "e4e545cbea9de699f2df9516173a01cf24e37d551a1f0312d3a47df083359651"
+      "size_bytes": 6771,
+      "sha256": "ce917dc1c71cbeace4a4dd8a159da320381926717d055c0a0a927cdb7254af2c"
     },
     {
       "path": "src/integrate_wgs_rna/rna_task_chunks.py",
@@ -3750,8 +3765,8 @@
     },
     {
       "path": "src/integrate_wgs_rna/sample_cpu.py",
-      "size_bytes": 10414,
-      "sha256": "c6ac58198a5a780115ee07f110c251724cbfeb2176f66c01eeb377afd4b4630a"
+      "size_bytes": 11723,
+      "sha256": "b2ad4af9bae1155ebb57d367ee899ee38dda0faad34fde67d1a997b8d657b0e3"
     },
     {
       "path": "src/integrate_wgs_rna/sample_vcf.py",
@@ -3925,8 +3940,8 @@
     },
     {
       "path": "tests/test_balanced160.py",
-      "size_bytes": 8331,
-      "sha256": "17f2032f7fdb1d95805adc00b6a14a867ee39d06fce0eb0d7b28d70771a3f55d"
+      "size_bytes": 8476,
+      "sha256": "e9a24cbb0cfa717911aacf28cb1e57287700b62b09306d27c848a9dbf1530992"
     },
     {
       "path": "tests/test_batch_priority.py",
@@ -4115,13 +4130,13 @@
     },
     {
       "path": "tests/test_fixed_realign_cpu.py",
-      "size_bytes": 26017,
-      "sha256": "2802a994d27c1b0f4393959b76647ffe82450d1fc4fbd4333ecc20e030865a49"
+      "size_bytes": 26080,
+      "sha256": "e6e2ccc80d8e3ea51bd29828bec3a7f6acfe0b799e98d3d414ae3661a20c45b0"
     },
     {
       "path": "tests/test_fixed_sample_cpu.py",
-      "size_bytes": 15126,
-      "sha256": "29ab5cb0040c3d607611af7d290f6a778ab11a5fd225c9c0317953255e2f8eb2"
+      "size_bytes": 15283,
+      "sha256": "2ec1c22480f5822ef4d0093b377cd6bc3d627716a658bfcb4e72b9a1521d1614"
     },
     {
       "path": "tests/test_forecast_memory.py",
@@ -4215,8 +4230,8 @@
     },
     {
       "path": "tests/test_hap_boundary.py",
-      "size_bytes": 5855,
-      "sha256": "80aad2be9adccacedbfa697f3423eaaa4dd14608de8000549f9c31228adc4316"
+      "size_bytes": 5887,
+      "sha256": "2c22a89e474c9ac6b8c6b2ad23ed6602ac777274efc2a069afd3c4e82036ce66"
     },
     {
       "path": "tests/test_hap_gpu_pipeline.py",
@@ -4340,8 +4355,8 @@
     },
     {
       "path": "tests/test_local_queue.py",
-      "size_bytes": 12304,
-      "sha256": "0f7930784977551441abc80e512bc2781b399a3dc38a50116b7a062daf4662a2"
+      "size_bytes": 12339,
+      "sha256": "1256880c299e0cf6d330d31f73545cae9b8c92816d035ed7ac36c2a044789e1f"
     },
     {
       "path": "tests/test_local_scratch.py",
@@ -4355,8 +4370,8 @@
     },
     {
       "path": "tests/test_low_memory.py",
-      "size_bytes": 10156,
-      "sha256": "003bb759551100c450c7574b9db497082269ff3191d63f0e74ab7d9b8cd2f58e"
+      "size_bytes": 10313,
+      "sha256": "55268a430e1088e23e788d907ab8829f8e7f33013cea5f9915d184154b36faa6"
     },
     {
       "path": "tests/test_manifest_progress.py",
@@ -4500,8 +4515,8 @@
     },
     {
       "path": "tests/test_pool_observations.py",
-      "size_bytes": 7435,
-      "sha256": "bf423a83f9e9877667bf5c4243a4ceb255c10fd43abb87d3eaf4589fbc1a36ee"
+      "size_bytes": 7585,
+      "sha256": "b58d67c831d1153e718424faee5101f35103c7126c7c991431a0d4040bdf6d3e"
     },
     {
       "path": "tests/test_pool_snapshot.py",
@@ -4590,8 +4605,8 @@
     },
     {
       "path": "tests/test_read_groups.py",
-      "size_bytes": 4037,
-      "sha256": "bc47c82790be15c6ba138c369986c05beb955e79215ebdc3e7c79ae6e8b481ba"
+      "size_bytes": 4106,
+      "sha256": "c7c883a590c4734864f762bd1c50b9279e2c711b8157984b03809f2182d35dd0"
     },
     {
       "path": "tests/test_ready_queue.py",
@@ -4710,8 +4725,8 @@
     },
     {
       "path": "tests/test_rna_memory.py",
-      "size_bytes": 4313,
-      "sha256": "3075110d54f2b4a97289e7a90bb799aef486331fa7722cb16bf29c7887454fd8"
+      "size_bytes": 4459,
+      "sha256": "f72fca10e601e4ec75b691ef7d59fbaf37b7626ec65d0dcd7aa1b19d7e01f8a8"
     },
     {
       "path": "tests/test_rna_native.py",
@@ -4902,6 +4917,11 @@
       "path": "tests/test_trace_multiset.py",
       "size_bytes": 6274,
       "sha256": "70975749a6adc69412eb25a8d39a767152070d5397f57cdeeff618a0f1bfe872"
+    },
+    {
+      "path": "tests/test_unreserved_resources.py",
+      "size_bytes": 7189,
+      "sha256": "b0cea5e13bfdd85edf8d31153ef1ec1a6c884f9dccd540dee25add97955c21eb"
     },
     {
       "path": "tests/test_validation_cpu_loan.py",

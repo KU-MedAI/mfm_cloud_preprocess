@@ -397,7 +397,8 @@ def cpu_pool_summary(state,c):
       average_queue_wait_sec=round(sum(waits)/len(waits),3),
       queue_wait_over_1s_fraction=round(sum(x>1 for x in waits)/len(waits),4),
       below_stage_cap_fraction=round(sum(g<m for g,m in zip(grants,maxima))/len(events),4),
-      leased_cpu_seconds=round(sum(g*t for g,t in zip(grants,elapsed)),3),
+      leased_cpu_seconds=round(sum(int(r.get('reserved_cpus', g))*t for r,g,t in zip(events,grants,elapsed)),3),
+      resource_modes=sorted({r.get('resource_mode','reserved') for r in events}),
       stage_event_counts=dict(sorted(stage_counts.items())))
     return result
 

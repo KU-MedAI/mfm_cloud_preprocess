@@ -11,6 +11,10 @@ from integrate_wgs_rna.memory_policy import GIB,memory_limit,usable_memory
 
 
 class RnaMemoryTests(unittest.TestCase):
+    def setUp(self):
+        guard = patch.dict(os.environ, {'MFM_RESOURCE_RESERVATIONS':'1'})
+        guard.start();self.addCleanup(guard.stop)
+
     def test_실측인덱스와스레드버퍼를계산하고기존412GB보다작음(self):
         plan=estimate_star_memory('alignReads',68,index_bytes=29_627_155_261)
         self.assertEqual(plan['memory_bytes'],128*GIB)
