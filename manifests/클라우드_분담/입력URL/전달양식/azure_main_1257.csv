@@ -265,7 +265,7 @@
 264,HG01112,WGS-only 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3241828/HG01112.final.cram.crai
 265,HG01114,WGS-only FASTQ.gz (분할 입력 1/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR131/ERR13110559/m64076_220222_003816.hifi_reads.fastq.gz
 266,HG01114,WGS-only FASTQ.gz (분할 입력 2/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR131/ERR13110560/m64076_220227_232002.hifi_reads.fastq.gz
-267,HG01114,WGS-only FASTQ.gz (분할 입력 3/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR131/ERR13110561/m64076_220301_101421.hifi_reads.fastq.gz
+267,HG01114,WGS-only FASTQ.gz (분할 입력 3/3),https://sra-pub-src-2.s3.amazonaws.com/ERR13110561/m64076_220301_101421.hifi_reads.fastq.gz.1
 268,HG01121,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242785/HG01121.final.cram
 269,HG01121,WGS-only 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242785/HG01121.final.cram.crai
 270,HG01123,개인 VCF 인덱스 (.tbi),https://s3-us-west-2.amazonaws.com/human-pangenomics/submissions/40399FDD-59DE-43D1-B3A3-DFF0C6E64FAC--YALE_VARIANT_CALLS_R2/samples/HG01123/variant_calls/GRCh38_no_alt/longcalld/HG01123.GRCh38_no_alt.longcalld.vcf.gz.tbi
@@ -1220,7 +1220,7 @@
 1219,HG02768,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242423/HG02768.final.cram
 1220,HG02768,WGS-only 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242423/HG02768.final.cram.crai
 1221,HG02769,WGS-only FASTQ.gz (분할 입력 1/4),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491864/m54329U_210122_200631.Q20.fastq.gz
-1222,HG02769,WGS-only FASTQ.gz (분할 입력 2/4),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491865/m54329U_210125_180102.Q20.fastq.gz
+1222,HG02769,WGS-only FASTQ.gz (분할 입력 2/4),https://sra-pub-src-2.s3.amazonaws.com/ERR13491865/m54329U_210125_180102.Q20.fastq.gz.1
 1223,HG02769,WGS-only FASTQ.gz (분할 입력 3/4),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491866/m54329U_210127_001445.Q20.fastq.gz
 1224,HG02769,WGS-only FASTQ.gz (분할 입력 4/4),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491867/m54329U_210221_195419.Q20.fastq.gz
 1225,HG02771,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242425/HG02771.final.cram
@@ -1549,14 +1549,14 @@
 1548,HG03445,WGS-only 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242553/HG03445.final.cram.crai
 1549,HG03451,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242476/HG03451.final.cram
 1550,HG03451,WGS-only 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242476/HG03451.final.cram.crai
-1551,HG03452,WGS-only FASTQ.gz (분할 입력 1/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491907/m64076_210126_175628.Q20.fastq.gz
-1552,HG03452,WGS-only FASTQ.gz (분할 입력 2/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491908/m64076_210131_015832.Q20.fastq.gz
+1551,HG03452,WGS-only FASTQ.gz (분할 입력 1/3),https://sra-pub-src-1.s3.amazonaws.com/ERR13491907/m64076_210126_175628.Q20.fastq.gz.1
+1552,HG03452,WGS-only FASTQ.gz (분할 입력 2/3),https://sra-pub-src-2.s3.amazonaws.com/ERR13491908/m64076_210131_015832.Q20.fastq.gz.1
 1553,HG03452,WGS-only FASTQ.gz (분할 입력 3/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491909/m64076_210201_082658.Q20.fastq.gz
 1554,HG03455,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242575/HG03455.final.cram
 1555,HG03455,WGS-only 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242575/HG03455.final.cram.crai
 1556,HG03456,WGS-only FASTQ.gz (분할 입력 1/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR129/ERR12953018/JAX_HiFi_HG03456_m64039_220111_082237.fastq.gz
 1557,HG03456,WGS-only FASTQ.gz (분할 입력 2/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR129/ERR12953023/JAX_HiFi_HG03456_m64119_211226_162136.fastq.gz
-1558,HG03456,WGS-only FASTQ.gz (분할 입력 3/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR129/ERR12953031/JAX_HiFi_HG03456_m64119_220107_181428.fastq.gz
+1558,HG03456,WGS-only FASTQ.gz (분할 입력 3/3),https://sra-pub-src-2.s3.amazonaws.com/ERR12953031/JAX_HiFi_HG03456_m64119_220107_181428.fastq.gz.1
 1559,HG03458,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242566/HG03458.final.cram
 1560,HG03458,WGS-only 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242566/HG03458.final.cram.crai
 1561,HG03460,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242555/HG03460.final.cram
@@ -1718,7 +1718,7 @@
 1717,HG03732,WGS-only BAM (분할 입력 1/4),https://ftp.sra.ebi.ac.uk/vol1/run/ERR109/ERR10966445/JAX_HiFi_HG03732_m64039_220307_165844.bam
 1718,HG03732,WGS-only BAM (분할 입력 2/4),https://ftp.sra.ebi.ac.uk/vol1/run/ERR109/ERR10966446/JAX_HiFi_HG03732_m64039_220309_035544.bam
 1719,HG03732,WGS-only BAM (분할 입력 3/4),https://ftp.sra.ebi.ac.uk/vol1/run/ERR109/ERR10966447/JAX_HiFi_HG03732_m64119_220228_203256.bam
-1720,HG03732,WGS-only FASTQ.gz (분할 입력 4/4),https://ftp.sra.ebi.ac.uk/vol1/run/ERR129/ERR12953022/JAX_HiFi_HG03732_m84148_231004_194944_s4.hifi_reads.HG03732_GT23-12529_bc2013.fastq.gz
+1720,HG03732,WGS-only FASTQ.gz (분할 입력 4/4),https://sra-pub-src-1.s3.amazonaws.com/ERR12953022/JAX_HiFi_HG03732_m84148_231004_194944_s4.hifi_reads.HG03732_GT23-12529_bc2013.fastq.gz.1
 1721,HG03736,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242887/HG03736.final.cram
 1722,HG03736,WGS-only 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242887/HG03736.final.cram.crai
 1723,HG03740,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3242676/HG03740.final.cram
@@ -2351,7 +2351,7 @@
 2350,NA19238,WGS-only FASTQ.gz (분할 입력 3/14),https://ftp.sra.ebi.ac.uk/vol1/run/ERR131/ERR13110599/m54329U_230418_220048-bc2060.hifi_reads.fastq.gz
 2351,NA19238,WGS-only FASTQ.gz (분할 입력 4/14),https://ftp.sra.ebi.ac.uk/vol1/run/ERR131/ERR13110600/m54329U_230420_071335-bc2060.hifi_reads.fastq.gz
 2352,NA19238,WGS-only FASTQ.gz (분할 입력 5/14),https://ftp.sra.ebi.ac.uk/vol1/run/ERR131/ERR13110601/m54329U_230421_162210-bc2060.hifi_reads.fastq.gz
-2353,NA19238,WGS-only FASTQ.gz (분할 입력 6/14),https://ftp.sra.ebi.ac.uk/vol1/run/ERR133/ERR13362410/m64119e_230531_095655.hifi_reads.fastq.gz
+2353,NA19238,WGS-only FASTQ.gz (분할 입력 6/14),https://sra-pub-src-2.s3.amazonaws.com/ERR13362410/m64119e_230531_095655.hifi_reads.fastq.gz.1
 2354,NA19238,WGS-only BAM (분할 입력 7/14),https://ftp.sra.ebi.ac.uk/vol1/run/ERR491/ERR4914869/NA19238_20191205_CLEE_m64039_190818_202358.ccs.bam
 2355,NA19238,WGS-only BAM (분할 입력 8/14),https://ftp.sra.ebi.ac.uk/vol1/run/ERR491/ERR4914938/NA19238_20191205_CLEE_m54336U_191015_222230.ccs.bam
 2356,NA19238,WGS-only BAM (분할 입력 9/14),https://ftp.sra.ebi.ac.uk/vol1/run/ERR491/ERR4914948/NA19238_20191205_CLEE_m64039_190831_102034.ccs.bam
@@ -2640,7 +2640,7 @@
 2639,NA20346,WGS-only BAM,https://s3-us-west-2.amazonaws.com/human-pangenomics/submissions/40399FDD-59DE-43D1-B3A3-DFF0C6E64FAC--YALE_VARIANT_CALLS_R2/samples/NA20346/alignments/GRCh38_no_alt/hifi_reads/NA20346.GRCh38_no_alt.sorted.bam
 2640,NA20355,WGS-only FASTQ.gz (분할 입력 1/5),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491980/m54329U_210124_022104.Q20.fastq.gz
 2641,NA20355,WGS-only FASTQ.gz (분할 입력 2/5),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491981/m54329U_210220_055130.Q20.fastq.gz
-2642,NA20355,WGS-only FASTQ.gz (분할 입력 3/5),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491982/m64076_200930_195351.Q20.fastq.gz
+2642,NA20355,WGS-only FASTQ.gz (분할 입력 3/5),https://sra-pub-src-2.s3.amazonaws.com/ERR13491982/m64076_200930_195351.Q20.fastq.gz.1
 2643,NA20355,WGS-only FASTQ.gz (분할 입력 4/5),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491983/m64076_201002_180938.Q20.fastq.gz
 2644,NA20355,WGS-only FASTQ.gz (분할 입력 5/5),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491984/m64076_201004_002419.Q20.fastq.gz
 2645,NA20359,WGS-only CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239996/NA20359.final.cram

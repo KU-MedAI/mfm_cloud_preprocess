@@ -673,7 +673,7 @@
 672,NA19119,WGS–RNA pair의 WGS 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR323/ERR3239429/NA19119.final.cram.crai
 673,NA19129,동일 pair의 RNA BAM,https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/geuvadis/working/geuvadis_topmed/data/YRI/NA19129/genomic/NA19129.star.GRCh38.Aligned.sortedByCoord.markduplicates.bam
 674,NA19129,동일 pair의 RNA BAM 인덱스 (.bai),https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/geuvadis/working/geuvadis_topmed/data/YRI/NA19129/genomic/NA19129.star.GRCh38.Aligned.sortedByCoord.markduplicates.bam.bai
-675,NA19129,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 1/8),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491950/m54329U_201021_182400.Q20.fastq.gz
+675,NA19129,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 1/8),https://sra-pub-src-2.s3.amazonaws.com/ERR13491950/m54329U_201021_182400.Q20.fastq.gz.1
 676,NA19129,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 2/8),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491951/m54329U_210223_194607.Q20.fastq.gz
 677,NA19129,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 3/8),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491952/m54329U_210507_224951-bc1022_BAK8B_OA.hifi_reads.fastq.gz
 678,NA19129,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 4/8),https://ftp.sra.ebi.ac.uk/vol1/run/ERR134/ERR13491953/m54329U_210516_043155-bc1022_BAK8B_OA.hifi_reads.fastq.gz
