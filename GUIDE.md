@@ -71,7 +71,7 @@ cp handoff_config.example.json my_pileup.json
   "local_jobs": 4,
   "elastic_max_jobs": 4,
   "memory_limit_bytes": 1650000000000,
-  "remove_owned_raw_inputs": false,
+  "remove_owned_raw_inputs": true,
   "cleanup_shared_fasta": false,
   "pipeline_env": {
     "MFM_SHORT_READ_OUTPUT_MODE": "pileup_feature",
@@ -188,11 +188,11 @@ bash run_pipeline.sh resume   --selection manifests/리드별/medai/001/long_rea
 
 | 보존 목적 | 설정·동작 |
 |---|---|
-| 기본: 중간 삭제·원본 보존 | `CLEAN_INTERMEDIATES_ON_SUCCESS=1`, `MFM_MODEL_ONLY_CLEANUP=1`, `remove_owned_raw_inputs=false` 사용함. 최종 QC와 삭제 전 guard 통과 뒤 중간 파일과 작업 VCF를 정리하고 원본·인덱스·공통 자산·최종 결과는 보존함 |
-| 명시적으로 개인 원본도 삭제 | `CLEAN_INTERMEDIATES_ON_SUCCESS=1`, `MFM_MODEL_ONLY_CLEANUP=1`, `remove_owned_raw_inputs=true` 사용함. 기존 소유권·검증 가드를 통과한 개인 입력만 추가 정리함 |
+| 기본: 최종 결과 보존·개인 원본 및 중간 삭제 | `CLEAN_INTERMEDIATES_ON_SUCCESS=1`, `MFM_MODEL_ONLY_CLEANUP=1`, `remove_owned_raw_inputs=true` 사용함. 최종 QC·trace·정리 후 검증을 통과한 샘플의 소유 개인 원본·인덱스·개인 VCF와 중간 파일을 정리함. 최종 결과와 공유 입력·공통 reference/panel/index는 보존함 |
+| 명시적으로 개인 원본 보존 | `CLEAN_INTERMEDIATES_ON_SUCCESS=1`, `MFM_MODEL_ONLY_CLEANUP=1`, `remove_owned_raw_inputs=false` 사용함. 중간 파일은 정리하고 개인 원본·인덱스·개인 원본 VCF는 보존함 |
 | 재실측용 중간자료 보존 | `CLEAN_INTERMEDIATES_ON_SUCCESS=0`, `MFM_MODEL_ONLY_CLEANUP=0`, `remove_owned_raw_inputs=false` 사용함. 조각/run BAM까지 필요하면 `MFM_HAPLOTAG_KEEP_SHARDS=1`, `STAGE04_KEEP_RUN_BAMS=1`도 명시함 |
 
-**`remove_owned_raw_inputs=false`는 개인 입력 원본과 개인 원본 VCF를 보존함.** `MFM_MODEL_ONLY_CLEANUP=1`이어도 이 설정을 따르며, 별도 `completion_cleanup`은 파생 작업 VCF를 정리할 수 있음. 외부 정리 자체를 호출하지 않으려면 비full 출력에서 `MFM_MODEL_ONLY_CLEANUP=0`을 명시함. 중간자료 보존은 재현 목적으로 명시한 경우에만 사용함.
+**`remove_owned_raw_inputs=false`는 개인 입력 원본과 개인 원본 VCF를 보존함.** `MFM_MODEL_ONLY_CLEANUP=1`이어도 이 설정을 따르며, 별도 `completion_cleanup`은 파생 작업 VCF를 정리할 수 있음. 외부 정리 자체를 호출하지 않으려면 비full 출력에서 `MFM_MODEL_ONLY_CLEANUP=0`을 명시함. 중간자료 보존은 재현 목적으로 명시한 경우에만 사용함. 기본 삭제는 소유권이 확인된 샘플 전용 입력에만 적용하며, 샘플 디렉터리 안이라도 공유 입력은 제외함.
 
 모델 전용 정리는 `compact/`, 최종 RNA Zarr/TSV, `metadata/`, `qc/`, `logs/`를 보존함. FASTA·비압축 chain·개인 BAM/CRAM·STAR index·FASTQ·작업폴더는 정리 가능함. window 원장과 압축 chain은 `metadata/wgs_windows*`, `metadata/reference_mapping/`에 남김. FASTA 파일을 항상 영구 보존한다고 가정하지 않음. 공유 reference/panel·다른 샘플·소유권 미등록 원본은 자동 일괄 삭제하지 않음.
 

@@ -8,7 +8,7 @@
   "local_jobs": 1,
   "elastic_max_jobs": 1,
   "model_target_bytes": 10000000000000,
-  "remove_owned_raw_inputs": false,
+  "remove_owned_raw_inputs": true,
   "cleanup_shared_fasta": false,
   "extra_decode_references": [],
   "pipeline_env": {

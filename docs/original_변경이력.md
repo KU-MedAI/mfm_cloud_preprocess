@@ -1209,6 +1209,6 @@ bash run_pipeline.sh run --lab medai --batch 001 --config my_config.json \
 - 기록: 새 trace manifest의 `source_validation`에 contig별 backend·검증초·window 수·검사 배열 바이트·reference block/cache hit 수를 기록함. 재사용 결과의 검증시간이며 생성시간과 구분함. 샘플링으로 검증 범위를 줄이지 않음.
 
 
-## 2026-12-09 중간 삭제·원본 보존 기본값
+## 2026-12-09 최종 결과 보존·개인 원본 삭제 기본값
 
-일반·Cloud·Docker·저메모리·Azure/AWS/server 제공 설정을 중간정리1/모델전용정리1/개인원본삭제false로 통일함. 기존 QC·trace·삭제 전후 검증과 삭제 구현은 유지함. 개인 입력 원본/인덱스·공통 자산·최종 모델 입력/QC/metadata/logs는 보존하며 개인 원본 삭제는 명시 옵션으로만 선택함. 이전 절의 소유 원본 기본 정리 설명은 과거 정책임. 저장된 사용자 config/effective_config는 자동 변경하지 않음.
+일반·Cloud·Docker·저메모리·Azure/AWS/server 제공 설정을 중간정리1/모델전용정리1/개인원본삭제true로 통일함. 기존 QC·trace·삭제 전후 검증과 삭제 구현은 유지함. 성공한 샘플의 소유 개인 입력 원본/인덱스·개인 VCF 및 중간 파일을 삭제하고, 최종 모델 입력/QC/metadata/logs와 여러 샘플이 계속 사용하는 공통 reference/panel/index·공유 입력은 보존함. 공유 입력·다른 샘플·소유 미등록 기존 파일은 삭제하지 않음. 저장된 사용자 config/effective_config는 자동 변경하지 않음.

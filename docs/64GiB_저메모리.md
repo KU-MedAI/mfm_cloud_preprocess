@@ -40,7 +40,7 @@ docker run --rm --cpus 16 --memory 64g --memory-swap 64g \
   --config /opt/mfm/docker/config.low64.example.json --executor local
 ```
 
-이 예제는 최종 검증 후 중간 결과를 삭제하고 원본을 보존하며 별도 로컬 NVMe나 swap을 요구하지 않는다. 최초 실행은 비어 있는 출력·상태 경로를 사용한다. 전체 전처리와 실제 Azure VM에서의 완주는 아직 별도 검증 대상이다.
+이 예제는 최종 검증 후 중간 결과와 소유 개인 원본을 삭제하고 최종 결과·공통 자산을 보존하며 별도 로컬 NVMe나 swap을 요구하지 않는다. 최초 실행은 비어 있는 출력·상태 경로를 사용한다. 전체 전처리와 실제 Azure VM에서의 완주는 아직 별도 검증 대상이다.
 
 ## 확인된 실측
 
