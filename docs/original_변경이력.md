@@ -1207,3 +1207,8 @@ bash run_pipeline.sh run --lab medai --batch 001 --config my_config.json \
 - 고정 샘플 RNA DAG는 짧은 WGS 변이·CNV 근거 계산 완료 뒤 STAR index를 시작함. 16CPU이면 양 HAP가 각각 최대8CPU를 요청하며 메모리 예약·실제 할당을 우선함. 이미 실행한 STAR의 thread를 중간에 늘리는 방식이 아님. 동적 모드·번호 재개·coverage_only 경로·ASE 선행조건은 유지함.
 - 비교 시 readset과 pileup의 Stage12 생성·source 검사 시간을 구분함. 과거 동적 CPU 기록과 새 고정16CPU 기록을 같은 조건의 가속률로 표시하지 않음. WGS01–10·RNA가 공통으로 재사용된 시험은 원본부터 전체 처리시간으로 보고하지 않음.
 - 기록: 새 trace manifest의 `source_validation`에 contig별 backend·검증초·window 수·검사 배열 바이트·reference block/cache hit 수를 기록함. 재사용 결과의 검증시간이며 생성시간과 구분함. 샘플링으로 검증 범위를 줄이지 않음.
+
+
+## 2026-12-09 중간 삭제·원본 보존 기본값
+
+일반·Cloud·Docker·저메모리·Azure/AWS/server 제공 설정을 중간정리1/모델전용정리1/개인원본삭제false로 통일함. 기존 QC·trace·삭제 전후 검증과 삭제 구현은 유지함. 개인 입력 원본/인덱스·공통 자산·최종 모델 입력/QC/metadata/logs는 보존하며 개인 원본 삭제는 명시 옵션으로만 선택함. 이전 절의 소유 원본 기본 정리 설명은 과거 정책임. 저장된 사용자 config/effective_config는 자동 변경하지 않음.

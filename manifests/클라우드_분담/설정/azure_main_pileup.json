@@ -12,8 +12,8 @@
   "cleanup_shared_fasta": false,
   "extra_decode_references": [],
   "pipeline_env": {
-    "MFM_MODEL_ONLY_CLEANUP": "0",
-    "CLEAN_INTERMEDIATES_ON_SUCCESS": "0",
+    "MFM_MODEL_ONLY_CLEANUP": "1",
+    "CLEAN_INTERMEDIATES_ON_SUCCESS": "1",
     "CLEAN_SHARED_ASSETS_ON_SUCCESS": "0",
     "WINDOW_STORAGE_POLICY": "annotated_acgtn_v1",
     "MFM_SHORT_READ_OUTPUT_MODE": "pileup_feature",

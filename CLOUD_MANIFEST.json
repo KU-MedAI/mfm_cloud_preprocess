@@ -280,8 +280,8 @@
     },
     {
       "path": "GUIDE.md",
-      "size_bytes": 22028,
-      "sha256": "f8c0641ff170444f5c6041862457a608ab85243b355509e03f3593c90ec0e44e"
+      "size_bytes": 22261,
+      "sha256": "97a8ae5151158d77f940c47758d39771774fc33b87183b26180bd5446319c4c8"
     },
     {
       "path": "HANDOFF.md",
@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 7337,
-      "sha256": "d53e637a1c25d5f677b3a7a9cc67b37708875c155263f6e28c69ec89d1709634"
+      "size_bytes": 7387,
+      "sha256": "1608b00ae0989aa2676382f0f9ee80db8d4ac31fc28f04b333bc4596e46b9fb0"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -370,8 +370,8 @@
     },
     {
       "path": "cloud_config.pileup.example.json",
-      "size_bytes": 1578,
-      "sha256": "fcc074d66a2e3cef3c09854c8961d285ce03601feadef0c3c6fcaa88c7668e83"
+      "size_bytes": 1579,
+      "sha256": "d1db382ad9910b5e7e7347dd6d2a7c8c0bab41668f2a90a6e0908903d02d9341"
     },
     {
       "path": "cohorts/pacbio_1kgp/README.md",
@@ -411,12 +411,12 @@
     {
       "path": "docker/config.low64.example.json",
       "size_bytes": 1998,
-      "sha256": "1a6c50883ae92a8f49757a8d00f1e76d46603978952acdcca74adebe64d9b6ee"
+      "sha256": "f985e5d7a88547b16fbe9eab95e3b2ae8ead797b210778c8aac385f5db467f92"
     },
     {
       "path": "docker/config.pileup.example.json",
-      "size_bytes": 1613,
-      "sha256": "6ac966ef31153d8b12e712af2f9602221f330610a6f8ced81773f27889a230a5"
+      "size_bytes": 1614,
+      "sha256": "12c44238884bc8a1243ecfd63030806eb1f7a4fd87dc3d05749d1aceebae8682"
     },
     {
       "path": "docker/entrypoint.sh",
@@ -430,8 +430,8 @@
     },
     {
       "path": "docs/64GiB_저메모리.md",
-      "size_bytes": 6211,
-      "sha256": "2480a0baafbcd5b68cdc3ef43c27a72797a06a221df8e8fcc321010a575f0fe2"
+      "size_bytes": 6307,
+      "sha256": "6067a3de67ef381f21a0de85618720e23b1eee77cb2172cba2e4e03db8ed3e87"
     },
     {
       "path": "docs/Azure_NAS자동수신.md",
@@ -440,8 +440,8 @@
     },
     {
       "path": "docs/Docker_실행.md",
-      "size_bytes": 12485,
-      "sha256": "0f28de14788daaa8f0ecdd84947ddc16eafa8023092f64e6e460dc503ed642d5"
+      "size_bytes": 12994,
+      "sha256": "dd1034f61f9eacd19267eb4b8e27970d6b40ffad9245b384b04199301c3f2fc5"
     },
     {
       "path": "docs/NAS_수동이관.md",
@@ -590,8 +590,8 @@
     },
     {
       "path": "docs/original_변경이력.md",
-      "size_bytes": 197675,
-      "sha256": "de9832e19cad8e49ed05edcb44a6dd002ba213cd5b39f3ff38dcee8d1e0ca300"
+      "size_bytes": 198248,
+      "sha256": "4e931ca0e0ae79f00affe946254f7525f8de706ae2a691f32a2ef0cff5f51ce9"
     },
     {
       "path": "docs/pileup_36채널.md",
@@ -620,8 +620,8 @@
     },
     {
       "path": "docs/단계별_입출력_상세.md",
-      "size_bytes": 74724,
-      "sha256": "1f443951bfb24256563afd6b031905437d8ffce574c487e0d1716d568d5b4cac"
+      "size_bytes": 74704,
+      "sha256": "1d5be21793f67605ccd7993a6e943a7f6933b9183c74ae6698997ed1cf534f7d"
     },
     {
       "path": "docs/로컬_NVMe_사용.md",
@@ -645,8 +645,8 @@
     },
     {
       "path": "docs/전처리_상세.md",
-      "size_bytes": 14561,
-      "sha256": "442273fc3a8934e84f5030ac12d9bb90ac5b69cbf48f258f0e982f0f583a7674"
+      "size_bytes": 14603,
+      "sha256": "a34f3bd03c31a44d0ce46cae70712d49fcd2fdb48267b59f21f5e34139003594"
     },
     {
       "path": "docs/전처리_파이프라인_가이드.md",
@@ -660,8 +660,8 @@
     },
     {
       "path": "docs/클라우드_실행.md",
-      "size_bytes": 14014,
-      "sha256": "9de95a2e9c52fa28bc5064331ff5b6522668b5edb32c7fb9050482c14f2f8ab4"
+      "size_bytes": 14147,
+      "sha256": "ea7a4adbe051d23b6e5e413a8cb67f138963229ee42d9a9dc863b83e7503bbc7"
     },
     {
       "path": "download_1000g/DOWNLOAD_GUIDE.md",
@@ -1170,8 +1170,8 @@
     },
     {
       "path": "handoff_config.example.json",
-      "size_bytes": 1660,
-      "sha256": "72443f9f1feb7f337c13fc9afa7d1076f96cd950a786ad67c893b24f7a93ade6"
+      "size_bytes": 1661,
+      "sha256": "5eab3cdb4509ea852ad14d60af5a56eb80863150f7312bbc3bad1a5fb89375c8"
     },
     {
       "path": "legacy/18_window_coverage_zarr.py",
@@ -2161,22 +2161,22 @@
     {
       "path": "manifests/클라우드_분담/설정/aws_main_pileup.json",
       "size_bytes": 1773,
-      "sha256": "6fe6f7da813a7a3498dda4c537988b2c5260da81add8ea5406fa9a4501bb971e"
+      "sha256": "97e2769bb1e9ffd39699be89914e34f6f5f4a4afcd4f4f94965abfdc270c991f"
     },
     {
       "path": "manifests/클라우드_분담/설정/azure_main_pileup.json",
       "size_bytes": 1781,
-      "sha256": "0a7f9e3fd2c861022ac9f75e9e777dd348bcb3a03f2a96cea61203ab4b571952"
+      "sha256": "7a795db993345427beba805c4ade4e44527893ff47ca35f7e7344f70c6eac758"
     },
     {
       "path": "manifests/클라우드_분담/설정/azure_poc_pileup.json",
       "size_bytes": 1777,
-      "sha256": "c4a31c8ce144843b09e7b59bbfec4b2501c9cef9dcbe6a28791c1bbbc9105649"
+      "sha256": "7d27963211dbcb2d7e037a1d097034da075eab4aaf319f685e956602e7c4bcdc"
     },
     {
       "path": "manifests/클라우드_분담/설정/server_pileup.json",
       "size_bytes": 1823,
-      "sha256": "1df55b9b3785346d21e26e3830e064e0763d1e35386b8ab8f0fa763ca72c1ff8"
+      "sha256": "9af581009befccf2e5b877dd3934ec11060f19f07f6a1d7fbc5ddc1643e4365e"
     },
     {
       "path": "manifests/클라우드_분담/실행안내.txt",
