@@ -64,7 +64,7 @@ docker run "${MFM_DOCKER_ARGS[@]}" mfm-preprocess:261125-cpu \
 
 `--target`은 `azure_poc`, `azure_main`, `aws_main`, `server` 중 선택함. 선택한 대상 전체를 내장 큐로 처리함.
 
-결과는 `$MFM_DOCKER_ROOT/data/output`, 실행 상태는 `$MFM_DOCKER_ROOT/data/state`에 저장함. 필요한 입력은 자동 수집하며 최종QC 뒤 중간파일·소유 원본을 정리함.
+결과는 `$MFM_DOCKER_ROOT/data/output`, 실행 상태는 `$MFM_DOCKER_ROOT/data/state`에 저장함. 필요한 입력은 자동 수집하며 최종QC·정리 후 검증을 통과하면 중간파일과 해당 샘플의 소유 개인 입력 원본·인덱스를 정리하고 최종 결과 및 계속 사용하는 공통 자산은 보존함.
 
 ## Conda로 단일 샘플 실행
 

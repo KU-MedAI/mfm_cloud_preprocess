@@ -72,7 +72,7 @@ docker run "${MFM_DOCKER_ARGS[@]}" --name mfm-hg00308 mfm-preprocess:261124-cpu 
 
 - Docker에서는 `--config /config/job.json`을 명시함. 내장 target JSON의 기본 runtime 경로는 일반 설치용이며 컨테이너의 /data 마운트 예제와 다름.
 - 294명/전체3212명 등의 명단 배정은 기존 --target/--selection/--lab/--batch를 그대로 사용함. 위 명령의 --sample을 빼면 해당 target 전체를 내장 큐가 순차/병렬 처리함.
-- 제공 Docker JSON은 reference pileup, RNA full, full QC/source trace, 최종 QC 뒤 모델전용 정리 정책임. 소유한 다운로드 원본·내부 중간을 정리하며 기존 외부 원본의 무조건 삭제는 허용하지 않음. 보존이 필요한 실험은 기존 GUIDE의 cleanup 설정을 바꿈.
+- 제공 Docker JSON은 reference pileup, RNA full, full QC/source trace, 최종 QC 뒤 모델전용 정리 정책임. 내부 중간과 소유 개인 다운로드 원본·인덱스를 정리하고 최종 결과와 계속 사용하는 공통 자산은 보존함. 재현용 중간 보존은 별도 명시한 실험에서만 선택함.
 - cache 경로는 바이너리 실행·공유 라이브러리 매핑과 flock을 지원해야 함. noexec 임시폴더나 객체 저장소 경로를 native cache로 사용하지 않음.
 - 공통 입력이 없으면 기존 downloader가 준비하므로 input/assets에도 쓰기 권한이 필요함. 이미 검증된 공통파일을 같은 마운트 경로에 준비하면 재사용함.
 - /scratch가 모든 중간자료의 저장 위치를 강제로 바꾸는 것은 아님. 현재 scratch 옵션이 적용되지 않은 RNA STAR 작업자료 등은 output 아래 _work를 사용할 수 있음. output 호스트 디스크도 중간자료의 피크를 수용해야 함.
@@ -152,3 +152,8 @@ gunzip -c mfm-preprocess_261124-cpu.tar.gz | docker load
 - [빌드와 환경 고정](https://docs.docker.com/build/building/best-practices/)
 - [호스트 데이터 연결](https://docs.docker.com/engine/storage/bind-mounts/)
 - [CPU·메모리 제한](https://docs.docker.com/engine/containers/resource_constraints/)
+
+
+## 최종 결과 보존·개인 원본 삭제 기본값
+
+일반 및 low64 예제는 최종 QC·trace 검증 후 소유 개인 입력 원본·인덱스 및 중간 파일을 삭제하고 공통 자산·공유 입력·최종 모델 입력/QC/metadata/logs를 보존함. `CLEAN_INTERMEDIATES_ON_SUCCESS=1`, `MFM_MODEL_ONLY_CLEANUP=1`, `remove_owned_raw_inputs=true`를 사용함. low64의 메모리·동시수 설정은 유지하며 shard 보존 예외는 해제함. 기존 마운트의 사용자 config는 자동 덮어쓰지 않으므로 동일 값을 적용해 확인함.

@@ -280,8 +280,8 @@
     },
     {
       "path": "GUIDE.md",
-      "size_bytes": 22028,
-      "sha256": "f8c0641ff170444f5c6041862457a608ab85243b355509e03f3593c90ec0e44e"
+      "size_bytes": 22494,
+      "sha256": "f36faefcc08e8f4d0994c5df266931c9a6ad9ffd7b326e1a4f2a23571076c421"
     },
     {
       "path": "HANDOFF.md",
@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 7337,
-      "sha256": "d53e637a1c25d5f677b3a7a9cc67b37708875c155263f6e28c69ec89d1709634"
+      "size_bytes": 7480,
+      "sha256": "17ece4e5cdd294f81f70c16dc6ab56dc48ec83be5fa58df4aced10efcb81f175"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -410,8 +410,8 @@
     },
     {
       "path": "docker/config.low64.example.json",
-      "size_bytes": 1998,
-      "sha256": "1a6c50883ae92a8f49757a8d00f1e76d46603978952acdcca74adebe64d9b6ee"
+      "size_bytes": 1997,
+      "sha256": "99e4837671e2504b41352a9ad64f8a55b42a37e2ec7ed53a8d0650db6a6fa409"
     },
     {
       "path": "docker/config.pileup.example.json",
@@ -430,8 +430,8 @@
     },
     {
       "path": "docs/64GiB_저메모리.md",
-      "size_bytes": 6211,
-      "sha256": "2480a0baafbcd5b68cdc3ef43c27a72797a06a221df8e8fcc321010a575f0fe2"
+      "size_bytes": 6353,
+      "sha256": "291fb5874df06430662f970bff627ad73895545c51a2fc77071ef90c20a9b5e8"
     },
     {
       "path": "docs/Azure_NAS자동수신.md",
@@ -440,8 +440,8 @@
     },
     {
       "path": "docs/Docker_실행.md",
-      "size_bytes": 12485,
-      "sha256": "0f28de14788daaa8f0ecdd84947ddc16eafa8023092f64e6e460dc503ed642d5"
+      "size_bytes": 13074,
+      "sha256": "e291a6f9469f387e486263406b0a10974583ae083c77ce7e025672e749b0c934"
     },
     {
       "path": "docs/NAS_수동이관.md",
@@ -590,8 +590,8 @@
     },
     {
       "path": "docs/original_변경이력.md",
-      "size_bytes": 197675,
-      "sha256": "de9832e19cad8e49ed05edcb44a6dd002ba213cd5b39f3ff38dcee8d1e0ca300"
+      "size_bytes": 198358,
+      "sha256": "947570bf69f88d2ded6a13f257565c351e73b89b9a7e2288b7efa12b092d4a62"
     },
     {
       "path": "docs/pileup_36채널.md",
@@ -620,8 +620,8 @@
     },
     {
       "path": "docs/단계별_입출력_상세.md",
-      "size_bytes": 74724,
-      "sha256": "1f443951bfb24256563afd6b031905437d8ffce574c487e0d1716d568d5b4cac"
+      "size_bytes": 74736,
+      "sha256": "a20da9a87f8ab2c27c89bdb879d8fd8c39526a8d6c4309e426937f4242009b38"
     },
     {
       "path": "docs/로컬_NVMe_사용.md",
@@ -645,8 +645,8 @@
     },
     {
       "path": "docs/전처리_상세.md",
-      "size_bytes": 14561,
-      "sha256": "442273fc3a8934e84f5030ac12d9bb90ac5b69cbf48f258f0e982f0f583a7674"
+      "size_bytes": 14686,
+      "sha256": "24bbb81b91be30e9864741b0d23644613f6178e8325607ec88d24a7247b27b1f"
     },
     {
       "path": "docs/전처리_파이프라인_가이드.md",
@@ -660,8 +660,8 @@
     },
     {
       "path": "docs/클라우드_실행.md",
-      "size_bytes": 14014,
-      "sha256": "9de95a2e9c52fa28bc5064331ff5b6522668b5edb32c7fb9050482c14f2f8ab4"
+      "size_bytes": 14241,
+      "sha256": "89a761a28a9d215069ac3d7f9ccb66eaf9ea6dfe927c90ef38ffd4f0ac8a3b07"
     },
     {
       "path": "download_1000g/DOWNLOAD_GUIDE.md",
@@ -2160,23 +2160,23 @@
     },
     {
       "path": "manifests/클라우드_분담/설정/aws_main_pileup.json",
-      "size_bytes": 1773,
-      "sha256": "6fe6f7da813a7a3498dda4c537988b2c5260da81add8ea5406fa9a4501bb971e"
+      "size_bytes": 1772,
+      "sha256": "145e9ac3806460f56be7cf8b522d4b7673ba5a81fa10c2db76da2de9b8aa84dc"
     },
     {
       "path": "manifests/클라우드_분담/설정/azure_main_pileup.json",
-      "size_bytes": 1781,
-      "sha256": "0a7f9e3fd2c861022ac9f75e9e777dd348bcb3a03f2a96cea61203ab4b571952"
+      "size_bytes": 1780,
+      "sha256": "7c1b0595c758bf62e7414cf70f11426ede1994d723ee1c2ca7dac2ca81965678"
     },
     {
       "path": "manifests/클라우드_분담/설정/azure_poc_pileup.json",
-      "size_bytes": 1777,
-      "sha256": "c4a31c8ce144843b09e7b59bbfec4b2501c9cef9dcbe6a28791c1bbbc9105649"
+      "size_bytes": 1776,
+      "sha256": "a45c054ddb30bb4dfe6d28e57ef0295dd0d5e5d87ba1079d47edb67a1d698908"
     },
     {
       "path": "manifests/클라우드_분담/설정/server_pileup.json",
-      "size_bytes": 1823,
-      "sha256": "1df55b9b3785346d21e26e3830e064e0763d1e35386b8ab8f0fa763ca72c1ff8"
+      "size_bytes": 1822,
+      "sha256": "1abaa7f8dcd9eda736a2f6dc7c8b0a7b51dc8ff5e2e9ad417aac49d8cea95b6e"
     },
     {
       "path": "manifests/클라우드_분담/실행안내.txt",
