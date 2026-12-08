@@ -45,6 +45,26 @@ class LocalRemote:
     def __exit__(self,*args):self.server.shutdown();self.server.server_close();self.thread.join()
 
 class RangeTests(unittest.TestCase):
+    def test_corrected_manifest_promotes_completed_partial_without_redownloading(self):
+        import hashlib
+        from handoff.downloads import fetch
+        data=b'official-index-body'*100
+        for wrong in ('size_bytes','checksum'):
+            with self.subTest(wrong=wrong), tempfile.TemporaryDirectory() as d, LocalRemote(data) as remote:
+                resource=dict(path='panel.vcf.gz.tbi',url=remote.url,size_bytes=len(data),
+                              checksum_type='sha256',checksum=hashlib.sha256(data).hexdigest())
+                old=dict(resource)
+                old[wrong]=len(data)-1 if wrong=='size_bytes' else '0'*64
+                with self.assertRaisesRegex(ValueError,'다운로드 크기/checksum 검증 실패'):
+                    fetch(old,d,d)
+                part=Path(d)/'panel.vcf.gz.tbi.part'
+                self.assertEqual(part.read_bytes(),data)
+                previous=len(remote.requests)
+                target=fetch(resource,d,d)
+                self.assertEqual(target.read_bytes(),data)
+                self.assertFalse(part.exists())
+                self.assertEqual(remote.requests[previous:],[(0,0)])
+
     def test_빈파일이나본문없는과거버전표지는새전송으로복구(self):
         for exists in [False, True]:
             with self.subTest(empty_file_exists=exists), tempfile.TemporaryDirectory() as d,LocalRemote(b'x'*1024) as remote:

@@ -24,6 +24,7 @@ def main():
         'test_allocation_memory_limits',
         'test_balanced160',
         'test_unreserved_resources',
+        'test_http_integrity.RangeTests.test_corrected_manifest_promotes_completed_partial_without_redownloading',
         'test_pileup_complete',
         'test_sequence_chunk_qc',
         'test_pileup_storage',
