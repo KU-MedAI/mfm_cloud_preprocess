@@ -445,8 +445,8 @@
     },
     {
       "path": "docs/FASTQ_S3_입력주소.md",
-      "size_bytes": 1473,
-      "sha256": "f7766e0995df8dc0e1f28b088187ee80dd2bbbdb24dd946fcffe38188fb68135"
+      "size_bytes": 1639,
+      "sha256": "96f3e8ae728614a7fdbb3c66b7efcb10a5d20d1429c25bcc62f171d4c098c012"
     },
     {
       "path": "docs/NAS_수동이관.md",
@@ -1325,8 +1325,8 @@
     },
     {
       "path": "manifests/capacity_catalog_260929_complete/raw_resource_inventory.tsv",
-      "size_bytes": 2151270,
-      "sha256": "4690b5002620144cfe06f1f2de5c6165673c5f9fe8cdab38720d2651c0dd31d4"
+      "size_bytes": 2152778,
+      "sha256": "e670006a82a9d5a8bd6fa697781706fa68ebcb8de4c7cc28578a1000a2a560f1"
     },
     {
       "path": "manifests/capacity_catalog_260929_complete/raw_resource_links.tsv",
@@ -1390,8 +1390,8 @@
     },
     {
       "path": "manifests/fastq_s3_sources.tsv",
-      "size_bytes": 6363,
-      "sha256": "40a6c92c099989769184141d0fca8908b9eca7b373e8386d5f380fb4593ffee2"
+      "size_bytes": 13292,
+      "sha256": "d327e3fa37836e56a2d85646cb24d7ba844198fe846e84ef313e363cb33768d6"
     },
     {
       "path": "manifests/handoff_preprocess_manifest.tsv",
@@ -2200,13 +2200,13 @@
     },
     {
       "path": "manifests/클라우드_분담/입력URL/aws_main_1257.csv",
-      "size_bytes": 696818,
-      "sha256": "7518ebef7202fda1193fc6ce4cb5a72e9cd66ee7dc06dc79afcbac564a6d3a49"
+      "size_bytes": 697746,
+      "sha256": "1a98487d55dedfe9961802970b703a539167d7c3cf96fc2979ab76ccb8310b86"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/azure_main_1257.csv",
-      "size_bytes": 685258,
-      "sha256": "2ace2a754993f69099785ffcc6f7127c909aaff8b95d51b4a7a447b3cbb17657"
+      "size_bytes": 685490,
+      "sha256": "a75f5f7b8c959e271b2bfba09f7e51d4793003a2452477e78ad0a83619367ba1"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/azure_poc_228.csv",
@@ -2255,18 +2255,18 @@
     },
     {
       "path": "manifests/클라우드_분담/입력URL/server_470.csv",
-      "size_bytes": 421420,
-      "sha256": "ed7468b088ce2f0537f80b69170f85686555164b815591c063dc4020fe76ec7a"
+      "size_bytes": 421768,
+      "sha256": "8cd526321782f83cb355e35f4b6de7c007af0ee18a2694c4bd97fb1d51b44393"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/server_long_pair_33.csv",
-      "size_bytes": 76002,
-      "sha256": "e304833ebe992ed601e0d7f658a1dda4ec31adffbc574daf6c0d5a03554c616d"
+      "size_bytes": 76350,
+      "sha256": "14f662b01dfd588a9e753606206d3cab089e0d05b4a417eecf644012976de4a1"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/server_pair_221.csv",
-      "size_bytes": 311935,
-      "sha256": "e037e2c43ff990cf41d31e45205d1d087647d12ffe9a4d26d88c73e160f81c29"
+      "size_bytes": 312283,
+      "sha256": "e98180a6c0061abdb79a84d43db133d0be7d2e117bf87761fbe54b315754958f"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/server_short_pair_188.csv",
@@ -2285,13 +2285,13 @@
     },
     {
       "path": "manifests/클라우드_분담/입력URL/전달양식/aws_main_1257.csv",
-      "size_bytes": 369631,
-      "sha256": "bca3aaa2ce34541c62dcff0170876716db55ef30b803a7bb2345b5233f3fd58a"
+      "size_bytes": 370559,
+      "sha256": "73d1d7c71748bb8c7c6397eb8358c59c1be792e5a7e2a4b6c38cfa35764ff38a"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/전달양식/azure_main_1257.csv",
-      "size_bytes": 362907,
-      "sha256": "8fa1d3ad1a71b1a4bb6861ea6116221af692c4eaedf5a6e5e7522aa2fd706d41"
+      "size_bytes": 363139,
+      "sha256": "02694ce66515d9012fb7d1267300233fc85adff4e456c8ff9b04da5f73ba81fa"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/전달양식/azure_poc_228.csv",
@@ -2340,18 +2340,18 @@
     },
     {
       "path": "manifests/클라우드_분담/입력URL/전달양식/server_470.csv",
-      "size_bytes": 231180,
-      "sha256": "d86fcab0722718fa48a9b86d097060d421e98ac0c7bdd3c5450b822e41382ab5"
+      "size_bytes": 231528,
+      "sha256": "f07441c1585881392324af5fd78abb05da48f985dd716b244f5f06d862d187c4"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/전달양식/server_long_pair_33.csv",
-      "size_bytes": 46661,
-      "sha256": "015040fbbd74f4463e219bca7f4dec42e43ca0dc0896e550ccb56be9d8b66755"
+      "size_bytes": 47009,
+      "sha256": "f7155a2b3f124a0e06ce190f17100015f1d313f2bbba46860177f614bc8c3770"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/전달양식/server_pair_221.csv",
-      "size_bytes": 176945,
-      "sha256": "2181f4ae7a8e545106da6a1328947c381c500bfe9c7e3c8b4cd0a254c138f106"
+      "size_bytes": 177293,
+      "sha256": "845ce9921ed2bfb9bbb69dde320b60eddd707c6388f429fb4625b03fffde41af"
     },
     {
       "path": "manifests/클라우드_분담/입력URL/전달양식/server_short_pair_188.csv",
@@ -5427,5 +5427,5 @@
   "updated_at": "2026-12-09T02:45:10.846524+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1",
-  "last_input_url_update": "2026-12-09 원본FASTQ 유지·익명검증S3 주소16개; 전처리소스변경없음"
+  "last_input_url_update": "2026-12-09 원본FASTQ 유지·검증S3 주소29개/원래S3 3개 보존; 전처리소스변경없음"
 }

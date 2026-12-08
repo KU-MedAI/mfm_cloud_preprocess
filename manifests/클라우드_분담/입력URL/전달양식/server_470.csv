@@ -231,9 +231,9 @@
 230,HG00267,WGS–RNA pair의 WGS 인덱스 (.crai),https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3240224/HG00267.final.cram.crai
 231,HG00268,동일 pair의 RNA BAM,https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/geuvadis/working/geuvadis_topmed/data/FIN/HG00268/genomic/HG00268.star.GRCh38.Aligned.sortedByCoord.markduplicates.bam
 232,HG00268,동일 pair의 RNA BAM 인덱스 (.bai),https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/geuvadis/working/geuvadis_topmed/data/FIN/HG00268/genomic/HG00268.star.GRCh38.Aligned.sortedByCoord.markduplicates.bam.bai
-233,HG00268,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 1/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR129/ERR12953010/JAX_HiFi_HG00268_m64119_210121_165545.fastq.gz
-234,HG00268,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 2/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR129/ERR12953012/JAX_HiFi_HG00268_m64119_210113_164007.fastq.gz
-235,HG00268,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 3/3),https://ftp.sra.ebi.ac.uk/vol1/run/ERR129/ERR12953027/JAX_HiFi_HG00268_m64039_210116_000705.fastq.gz
+233,HG00268,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 1/3),https://human-pangenomics.s3.us-west-2.amazonaws.com/backup/submissions/EF65A664-30B7-4E54-891A-5893D78AB0BE--HGSVC-JAX/HG00268/raw_data/PacBio_HiFi/m64119_210121_165545/JAX_HiFi_HG00268_m64119_210121_165545.fastq.gz
+234,HG00268,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 2/3),https://human-pangenomics.s3.us-west-2.amazonaws.com/backup/submissions/EF65A664-30B7-4E54-891A-5893D78AB0BE--HGSVC-JAX/HG00268/raw_data/PacBio_HiFi/m64119_210113_164007/JAX_HiFi_HG00268_m64119_210113_164007.fastq.gz
+235,HG00268,WGS–RNA pair의 WGS FASTQ.gz (분할 입력 3/3),https://human-pangenomics.s3.us-west-2.amazonaws.com/backup/submissions/EF65A664-30B7-4E54-891A-5893D78AB0BE--HGSVC-JAX/HG00268/raw_data/PacBio_HiFi/m64039_210116_000705/JAX_HiFi_HG00268_m64039_210116_000705.fastq.gz
 236,HG00271,동일 pair의 RNA BAM,https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/geuvadis/working/geuvadis_topmed/data/FIN/HG00271/genomic/HG00271.star.GRCh38.Aligned.sortedByCoord.markduplicates.bam
 237,HG00271,동일 pair의 RNA BAM 인덱스 (.bai),https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/data_collections/geuvadis/working/geuvadis_topmed/data/FIN/HG00271/genomic/HG00271.star.GRCh38.Aligned.sortedByCoord.markduplicates.bam.bai
 238,HG00271,WGS–RNA pair의 WGS CRAM,https://ftp.sra.ebi.ac.uk/vol1/run/ERR324/ERR3240227/HG00271.final.cram
