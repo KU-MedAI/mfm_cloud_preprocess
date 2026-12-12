@@ -152,3 +152,5 @@ ls run_state_slurm/cloud_azure_poc_HG00308/slurm_logs/
 - [Pileup36채널·BAF·HP별 관측](docs/pileup_36채널.md)
 
 로컬 NVMe 임시 작업의 설정·공간 예약·재개·정리 기준: [로컬 NVMe 사용](docs/로컬_NVMe_사용.md). 공식 worker의 신규 샘플부터 적용함.
+
+입력 형식·다운로드 정책: [원래 FASTQ 유지와 uBAM 처리](docs/입력_FASTQ_정책.md).
