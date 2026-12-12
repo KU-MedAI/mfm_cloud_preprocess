@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 7480,
-      "sha256": "17ece4e5cdd294f81f70c16dc6ab56dc48ec83be5fa58df4aced10efcb81f175"
+      "size_bytes": 7584,
+      "sha256": "5cfeeee9b90fc29101cfe0c15c9f90ee86b110dfe554243bf205cb1496eedde6"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -637,6 +637,11 @@
       "path": "docs/실행과_출력구조.md",
       "size_bytes": 8136,
       "sha256": "4c31995fb8bcb01b3bc992442d98bd99fb7b539271bd77cc866dbe68851f97c6"
+    },
+    {
+      "path": "docs/입력_FASTQ_정책.md",
+      "size_bytes": 3163,
+      "sha256": "08715e610dfc4f9518d318e729afffd7b7327e1e7dde0f364507f4f3a499f19b"
     },
     {
       "path": "docs/자원예약_해제.md",
@@ -4119,6 +4124,11 @@
       "sha256": "668706ae1ce66fdaabf3a7a8c1b7c3b35df6d0650c5d433a1a6347490166027c"
     },
     {
+      "path": "tests/test_fastq_input_policy.py",
+      "size_bytes": 3772,
+      "sha256": "27142cc49ec49c970c1c7aa485435bd5820c86f44e205ca421e0a49410d19fa1"
+    },
+    {
       "path": "tests/test_file_inventory.py",
       "size_bytes": 1374,
       "sha256": "3dc72e98b03ffadf98d152532de43978ea8df99025180b90bdec25af6618459b"
@@ -5427,5 +5437,6 @@
   "updated_at": "2026-12-09T02:45:10.846524+09:00",
   "packaging_note": "cloud 전달 코드 전체를 저장소 루트에 배치함. 설명서·회귀검사·Git 배포 설정만 보완하며 생물학 소스는 변경하지 않음.",
   "last_storage_update": "float_dictionary_v1",
-  "last_input_url_update": "2026-12-09 원본FASTQ 유지·검증S3 주소29개/원래S3 3개 보존; 전처리소스변경없음"
+  "last_input_url_update": "2026-12-09 원본FASTQ 유지·검증S3 주소29개/원래S3 3개 보존; 전처리소스변경없음",
+  "fastq_policy_verification": "원래 FASTQ141개/36명과 native uBAM 보존·Azure 입력목록 일치를 회귀 검사함"
 }
