@@ -44,6 +44,9 @@ def load_config(path=None, resource_overrides=None, executor='local'):
     path=Path(path or ROOT/'handoff_config.json')
     if not path.exists():path=ROOT/'handoff_config.example.json'
     c=storage_defaults(json.loads(path.read_text()), ROOT);base=path.resolve().parent
+    if executor=='condor':
+        from .condor_storage import configured
+        configured(c)
     c.setdefault('run_id','tgil_handoff_'+time.strftime('%Y%m%d'))
     for name in ['data_root','output_root','state_root']:
         c[name]=str((base/c[name]).resolve())
@@ -172,6 +175,8 @@ def bind_manifest(c,row,resources,refs):
     from .references import exact_cram_reference,variant_reference
     state=Path(c['state_root']);data=Path(c['data_root']);sample=row['sample_id'];r=dict(row)
     rf=[dict(x) for x in planner.read_tsv(ROOT/'manifests'/('handoff_read_files.tsv' if ORIGINAL_LAYOUT else 'read_files.tsv')) if x['sample_id']==sample]
+    from .source_policy import read_files
+    rf=read_files(ROOT,rf)
     for x in rf:
         x['path']=str(safe_path(data,x['path']))
         x['source_reference_fasta']=refs['ncbi'] if x['alignment_state']=='aligned' else ''
@@ -205,14 +210,22 @@ def bind_manifest(c,row,resources,refs):
     relative_rna=rna_relative(c,row)
     r['rna_path']=str(safe_path(data,relative_rna)) if relative_rna else ''
     if r['public_vcf_path']:
-        r['public_vcf_path']=';'.join(str(safe_path(data,p)) for p in r['public_vcf_path'].split(';'))
+        if c.get('_mondrian_local_base'):
+            from .condor_storage import common_path
+            r['public_vcf_path']=';'.join(str(common_path(c,p)) for p in r['public_vcf_path'].split(';'))
+        else:
+            r['public_vcf_path']=';'.join(str(safe_path(data,p)) for p in r['public_vcf_path'].split(';'))
     r['common_vcf_dir']=str(bundled_assets.panel_directory(c,ROOT));r['persample_vcf_dir']=str(Path(c['output_root'])/'_work'/c['run_id']/sample/'persample_vcf')
     r['final_root']=str(Path(c['output_root'])/r['data_group']/r['project_id'])
     r['work_root']=str(Path(c['output_root'])/'_work'/c['run_id']/r['data_group']/r['project_id']/sample)
     r['raw_root']=str(Path(r['alignment_path']).parent) if r['alignment_path'] else str(data/'wgs'/r['project_id']/sample)
     p=state/'sample_manifests'/sample/'preprocess_manifest.tsv';planner.write_tsv(p,[r]);return p,r
 
-def sample_root(c,row):return Path(c['output_root'])/row['data_group']/row['project_id']/row['sample_id']
+def sample_root(c,row):
+    if c.get('condor',{}).get('storage_mode')=='mondrian' and not c.get('_mondrian_local_base'):
+        from .nas_transfer import destination_relative
+        return Path(c['output_root'])/destination_relative(row)
+    return Path(c['output_root'])/row['data_group']/row['project_id']/row['sample_id']
 
 def claim(c,sample):
     if c.get('selection_target'):return True
@@ -265,17 +278,22 @@ def worker(c,row,executor='local'):
                 index_kinds={'wgs_index','rna_index','sample_tbi','shared_tbi','illumina_panel_index'}
                 for resource in sorted(resources,key=lambda r:r['kind'] in index_kinds):
                     if resource['kind'] in {'rna_alignment','rna_index'}:continue
+                    if c.get('_mondrian_local_base'):
+                        from .condor_storage import resource_prepared
+                        if resource_prepared(c,resource):continue
                     bundled=bundled_assets.get(c,ROOT,resource['path']) if resource.get('shared') else None
                     if bundled is not None:
                         resource['bundled_path']=str(bundled)
                         resource['bundled_size_bytes']=bundled.stat().st_size
                     else:
-                        fetch_or_index(resource,c['data_root'],state,min(4,c['sample_cpus']))
+                        fetch_or_index(resource,c['data_root'],state,c['sample_cpus'])
                 # 이전 배치 정리와 이번 worker 시작 사이에 공유 캐시가 제거되었을 수 있다.
                 required=[refs['ncbi'],refs['autosomes']]
                 if rna_required(c,row):required += [refs['broad'],refs['gtf'],refs['rna_extra']]
                 if row['platform']=='illumina':required += [refs['broad'],refs.get('illumina',str(lease_root/'GRCh38_full_analysis_set_plus_decoy_hla.fa'))]
-                if not all(Path(p).is_file() for p in required):refs=prepare(c,[row])
+                if not all(Path(p).is_file() for p in required):
+                    if c.get('_mondrian_local_base'):raise ValueError('공유 참조가 사라졌습니다. 중앙 공통 준비를 복구하세요.')
+                    refs=prepare(c,[row])
                 # BAM/CRAM은 모든 압축 블록을 검사한다. 기존 중간 산출물부터 재개하는
                 # 샘플의 변경 없는 WGS 원본은 다시 전수 읽지 않는다.
                 if int(sample_environment(c,sample).get('WGS_START_AT','01')) <= 1:
@@ -427,7 +445,8 @@ def finish(c,rows):
     # 샘플 메타데이터의 모델/QC 적격성을 전역 목록으로 만든다.
     catalogs=[]
     for group,project in sorted({(r['data_group'],r['project_id']) for r in rows}):
-        directory=Path(c['output_root'])/group/project
+        chosen=next(r for r in rows if r['data_group']==group and r['project_id']==project)
+        directory=sample_root(c,chosen).parent
         if directory.exists():
             target=state/(group+'_'+project+'_catalog.tsv')
             process=subprocess.run([sys.executable,str(ROOT/('27_make_catalog.py' if ORIGINAL_LAYOUT else '25_make_catalog.py')),str(directory),'--out',str(target)],capture_output=True,text=True)

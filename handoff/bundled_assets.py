@@ -49,7 +49,7 @@ def get(config, root, relative, required=False):
             Restorer(root, base, manifest, config.get('samtools', 'samtools')).restore(relative)
     if not path.is_file() or path.is_symlink():
         raise ValueError('동봉 자산은 실제 파일이어야 함: ' + str(path))
-    cache = Path(config['data_root']) / '.bundled_asset_records'
+    cache = Path(config.get('_mondrian_shared_data_root',config['data_root'])) / '.bundled_asset_records'
     cache.mkdir(parents=True, exist_ok=True)
     key = hashlib.sha256(str(path).encode()).hexdigest()
     report = cache / (key + '.json')
@@ -116,4 +116,4 @@ def panel_directory(config, root):
     base, records = inventory(config, root)
     if any(name.startswith('common_vcf/') for name in records):
         return base / 'common_vcf'
-    return Path(config['data_root']) / 'common_vcf'
+    return Path(config.get('_mondrian_shared_data_root',config['data_root'])) / 'common_vcf'

@@ -158,3 +158,5 @@ ls run_state_slurm/cloud_azure_poc_HG00308/slurm_logs/
 ## HTCondor 실행
 
 제어VM1대·실행VM9대, VM당샘플1개로 제출하는 선택 모드: [설정·실행·로그·재개](condor/사용법.md). `condor/config.example.json`의 경로와 관리자 확인항목을 설정한 뒤 `--executor condor`를 사용합니다.
+
+몬드리안 로컬1TB·공유3TB 전용 모드: [경로 확정 후 설정 생성·실행](condor/몬드리안_사용법.md). VM 준비 후 `tools/configure_mondrian.py`로 실제 경로를 넣고 `--executor condor`로 실행합니다.

@@ -36,6 +36,9 @@ def sample_downloads(config, row, resources):
         resources=[r for r in resources if r['kind'] not in {'wgs_alignment','wgs_index','wgs_read'}]
     if defer_rna(config,row):
         resources=[r for r in resources if r['kind'] not in {'rna_alignment','rna_index'}]
+    import os
+    from .source_policy import check_scope
+    check_scope(resources, sample_environment(config, row['sample_id']).get('CHROMS', os.environ.get('CHROMS', 'chr1-chr22')))
     relative = rna_relative(config, row)
     wgs = alignment_relative(config,row)
     if relative == row['rna_path'] and wgs == row.get('alignment_path',''):

@@ -320,8 +320,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 7857,
-      "sha256": "166ca9a00cc9852a3651861a6b2cf6f09d4f587610f39d46d71a9b68788b736b"
+      "size_bytes": 8095,
+      "sha256": "1472b42b0dc6df3af9017b47bfb744617d33398dcaa6e82adba871bd39bde3cd"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -340,8 +340,8 @@
     },
     {
       "path": "SOURCE_MANIFEST.json",
-      "size_bytes": 208462,
-      "sha256": "aede0691fbf268efbe35e42be5ee02f62012d9e4c6027d19d36262d91929210a"
+      "size_bytes": 210706,
+      "sha256": "a5993f63850c75dd58cdaffadf0b3c2ed87719f4b9f37a4409f863b95fd8bf54"
     },
     {
       "path": "TOOL_VERSIONS.tsv",
@@ -360,8 +360,8 @@
     },
     {
       "path": "catalog_common.py",
-      "size_bytes": 1900,
-      "sha256": "32f302ca852848fe76fd2b40f5610b76880c695427f4f71ce51ea7006136e558"
+      "size_bytes": 1933,
+      "sha256": "bf6ea4d976d115285ed977d10a2c14af38cef2b30df8e0098e0abc6858c340cb"
     },
     {
       "path": "clair3_environment.yml",
@@ -404,9 +404,19 @@
       "sha256": "b5a82a2fef4bdb24e98147176aabf73504a814f997513450f54d83b2d1fad8b0"
     },
     {
+      "path": "condor/mondrian.example.json",
+      "size_bytes": 2232,
+      "sha256": "2f7ca86521abc15744b8776f2c100f12e73fe939bbca9fd61ae55fc3f373c07f"
+    },
+    {
+      "path": "condor/몬드리안_사용법.md",
+      "size_bytes": 11194,
+      "sha256": "6e838418f785d5d902d50abcdee9c146ed8aa036cb1ca950351968e1d497c29f"
+    },
+    {
       "path": "condor/사용법.md",
-      "size_bytes": 10081,
-      "sha256": "dcf275d73ef2523cdeea0c2cbc4baaad9b2944d00635b0c4ad3aa4c2e9e9ba93"
+      "size_bytes": 10344,
+      "sha256": "a26acd2ad9923cf60ba09818c7e9dda5b6b0cc74944581c43f727ec58eea7dfe"
     },
     {
       "path": "config_v2.sh",
@@ -980,8 +990,8 @@
     },
     {
       "path": "handoff/bundled_assets.py",
-      "size_bytes": 5104,
-      "sha256": "030b1282bdbd630e9f591c0a52d6dc3d64a290aa85bc3603ad68a0d7d19663f3"
+      "size_bytes": 5186,
+      "sha256": "f92f696ea1387a3cc9d85b9e62bc296542cd93f54e3de5beea7bfba58dd0f06b"
     },
     {
       "path": "handoff/cleanup.py",
@@ -990,8 +1000,8 @@
     },
     {
       "path": "handoff/cli.py",
-      "size_bytes": 40457,
-      "sha256": "ecb3e5716c8014d5157bbc44549586cb683086a2df6da34ccb5ab4cdfa1fd523"
+      "size_bytes": 41500,
+      "sha256": "08a4652a48d5b9eebf26febd60a0335c44f4a06a737c573b3677809bd07a68d2"
     },
     {
       "path": "handoff/completion_cleanup.py",
@@ -1000,13 +1010,28 @@
     },
     {
       "path": "handoff/condor.py",
-      "size_bytes": 10344,
-      "sha256": "56bb53dbaa0288aeedf1c82b569109fd0e5e5e17a6cd73a3c93392ba20f83152"
+      "size_bytes": 11793,
+      "sha256": "0eb1b9075624d167d3c03bbad2d7cc77caea40020558aed9c5d3228bb2ce0c74"
+    },
+    {
+      "path": "handoff/condor_publish.py",
+      "size_bytes": 11180,
+      "sha256": "318c9433274aaa04167923f30546c61bac45a3d00a9354131a91aaa578f6d78e"
     },
     {
       "path": "handoff/condor_runtime.py",
-      "size_bytes": 12149,
-      "sha256": "ea4d676b81d7d1bcb82168705cbc621ea0c040aae372fd463528ee90c11c5466"
+      "size_bytes": 14113,
+      "sha256": "d69076f7f85f791bc36ef0795970e19b9f97c5d134ad105146b49ee1b1df17f8"
+    },
+    {
+      "path": "handoff/condor_space.py",
+      "size_bytes": 3679,
+      "sha256": "9b9900f30293272311c700af844583985c0326007d60265b728353cb0e10db78"
+    },
+    {
+      "path": "handoff/condor_storage.py",
+      "size_bytes": 14340,
+      "sha256": "a533b10afe69e12d56d9c288add975f53e48e1bfd5a100065158735402dc2eff"
     },
     {
       "path": "handoff/download_budget.py",
@@ -1015,8 +1040,8 @@
     },
     {
       "path": "handoff/download_only.py",
-      "size_bytes": 12910,
-      "sha256": "eb0a63f840038f43b87ee4548f4671bd9aac696c67c17d2d5c8956848a777dca"
+      "size_bytes": 13524,
+      "sha256": "50f9d8250df6606a161131afb1bc3542f6860c2edba6367fde89774c134db90e"
     },
     {
       "path": "handoff/download_retry.py",
@@ -1030,8 +1055,8 @@
     },
     {
       "path": "handoff/downloads.py",
-      "size_bytes": 10866,
-      "sha256": "4897b91f74fc05ef61af999affa6dd8098626eb65a9ba84502ee6c3db5b30356"
+      "size_bytes": 9907,
+      "sha256": "854589041cde5981c68c996d86f3e81ba8bc031aef202935ca5af5dee894e9fb"
     },
     {
       "path": "handoff/environment.sh",
@@ -1057,6 +1082,11 @@
       "path": "handoff/http_parallel.py",
       "size_bytes": 2290,
       "sha256": "811da2b7f2c962da38b1ed8396d5d08f2cbf596af5b7e5529837b9bfa3adc903"
+    },
+    {
+      "path": "handoff/indexes.py",
+      "size_bytes": 4346,
+      "sha256": "b62275009b205b02eb56e1647729ec73ac6334c3875dcb27fa177f0bb09471dd"
     },
     {
       "path": "handoff/input_check.py",
@@ -1100,8 +1130,8 @@
     },
     {
       "path": "handoff/nas_transfer.py",
-      "size_bytes": 14962,
-      "sha256": "1db2f256d6d6957c46f745516b28fca83bd6f6638e4307a1a5697845e9dc13ab"
+      "size_bytes": 15147,
+      "sha256": "48e8034ba27ac476b15ab5f2567e82aa5c8dc7710928b7b23ec0e3a7e550d69f"
     },
     {
       "path": "handoff/planner.py",
@@ -1150,8 +1180,8 @@
     },
     {
       "path": "handoff/resume.py",
-      "size_bytes": 3297,
-      "sha256": "8d2b04df3059bfdd5f7a0c61e7454c34985f375b007476cee326ebef2a2ed0f1"
+      "size_bytes": 3481,
+      "sha256": "2d2eef8fa05330678722a2fe9aa0403be7afc92c716ee73d16cc83122746cdb7"
     },
     {
       "path": "handoff/rna_integrity.py",
@@ -1167,6 +1197,11 @@
       "path": "handoff/slurm.py",
       "size_bytes": 3357,
       "sha256": "c8138c61339ade6c620b8915e644454ac9cba8767c90574c2e02c11e72d071b2"
+    },
+    {
+      "path": "handoff/source_policy.py",
+      "size_bytes": 5527,
+      "sha256": "1bf905b27108dff7ce317db00c58103c94c5aadd197c529d691a84f2d974e9e1"
     },
     {
       "path": "handoff/stage_resources.py",
@@ -1412,6 +1447,11 @@
       "path": "manifests/capacity_catalog_260929_full/zarr_observations.tsv",
       "size_bytes": 14886,
       "sha256": "78a598f489d2741339b4a9701978a85784be659e352e21f8ec87bb80a4b30a8b"
+    },
+    {
+      "path": "manifests/download_sources.tsv",
+      "size_bytes": 2021000,
+      "sha256": "38851c245703b87a9be957118079c2eedab221f90beb3b56f429512a702b10d8"
     },
     {
       "path": "manifests/fastq_s3_sources.tsv",
@@ -4434,6 +4474,11 @@
       "sha256": "0a06038aa948be159d5c9f9339de8cbe97fb5f976de18b252197ecef0569479f"
     },
     {
+      "path": "tests/test_mondrian.py",
+      "size_bytes": 18314,
+      "sha256": "d4a20bb1daa580b634c93a32953ccf40e3a2d2f51dcb68c107861185cf33cafa"
+    },
+    {
       "path": "tests/test_nas_transfer.py",
       "size_bytes": 20479,
       "sha256": "9e9d7c30a4b7d4ac55c87026e2ff1bca8e5edcf631ecc1bcfbfaff6a61b6ac8f"
@@ -4809,6 +4854,11 @@
       "sha256": "c69adea02f76c68da58468000bc3471c65ad7521bbcc16fd217a859c1be50b0d"
     },
     {
+      "path": "tests/test_s3_downloads.py",
+      "size_bytes": 9444,
+      "sha256": "41ba212628e770d238d755411e0173ee88042d27acbb48561bed821ff7c96619"
+    },
+    {
       "path": "tests/test_sample_stage_cpu.py",
       "size_bytes": 7335,
       "sha256": "b8b8bad861eb22d72749a6d11338c3c90e78ebbf0348fa0eb79c344523f3d339"
@@ -5049,6 +5099,11 @@
       "sha256": "4d5dd6136f68cbd00a81a6e10e1b87efd0d058c067a80dbc52f4a05a460b3583"
     },
     {
+      "path": "tools/configure_mondrian.py",
+      "size_bytes": 3760,
+      "sha256": "c58b2755b9838ad24e63e7bab1137ef79e499ae3626f56009889d9fc5308cb56"
+    },
+    {
       "path": "tools/file_inventory.py",
       "size_bytes": 634,
       "sha256": "f90d0099fe4131ea19215b696bcfe49c26a58d1a3e71e48fd48bd860299e540b"
@@ -5077,6 +5132,11 @@
       "path": "tools/nas_transfer.py",
       "size_bytes": 334,
       "sha256": "a9fbd92087d2e5b4bae41b7d523422528226f04f80512e0fd224b9f3bcebc13a"
+    },
+    {
+      "path": "tools/package_paths.py",
+      "size_bytes": 2730,
+      "sha256": "32fd77bd969417fe6889d8fe48a670cfaf4a7018adf854b16eb88067051312fc"
     },
     {
       "path": "tools/perf_bigmem.env",

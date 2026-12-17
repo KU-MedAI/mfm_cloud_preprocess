@@ -27,12 +27,18 @@ def verify(path,size=None,checksum=None,algorithm='md5'):
     return True
 
 def fetch(resource, data_root, state_root):
+    if resource.get('action') == 'generate_index':
+        raise ValueError('로컬 생성 인덱스는 fetch_or_index로 처리해야 합니다: ' + resource['path'])
     target=safe_path(data_root,resource['path']);target.parent.mkdir(parents=True,exist_ok=True)
     # 입력 저장소별 잠금: 서로 다른 배치 state_root라도 같은 파일을 동시에 쓰지 않는다.
     state=Path(data_root)/'.download_records';state.mkdir(parents=True,exist_ok=True)
     key=hashlib.sha256(str(target).encode()).hexdigest();record=state/(key+'.json')
     size=resource.get('size_bytes') or None
     checksum=resource.get('checksum') or None;algorithm=resource.get('checksum_type','md5')
+    def validate_reused_bam():
+        if resource.get('input_format') == 'ubam':
+            from .io_integrity import validate
+            validate(target,state/(key+'.integrity.json'))
     with (state/(key+'.lock')).open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         prior=json.loads(record.read_text()) if record.exists() else {}
@@ -50,8 +56,10 @@ def fetch(resource, data_root, state_root):
         else:
             cached=cached and (not size or signature['size']==int(size)) and (prior.get('checksum') or '').lower()==(checksum or '').lower() and (not checksum or prior.get('checksum_type','md5')==algorithm)
         if cached:
+            validate_reused_bam()
             return target
         if not generated and verify(target,size,checksum,algorithm):
+            validate_reused_bam()
             s=target.stat()
             after={'size':s.st_size,'mtime_ns':s.st_mtime_ns,'ctime_ns':s.st_ctime_ns}
             if signature!=after:raise ValueError('검증 중 입력 파일이 변경되었습니다: '+str(target))
@@ -89,37 +97,22 @@ def fetch(resource, data_root, state_root):
     return target
 
 def fetch_or_index(resource,data_root,state_root,threads=1):
+    from .indexes import generate
+    if resource.get('action') == 'generate_index':
+        return generate(resource, data_root, threads, '다운로드 정책에 따른 로컬 인덱스 생성')
     try:
         return fetch(resource,data_root,state_root)
     except subprocess.CalledProcessError as exc:
         if resource.get('kind') not in {'wgs_index','rna_index','sample_tbi','shared_tbi','illumina_panel_index'}:raise
         # 원본 다운로드 성공 후에도 공개 index URL이403/404일 수 있다. alignment/VCF로 직접 재생성한다.
-        target=safe_path(data_root,resource['path'])
-        base=Path(str(target).removesuffix('.bai').removesuffix('.crai').removesuffix('.tbi'))
-        if not base.is_file():raise ValueError('index 생성용 원본이 없습니다: '+str(base)) from exc
-        state=Path(data_root)/'.download_records';state.mkdir(parents=True,exist_ok=True);key=hashlib.sha256(str(target).encode()).hexdigest()
-        record=state/(key+'.json')
-        with (state/(key+'.lock')).open('a') as lock:
-            fcntl.flock(lock,fcntl.LOCK_EX)
-            old=json.loads(record.read_text()) if record.exists() else {}
-            if target.exists() and not old.get('owned'):raise ValueError('기존 사용자 index는 덮어쓰지 않습니다: '+str(target))
-            if target.suffix=='.tbi':command=['bcftools','index','--tbi','--force','--output',str(target),str(base)]
-            else:command=['samtools','index','-@',str(max(1,threads)),'-o',str(target),str(base)]
-            before=base.stat();subprocess.run(command,check=True);after=base.stat()
-            if not target.is_file() or not target.stat().st_size or (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):
-                raise ValueError('index 생성 중 원본이 변경되었거나 출력이 없습니다.')
-            st=target.stat()
-            record.write_text(json.dumps({'path':str(target),'url':resource['url'],'owned':True,'status':'generated_index',
-              'command':command,'reason':'원본 index 다운로드 실패: '+str(exc),
-              'generated_from':str(base),'generated_from_signature':{'size':after.st_size,'mtime_ns':after.st_mtime_ns,'ctime_ns':after.st_ctime_ns},
-              'signature':{'size':st.st_size,'mtime_ns':st.st_mtime_ns,'ctime_ns':st.st_ctime_ns}},ensure_ascii=False,indent=2)+'\n')
-            resource['index_fallback']='원본으로 로컬 index 생성';resource['actual_index_bytes']=st.st_size
-        return target
+        return generate(resource, data_root, threads, '원본 index 다운로드 실패: ' + str(exc))
 
 @lru_cache(maxsize=8)
 def resource_tables(root):
     root=Path(root);cap=root/'manifests/capacity_catalog_260929_complete'
     records={r['resource_id']:r for r in read_tsv(cap/'raw_resource_inventory.tsv')}
+    from .source_policy import apply
+    records=apply(root,records)
     links={}
     for r in read_tsv(cap/'raw_resource_links.tsv'):
         links.setdefault((r['consumer_type'],r['consumer_id']),set()).add(r['resource_id'])
@@ -144,8 +137,12 @@ def sample_resources(root,row):
             else:raise ValueError('다운로드 경로 누락: '+kind)
         algorithm=r['checksum_type'];checksum=r['checksum_value']
         if algorithm not in {'md5','sha256'}:algorithm='md5';checksum=''
-        out.append({'path':rel,'url':r['source_url'],'size_bytes':r['size_bytes'],
-           'checksum_type':algorithm,'checksum':checksum,'shared':r['scope']=='shared','kind':kind})
+        item={'path':rel,'url':r['source_url'],'size_bytes':r['size_bytes'],
+           'checksum_type':algorithm,'checksum':checksum,'shared':r['scope']=='shared','kind':kind,
+           'action':r.get('action','download'),'validated_scope':r.get('validated_scope','')}
+        if r.get('input_format'):
+            item.update(input_format=r['input_format'], min_read_accuracy=r['min_read_accuracy'])
+        out.append(item)
     return out
 
 def remove_owned(resources,data_root,state_root):

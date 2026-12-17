@@ -23,7 +23,10 @@ def positive(value, name):
 
 
 def options(config):
+    from .condor_storage import configured
+    configured(config)
     opts = dict(config.get('condor', {}))
+    if opts.get('storage_mode','shared') not in {'shared','mondrian'}:raise ValueError('condor.storage_mode은 shared|mondrian이어야 합니다.')
     defaults = dict(cpus=32, memory_mib=229376, disk_mib=819200, max_jobs=9,
                     retries=0, shared_min_free_bytes=500_000_000_000,
                     shared_work_bytes=64*GIB, scratch_min_free_bytes=64*GIB)
@@ -92,6 +95,9 @@ def plan(config, rows, root):
     opts = options(config); root = _path(root)
     for key in ('data_root', 'state_root', 'output_root'):_path(config[key])
     _path(opts['python']); _path(opts['scratch_root']); _path(opts['admission_root'])
+    if opts.get('storage_mode')=='mondrian':
+        from .condor_storage import validate_rows
+        validate_rows(rows)
     ids = [r['sample_id'] for r in rows]
     if not ids or len(ids) != len(set(ids)) or any(not re.fullmatch(r'[A-Za-z0-9_.-]+', x) for x in ids):
         raise ValueError('샘플 ID가 비었거나 중복/허용하지 않는 문자가 있습니다.')
@@ -100,8 +106,23 @@ def plan(config, rows, root):
     if any(config.get('pipeline_env',{}).get(key,'cpu')!='cpu' for key in
            ('MFM_WGS_BACKEND','MFM_RNA_BACKEND','MFM_BAM_BACKEND','MFM_COVERAGE_BACKEND','MFM_QC_BACKEND','MFM_ZARR_BACKEND')):
         raise ValueError('HTCondor CPU 모드에 GPU backend 설정이 포함되었습니다.')
+    storage_plan={}
+    if opts.get('storage_mode')=='mondrian':
+        from .condor_storage import local_paths
+        from .local_scratch import estimate
+        from .sequence_mode import runtime_environment
+        from .cli import sample_root
+        storage_plan=dict(mode='mondrian',shared_common_root=config['data_root'],
+                         shared_publish_root=config['output_root'],
+                         note='개인입력과 계산중간은각VM로컬. 중앙data_root는공통준비전용.',samples=[])
+        for row in rows:
+            base=local_paths(config,row)
+            required=estimate(row,{**config.get('pipeline_env',{}),**runtime_environment(config,row)})['estimated_peak_bytes']+int(row.get('estimated_model_bytes') or 0)+opts['scratch_min_free_bytes']
+            storage_plan['samples'].append(dict(sample=row['sample_id'],local_input=str(base/'input'),
+                local_output=str(base/'output'),published=str(sample_root(config,row)),
+                required_local_bytes_estimate=required,fits_nominal_1TB_estimate=required<=1000000000000))
     directory = Path(config['state_root'])/'condor'
-    return dict(executor='condor', submitted=False, sample_count=len(rows), max_jobs=opts['max_jobs'],
+    return dict(executor='condor',storage=storage_plan, submitted=False, sample_count=len(rows), max_jobs=opts['max_jobs'],
                 jobs_per_sample=1, samples_per_vm=1, options=opts,
                 dag=str(directory/'pipeline.dag'),
                 command=['condor_submit_dag', '-maxpre', '1', str(directory/'pipeline.dag')],
