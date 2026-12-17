@@ -18,7 +18,7 @@ else
   export PYTHON_BIN="${PYTHON_BIN:-$(command -v python3 || command -v python || true)}"
 fi
 if [[ "$MODE" == help || "$MODE" == --help || "$MODE" == -h ]]; then
-  printf '%s\n' '사용법: bash run_pipeline.sh dry-run|run --lab tgil|medai --batch 001 [--executor local|slurm] [--config 파일]' \
+  printf '%s\n' '사용법: bash run_pipeline.sh dry-run|run --lab tgil|medai --batch 001 [--executor local|slurm|condor] [--config 파일]' \
     '클라우드 분담: bash run_pipeline.sh dry-run|run --target azure_poc|azure_main|aws_main|server [--sample ID]' \
     '클라우드 입력 계획: bash run_pipeline.sh download --target azure_poc --dry-run' \
     '분담 목록 재생성: bash run_pipeline.sh plan' '클러스터/경로 확인: bash run_pipeline.sh doctor' \
