@@ -19,6 +19,7 @@ import rna_cache
 
 
 class MemoryTests(unittest.TestCase):
+    @patch.dict(os.environ, {'MFM_RESOURCE_RESERVATIONS': '1'})
     def test_완료입력버퍼를활성다운로드RAM으로중복예약하지않음(self):
         gib=1024**3
         with tempfile.TemporaryDirectory() as raw:
@@ -56,6 +57,7 @@ class MemoryTests(unittest.TestCase):
             self.assertEqual(pressure_usage(900, 1000, raw), 900)
             self.assertIsNone(pressure_usage(None, 1000, raw))
 
+    @patch.dict(os.environ, {'MFM_RESOURCE_RESERVATIONS': '1'})
     def test_다운로드입장도캐시제외실측을사용하지만예약은지킴(self):
         with tempfile.TemporaryDirectory() as raw:
             config={'data_root':raw}

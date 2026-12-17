@@ -301,8 +301,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 199345,
-      "source_sha256": "5e6c68ea35320328fbe3de639660b9815848616c5a2455a6bb5e6056739ddf25"
+      "size_bytes": 199618,
+      "source_sha256": "0e21e77fe77211bd6a2c6bb23c7b62bcc5ee5f8f3a16e7193fa6a524c6bbed24"
     },
     {
       "path": "RESULTS_2026-09-18.md",
@@ -368,6 +368,16 @@
       "path": "cohorts/pacbio_1kgp/project_data_formats.tsv",
       "size_bytes": 2052,
       "source_sha256": "78dc3718af89e13eb9d8513322a0766b999726d5c8fcb904097fac53528a389c"
+    },
+    {
+      "path": "condor/config.example.json",
+      "size_bytes": 1861,
+      "source_sha256": "da7ef67a68db4529aed1a1bf8fd4e53310d32896dc6293f2ac2acd030a839123"
+    },
+    {
+      "path": "condor/사용법.md",
+      "size_bytes": 10081,
+      "source_sha256": "dcf275d73ef2523cdeea0c2cbc4baaad9b2944d00635b0c4ad3aa4c2e9e9ba93"
     },
     {
       "path": "config_v2.sh",
@@ -711,13 +721,23 @@
     },
     {
       "path": "handoff/cli.py",
-      "size_bytes": 39034,
-      "source_sha256": "2223c8d8939dd614fdf70425c9875f359c13cf3e0da25fb0ac18ef36c651ed7b"
+      "size_bytes": 40574,
+      "source_sha256": "26a8b20b3a4d4584847f8c1dca61438bba439fbbfbfbfce01d6776c8f2b556b3"
     },
     {
       "path": "handoff/completion_cleanup.py",
       "size_bytes": 8707,
       "source_sha256": "a249e08649798fdbe6485df3e0de5242ee773b9482621548e83157132f78b476"
+    },
+    {
+      "path": "handoff/condor.py",
+      "size_bytes": 10296,
+      "source_sha256": "35437249bb82fa4c05342a352fa742c8f72eaf1d44e9fa29a6faebda6132db09"
+    },
+    {
+      "path": "handoff/condor_runtime.py",
+      "size_bytes": 12149,
+      "source_sha256": "ea4d676b81d7d1bcb82168705cbc621ea0c040aae372fd463528ee90c11c5466"
     },
     {
       "path": "handoff/download_budget.py",
@@ -3665,6 +3685,11 @@
       "source_sha256": "7cb58f83041d33757f08d0ccac83f0e26b762a7ef9abb5a6a5ce322ee9200487"
     },
     {
+      "path": "tests/test_condor.py",
+      "size_bytes": 14211,
+      "source_sha256": "ca80b0d72db04086299257a4e04c2cac25a861a7c725bb3e10f666b4e1d733bd"
+    },
+    {
       "path": "tests/test_cpu_actual_usage.py",
       "size_bytes": 1424,
       "source_sha256": "463f3ccfff35bd9d02b180b619dfda502062ad8c7c71550976b0bcdcb2e67a26"
@@ -4341,8 +4366,8 @@
     },
     {
       "path": "tests/test_runtime_recovery.py",
-      "size_bytes": 13276,
-      "source_sha256": "bb0a5a66152949ade98d2a2691a44f1c194bdf6e3f5dc0b3dea31ac34b960643"
+      "size_bytes": 13404,
+      "source_sha256": "c69adea02f76c68da58468000bc3471c65ad7521bbcc16fd217a859c1be50b0d"
     },
     {
       "path": "tests/test_sample_stage_cpu.py",
@@ -4526,8 +4551,8 @@
     },
     {
       "path": "tests/test_worker_resources.py",
-      "size_bytes": 6409,
-      "source_sha256": "af430e006fb4ac4c7839e0beaffccf019b6df960e6988a7f67cd34aa9c07e4b0"
+      "size_bytes": 6441,
+      "source_sha256": "5333545be5a598dd986078e83ea300fe87f90990417d5d5c9ee7112d70c6123b"
     },
     {
       "path": "tools/__init__.py",

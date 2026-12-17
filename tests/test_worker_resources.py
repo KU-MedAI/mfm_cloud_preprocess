@@ -59,7 +59,7 @@ class FixedWaitTests(unittest.TestCase):
         (root/'leases/block.json').write_text(json.dumps({'cpus':4,'memory_bytes':0,'manager_pid':os.getpid(),'sample':'OTHER'}))
         return dict(cpu_allocation_mode='fixed_sample',sample_cpus=4,cpu_pool_limit=4,
                     state_root=str(root/'state'),run_id='test',memory_limit_bytes=1650000000000,
-                    pipeline_env={'MFM_CPU_POOL_DIR':str(root)})
+                    pipeline_env={'MFM_CPU_POOL_DIR':str(root),'MFM_RESOURCE_RESERVATIONS':'1'})
     def test_waiter_reserves_minimum_fairly_and_cleans_on_grant(self):
         import time
         from integrate_wgs_rna.sample_cpu import sample_slot

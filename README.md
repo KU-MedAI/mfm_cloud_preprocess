@@ -154,3 +154,7 @@ ls run_state_slurm/cloud_azure_poc_HG00308/slurm_logs/
 로컬 NVMe 임시 작업의 설정·공간 예약·재개·정리 기준: [로컬 NVMe 사용](docs/로컬_NVMe_사용.md). 공식 worker의 신규 샘플부터 적용함.
 
 입력 형식·다운로드 정책: [원래 FASTQ 유지와 uBAM 처리](docs/입력_FASTQ_정책.md).
+
+## HTCondor 실행
+
+제어VM1대·실행VM9대, VM당샘플1개로 제출하는 선택 모드: [설정·실행·로그·재개](condor/사용법.md). `condor/config.example.json`의 경로와 관리자 확인항목을 설정한 뒤 `--executor condor`를 사용합니다.

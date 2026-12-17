@@ -40,7 +40,7 @@ def atomic_json(path,data):
         json.dump(data,f,ensure_ascii=False,indent=2);f.write('\n');temp=Path(f.name)
     os.replace(temp,path)
 
-def load_config(path=None, resource_overrides=None):
+def load_config(path=None, resource_overrides=None, executor='local'):
     path=Path(path or ROOT/'handoff_config.json')
     if not path.exists():path=ROOT/'handoff_config.example.json'
     c=storage_defaults(json.loads(path.read_text()), ROOT);base=path.resolve().parent
@@ -59,7 +59,12 @@ def load_config(path=None, resource_overrides=None):
                     and str(policy.get('CLEAN_INTERMEDIATES_ON_SUCCESS','0'))=='1')
         c['remove_owned_raw_inputs']=bool(c['remove_owned_raw_inputs']) and model_only
         c['cleanup_shared_fasta']=False
-    c=acceleration.apply(resources.resolve(c,resource_overrides))
+    if executor=='condor':
+        from .condor import submission_config
+        c=submission_config(c,resource_overrides)
+    else:
+        c=resources.resolve(c,resource_overrides)
+    c=acceleration.apply(c)
     # Slurm array의 CPU 요청과 실제 sample 내부 예산은 항상 같다.
     if os.environ.get('SLURM_JOB_ID'):
         allocated = int(os.environ.get('SLURM_CPUS_PER_TASK', c['slurm']['cpus']))
@@ -344,6 +349,9 @@ def worker(c,row,executor='local'):
                 env.update(fixed_cpu)
                 env['MFM_REMOVE_OWNED_RAW_INPUTS'] = '1' if c['remove_owned_raw_inputs'] else '0'
                 env['MFM_CPU_BUDGET']=str(min(pool_total,int(env.get('MFM_CPU_BUDGET',pool_total))))
+                if executor=='condor':
+                    from .condor_runtime import enforce_environment
+                    env=enforce_environment(c,env)
                 from .stage_resources import longread_memory_plan
                 memory_plan=longread_memory_plan(row,c)
                 env.pop('MFM_LONGREAD_MEMORY_PLAN',None)
@@ -460,7 +468,7 @@ def main():
         s.add_argument('--config');s.add_argument('--effective-config');s.add_argument('--selection')
         s.add_argument('--target',choices=CLOUD_TARGETS,help='클라우드 분담 명단 전체 선택; --sample으로 대상 안의 샘플 선택 가능')
         s.add_argument('--lab',choices=['tgil','medai']);s.add_argument('--batch');s.add_argument('--sample',action='append')
-        s.add_argument('--executor',choices=['local','slurm'],default='local');s.add_argument('--task-index',type=int)
+        s.add_argument('--executor',choices=['local','slurm','condor'],default='local');s.add_argument('--task-index',type=int)
         s.add_argument('--resource-profile',choices=['auto','throughput','balanced','conservative'])
         s.add_argument('--local-jobs',type=int);s.add_argument('--sample-cpus',type=int)
         s.add_argument('--cpu-allocation-mode',choices=['dynamic','fixed_sample'])
@@ -486,7 +494,7 @@ def main():
     resource_overrides={name:getattr(a,name) for name in (
         'cpu_allocation_mode','resource_profile','local_jobs','sample_cpus','elastic_max_jobs','download_jobs',
         'slurm_concurrency','slurm_cpus','cpu_pool_limit')}
-    c=acceleration.apply(load_config(a.effective_config or a.config,resource_overrides),acceleration.overrides(a))
+    c=acceleration.apply(load_config(a.effective_config or a.config,resource_overrides,executor=a.executor),acceleration.overrides(a))
     if a.effective_config:
         stored=c.get('selection_target')
         if a.target and stored!=a.target:raise ValueError('저장된 실행과 --target이 다릅니다.')
@@ -497,6 +505,11 @@ def main():
         else:c.pop('selection_scope_samples',None)
     else:
         c.pop('selection_target',None);c.pop('selection_scope_samples',None)
+    if a.command=='doctor' and a.executor=='condor':
+        from .condor import options as condor_options
+        print(json.dumps({'config':c,'condor':condor_options(c),
+            'commands':{name:shutil.which(name) for name in ['condor_submit_dag','condor_q','condor_status']},
+            'next':'관리자와 동일 공유 마운트/잠금, VM당 전체CPU 슬롯1개, jj_mfm 환경 및 cgroup 정책을 확인하세요.'},ensure_ascii=False,indent=2));return 0
     if a.command=='doctor':
         from .local_queue import plan as queue_plan
         print(json.dumps({'config':c,'local_queue':queue_plan(c),'slurm_commands':{x:shutil.which(x) for x in ['sbatch','sinfo','scontrol']},
@@ -506,6 +519,8 @@ def main():
         a.selection=str((ROOT/c['default_selection']).resolve())
     rows=selection(a)
     if not a.effective_config:c=batch_config(c,rows)
+    if a.executor=='condor' and a.command not in {'dry-run','run','doctor'}:
+        raise ValueError('Condor는 run/dry-run/doctor로 제출합니다. worker/재개는 전용 DAG와 상태를 사용하세요.')
     if a.command=='import-state':
         from .state_import import import_states
         print(json.dumps(import_states(c,rows,a.from_dir,sys.modules[__name__]),ensure_ascii=False,indent=2));return 0
@@ -530,7 +545,13 @@ def main():
             from .local_queue import plan as queue_plan
             d['local_queue']=queue_plan(c)
         if a.executor=='slurm':d['slurm']=slurm.submit(c,ROOT,config_path,batch_path,len(rows),True)
+        if a.executor=='condor':
+            from .condor import plan as condor_plan
+            d['condor']=condor_plan(c,rows,ROOT)
         print(json.dumps(d,ensure_ascii=False,indent=2));return 0
+    if a.command=='run' and a.executor=='condor':
+        from .condor import submit as condor_submit
+        print(json.dumps(condor_submit(c,rows,ROOT),ensure_ascii=False,indent=2));return 0
     if a.command=='run' and a.executor=='local':
         from .local_queue import run
         return run(c,rows,sys.modules[__name__])
