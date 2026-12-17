@@ -341,7 +341,7 @@
     {
       "path": "SOURCE_MANIFEST.json",
       "size_bytes": 208462,
-      "sha256": "e6f3bc62bf115a2808cf3e802916855485201493e94b34a50c3b1cc129fac9b3"
+      "sha256": "aede0691fbf268efbe35e42be5ee02f62012d9e4c6027d19d36262d91929210a"
     },
     {
       "path": "TOOL_VERSIONS.tsv",
@@ -1000,8 +1000,8 @@
     },
     {
       "path": "handoff/condor.py",
-      "size_bytes": 10296,
-      "sha256": "35437249bb82fa4c05342a352fa742c8f72eaf1d44e9fa29a6faebda6132db09"
+      "size_bytes": 10344,
+      "sha256": "56bb53dbaa0288aeedf1c82b569109fd0e5e5e17a6cd73a3c93392ba20f83152"
     },
     {
       "path": "handoff/condor_runtime.py",
@@ -4065,8 +4065,8 @@
     },
     {
       "path": "tests/test_condor.py",
-      "size_bytes": 14211,
-      "sha256": "ca80b0d72db04086299257a4e04c2cac25a861a7c725bb3e10f666b4e1d733bd"
+      "size_bytes": 15424,
+      "sha256": "fd896c18f3231b1ea525740d66fe6b40f8f8e575dfd43819566d48ee5f46e21c"
     },
     {
       "path": "tests/test_cpu_actual_usage.py",

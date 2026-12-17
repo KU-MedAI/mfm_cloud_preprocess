@@ -133,6 +133,7 @@ def submit(config, rows, root):
         atomic_json(directory/'binding.json', binding)
         launch = directory/'launch.sh'
         launch.write_text('#!/usr/bin/env bash\nset -euo pipefail\n'
+            + 'cd '+shlex.quote(str(root))+'\n'
             + 'export PATH='+shlex.quote(str(Path(opts['python']).parent))+':/usr/bin:/bin\n'
             + 'export PYTHONPATH='+shlex.quote(str(root)+':'+str(root)+'/src:'+str(root)+'/vendor/MFM-DNARNAFM')+'\n'
             + 'export PYTHON_BIN='+shlex.quote(opts['python'])+'\n'

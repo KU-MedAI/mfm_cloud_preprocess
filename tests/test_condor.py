@@ -233,6 +233,24 @@ class CondorTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'다른 VM'):runtime.sample(c,row(),Mock())
             self.assertEqual(json.loads(owner.read_text())['host'],'other-host')
 
+    def test_launch_activates_environment_from_code_directory(self):
+        import sys
+        with tempfile.TemporaryDirectory() as raw:
+            root=Path(raw);code=root/'code';package=code/'handoff';package.mkdir(parents=True)
+            (package/'__init__.py').write_text('')
+            (package/'environment.sh').write_text('handoff_environment() { test -f handoff/environment.sh; }\n')
+            (package/'condor_runtime.py').write_text('import os,sys,json;print(json.dumps([os.getcwd(),sys.argv[1:]]))\n')
+            c=config(root);c['condor']['python']=sys.executable
+            with patch('handoff.condor.shutil.which',return_value='condor_submit_dag'),patch(
+                'handoff.condor.subprocess.run',return_value=subprocess.CompletedProcess([],0,'submitted to cluster 123.')):
+                condor.submit(c,[row()],code)
+            launch=root/'state/condor/launch.sh'
+            result=subprocess.run(['bash',str(launch),'prepare'],cwd=root,text=True,capture_output=True)
+            self.assertEqual(result.returncode,0,result.stderr)
+            where,args=json.loads(result.stdout)
+            self.assertEqual(where,str(code))
+            self.assertEqual(args[-1],'prepare')
+
     def test_unmodified_environment_outside_condor(self):
         env={'MFM_CPU_BUDGET':'16'}
         self.assertIs(runtime.enforce_environment({},env),env)
