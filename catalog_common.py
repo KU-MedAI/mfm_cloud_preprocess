@@ -17,7 +17,8 @@ def first_existing(directory: Path, patterns, **fmt) -> Path | None:
 
 def read_json(path: Path) -> dict:
     try:
-        return json.loads(path.read_text())
+        from tools.package_paths import json_at
+        return json_at(path)
     except Exception:
         return {}
 

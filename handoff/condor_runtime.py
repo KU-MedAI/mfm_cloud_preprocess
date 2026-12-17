@@ -62,6 +62,9 @@ def projected_shared_bytes(c,row):
 
 
 def admit(c,row):
+    if c.get('condor',{}).get('storage_mode')=='mondrian':
+        from .condor_space import admit as mondrian_admit
+        return mondrian_admit(c,row)
     opts=options(c);path=Path(opts['admission_root'])/'space_claims.json'
     sample=claim_key(c,row);need=projected_shared_bytes(c,row)
     with locked_json(path) as claims:
@@ -79,6 +82,9 @@ def claim_key(c,row):
 
 
 def release(c,row,result):
+    if c.get('condor',{}).get('storage_mode')=='mondrian':
+        from .condor_space import release as mondrian_release
+        return mondrian_release(c,row,result)
     with locked_json(Path(options(c)['admission_root'])/'space_claims.json') as claims:
         claims.pop(claim_key(c,row),None)
     # POST가 실패 코드를 성공으로 덮지 않도록 그대로 전달함.
@@ -144,6 +150,12 @@ def enforce_environment(c,env):
         if key in {'MFM_CPU_POOL_DIR','MFM_CPU_BUDGET','MFM_SAMPLE_CPU_BUDGET','MFM_RAM_LIMIT_BYTES',
                    'MFM_LOCAL_JOBS','MFM_CPU_ALLOCATION_MODE','MFM_RESOURCE_RESERVATIONS','MFM_SCRATCH_ROOT','MFM_SCRATCH_MIN_FREE_BYTES'}:
             env[key]=str(value)
+    if c.get('_mondrian_local_base'):
+        env.update(INPUT_ROOT=c['data_root'],OUTPUT_ROOT=c['output_root'],OUTPUT_ROOT_OVERRIDE='1',RUN_ID=c['run_id'],
+            PIPELINE_MANIFEST=str(Path(c['state_root'])/'sample_manifests'/c['_mondrian_sample']/'preprocess_manifest.tsv'))
+        for key in ('TMPDIR','TMP','TEMP','MFM_STAGE11_SCRATCH_ROOT','MFM_STAGE12_SCRATCH_ROOT',
+                    'MFM_MODEL_ONLY_CLEANUP','CLEAN_INTERMEDIATES_ON_SUCCESS','CLEAN_SHARED_ASSETS_ON_SUCCESS'):
+            env[key]=str(c['pipeline_env'][key])
     env['MFM_FIXED_SAMPLE_CPUS']=str(c['sample_cpus'])
     env['MFM_CPU_POOL_AUDIT']=str(Path(c['state_root'])/'stats/cpu_pool_usage'/
         ('condor_'+str(c['_condor_allocation']['cluster'])+'_'+str(c['_condor_allocation']['process'])+'.jsonl'))
@@ -171,6 +183,11 @@ def completed(c,row,api):
     receipt=matches(c,row,root)
     if receipt is None and not api.processing_complete(root,row['sample_id'],completion_mode(c,row)):
         return False
+    if receipt is None and c.get('condor',{}).get('storage_mode')=='mondrian':
+        from .condor_publish import validate_published
+        publication=validate_published(root)
+        if publication['run_id']!=c['run_id'] or publication['selection_fingerprint']!=c['selection_fingerprint']:
+            raise ValueError('다른 실행/선택 범위의 게시 완료본입니다. 시험과 본처리 경로를 분리하세요.')
     if not payload_matches(c,row,root):
         raise ValueError('완료본의 출력 정책이 다릅니다. 별도 output/state를 사용하세요.')
     record=Path(c['state_root'])/'samples'/(row['sample_id']+'.json')
@@ -185,7 +202,11 @@ def sample(c,row,api=None):
     if api is None:
         from . import cli as api
     opts=options(c)
-    if completed(c,row,api):return 0
+    if completed(c,row,api):
+        if c.get('condor',{}).get('storage_mode')=='mondrian':
+            from .condor_storage import reconcile_local
+            reconcile_local(c,row)
+        return 0
     job_path=os.environ.get('_CONDOR_JOB_AD');machine_path=os.environ.get('_CONDOR_MACHINE_AD')
     if not job_path or not machine_path:
         raise ValueError('Condor job/machine ad가 없습니다. sample 실행은 Condor가 시작해야 합니다.')
@@ -197,6 +218,8 @@ def sample(c,row,api=None):
         from .local_scratch import estimate
         from .sequence_mode import runtime_environment
         required=estimate(row,{**c.get('pipeline_env',{}),**runtime_environment(c,row)})['estimated_peak_bytes']
+        if c.get('condor',{}).get('storage_mode')=='mondrian':
+            required+=int(row.get('estimated_model_bytes') or 0)
         if free_bytes(opts['scratch_root']) < required+opts['scratch_min_free_bytes']:
             raise ValueError('실제 로컬 볼륨이 중간자료 예상량과 여유공간보다 작습니다. 더 큰 볼륨 또는 입력 정책 확인이 필요합니다.')
         host_file=directory/'owners'/(sample_id+'.json')
@@ -207,6 +230,9 @@ def sample(c,row,api=None):
         api.atomic_json(directory/'allocations'/(sample_id+'.json'),c['_condor_allocation'])
         allowed=sorted(os.sched_getaffinity(0))[:c['sample_cpus']]
         os.sched_setaffinity(0,allowed)
+        if c.get('condor',{}).get('storage_mode')=='mondrian':
+            from .condor_storage import run as mondrian_run
+            return mondrian_run(c,row,api)
         # 기존 공유 샘플잠금·완료/QC·NAS 영수증 검사는 worker에서 수행함.
         try:return api.worker(c,row,'condor')
         except BlockingIOError as exc:raise Deferred('공유 샘플 잠금이 사용 중입니다.') from exc
@@ -222,7 +248,12 @@ def main(argv=None):
     try:
         c,rows=load_bundle(args.bundle)
         from . import cli
-        if args.action=='prepare':cli.prepare(c,rows);return 0
+        if args.action=='prepare':
+            if c.get('condor',{}).get('storage_mode')=='mondrian':
+                from .condor_storage import prepare as mondrian_prepare
+                mondrian_prepare(c,rows,cli)
+            else:cli.prepare(c,rows)
+            return 0
         if args.action=='finish':
             result=cli.finish(c,rows)
             print(json.dumps(result,ensure_ascii=False,indent=2))

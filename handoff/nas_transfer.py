@@ -271,6 +271,9 @@ def commit(config, rows, receipt, remove_source=False):
                         shutil.rmtree(target)
                 record.update(status='archived',local_payload_removed=True,removed_at=time.time())
                 save(root/archive_receipt.RECEIPT,record)
+        if record.get('status')=='archived' and config.get('condor',{}).get('storage_mode')=='mondrian':
+            from .condor_space import archived
+            archived(config,row)
         info_path=Path(config['state_root'])/'samples'/(item['sample']+'.json')
         info=json.loads(info_path.read_text())
         info.update(archive_status=record['status'],artifact_location='nas',artifact_root=item['destination'])

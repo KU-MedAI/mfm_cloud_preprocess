@@ -48,7 +48,8 @@ def plan(c,rows,root):
       'data_root':c['data_root'],'download_state_root':c['state_root'],'resource_count':len(unique),
       'bundled_resources':sum('bundled_path' in r for r in unique.values()),
       'asset_restore_resources':sum(r.get('asset_restore_required',False) for r in unique.values()),
-      'estimated_download_bytes':sum(int(r.get('size_bytes') or 0) for r in unique.values() if 'bundled_path' not in r),
+      'estimated_download_bytes':sum(int(r.get('size_bytes') or 0) for r in unique.values() if 'bundled_path' not in r and r.get('action') != 'generate_index'),
+      'planned_index_generations':sum(r.get('action') == 'generate_index' for r in unique.values()),
       'unknown_size_files':sum(not r.get('size_bytes') for r in unique.values() if 'bundled_path' not in r),
       'model_target_applied':False,'raw_inputs_removed':False,
       'first_sample_resources':sample_downloads(c,rows[0],sample_resources(root,rows[0]))}
@@ -122,6 +123,9 @@ def worker(c,row,root):
                 resources=sample_downloads(c,row,sample_resources(root,row))
                 for r in sorted(resources,key=lambda r:r['kind'] in INDEX_KINDS):
                     item=dict(r)
+                    if r.get('action') == 'generate_index':
+                        item.update(local_path=str(safe_path(c['data_root'],r['path'])),status='generate_on_preprocess',error='전처리에서 기존 인덱스 검증 또는 로컬 생성')
+                        info['missing_indexes'].append(item);info['files'].append(item);atomic_json(record,info);continue
                     bundled=bundled_assets.get(c,root,r['path']) if r.get('shared') else None
                     if bundled is not None:
                         item.update(local_path=str(bundled),status='bundled',actual_bytes=bundled.stat().st_size)
@@ -155,6 +159,7 @@ def finish(c,rows):
       'verified_local_bytes':sum(r['actual_bytes'] for r in unique.values() if r['status']=='verified'),
       'bundled_bytes_reused':sum(r['actual_bytes'] for r in unique.values() if r['status']=='bundled'),
       'missing_index_count':len(warnings),'model_target_applied':False,'raw_inputs_removed':False,'records':records}
+    result['planned_index_generations']=sum(r['status']=='generate_on_preprocess' for r in warnings)
     state.mkdir(parents=True,exist_ok=True)
     atomic_json(state/'download_summary.json',result)
     failed={r['sample'] for r in records if r['status'] not in DONE}
