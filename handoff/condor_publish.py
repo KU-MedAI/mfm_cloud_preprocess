@@ -117,15 +117,18 @@ def publish(c,row,source,destination):
         else:atomic_json(owner,{**identity,'source_root':str(source),'staging_root':str(stage)})
         stage.mkdir(parents=True,exist_ok=True)
         inventory=directory/(sample+'.files.jsonl');tmp=inventory.with_suffix('.tmp')
-        written=0;count=0;updated=0
+        written=0;count=0;updated=0;space_checked_at=0;space_checked_bytes=0
         condor_space.update(c,row,phase='publishing',written_bytes=0,root=stage)
         with tmp.open('w') as entries:
             for path,relative in _files(source):
                 before=path.stat();target=stage/relative
                 if target.resolve()!=target:raise ValueError('공유 복사 대상에 symlink가 있습니다.')
                 target.parent.mkdir(parents=True,exist_ok=True)
-                if free_bytes(output)<c['condor'].get('shared_min_free_bytes',500_000_000_000)+before.st_size:
-                    raise Deferred('공유 게시 중 보호 여유 부족: 로컬 완료본을 보존합니다.')
+                # Zarr 파일마다 원격 statvfs RPC를 반복하지 않고 바이트/시간 경계에서 확인함.
+                if time.monotonic()-space_checked_at>=5 or written+before.st_size-space_checked_bytes>=32*(1<<20):
+                    if free_bytes(output)<c['condor'].get('shared_min_free_bytes',500_000_000_000)+max(before.st_size,32*(1<<20)):
+                        raise Deferred('공유 게시 중 보호 여유 부족: 로컬 완료본을 보존합니다.')
+                    space_checked_at=time.monotonic();space_checked_bytes=written
                 checksum=hashlib.sha256();partial=target.with_name(target.name+'.mondrian-copying')
                 if partial.is_symlink():raise ValueError('게시 부분파일 symlink 거부')
                 with path.open('rb') as src,partial.open('wb') as dst:

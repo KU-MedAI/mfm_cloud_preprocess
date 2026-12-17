@@ -341,7 +341,7 @@
     {
       "path": "SOURCE_MANIFEST.json",
       "size_bytes": 210706,
-      "sha256": "a5993f63850c75dd58cdaffadf0b3c2ed87719f4b9f37a4409f863b95fd8bf54"
+      "sha256": "447eddeb7e81869bffd609ce4d217cc35f42f54dc53b2fbc4ddf04f6b95d676f"
     },
     {
       "path": "TOOL_VERSIONS.tsv",
@@ -1015,8 +1015,8 @@
     },
     {
       "path": "handoff/condor_publish.py",
-      "size_bytes": 11180,
-      "sha256": "318c9433274aaa04167923f30546c61bac45a3d00a9354131a91aaa578f6d78e"
+      "size_bytes": 11561,
+      "sha256": "10f96d544f7b627ea8c99fd7f79c24d637ab43be2b090c03cd4c11ac2dcd7f7d"
     },
     {
       "path": "handoff/condor_runtime.py",
@@ -1030,8 +1030,8 @@
     },
     {
       "path": "handoff/condor_storage.py",
-      "size_bytes": 14340,
-      "sha256": "a533b10afe69e12d56d9c288add975f53e48e1bfd5a100065158735402dc2eff"
+      "size_bytes": 14727,
+      "sha256": "a305d2e4d7acb8179560aee30f68c218812d6e04820c5abd6fc8bef7c0ff5bde"
     },
     {
       "path": "handoff/download_budget.py",

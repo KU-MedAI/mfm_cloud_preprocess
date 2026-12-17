@@ -251,7 +251,12 @@ def reconcile_local(c,row):
     from .cli import sample_root
     from .archive_receipt import matches
     from .condor_publish import validate_published
-    with vm_slot(c['condor']['scratch_root']):
+    sample_lock=Path(c['state_root'])/'samples'/(row['sample_id']+'.lock')
+    sample_lock.parent.mkdir(parents=True,exist_ok=True)
+    with vm_slot(c['condor']['scratch_root']),sample_lock.open('a') as lock:
+        from .condor_runtime import Deferred
+        try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError as exc:raise Deferred('로컬 회수 재개 중 중앙 샘플 잠금 사용 중') from exc
         check_owner(c,row,base)
         root=sample_root(c,row)
         if matches(c,row,root) is None:validate_published(root,files=True)
