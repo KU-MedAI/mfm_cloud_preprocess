@@ -14,6 +14,32 @@ def digest(path):
     return value.hexdigest()
 
 
+def nas_location_verified(root,publication_path):
+    """기존 NAS 수신기의 완료 영수증과 파일목록으로 두 번째 이동을 증명함."""
+    root=Path(root).absolute()
+    area=next((p for p in root.parents if p.name=='final_pileup'),None)
+    if area is None:return False
+    records=area/'_transfer_records'
+    if not records.is_dir():return False
+    publication_sha=digest(publication_path)
+    for path in records.glob('*/'+root.name+'.verified.json'):
+        if path.is_symlink():continue
+        proof=json.loads(path.read_text())
+        if (proof.get('sample')!=root.name or proof.get('destination')!=str(root)
+                or proof.get('batch_id')!=path.parent.name or proof.get('verification')!='sha256_all_files'):
+            continue
+        inventory=path.parent/(root.name+'.files.jsonl')
+        if inventory.is_symlink() or not inventory.is_file() or digest(inventory)!=proof.get('inventory_sha256'):
+            raise ValueError('NAS 수신 파일목록이 성공 영수증과 다릅니다.')
+        with inventory.open() as stream:
+            count=total=0;found=False
+            for line in stream:
+                item=json.loads(line);count+=1;total+=item['size']
+                if item['path']==NAME:found=item['sha256']==publication_sha
+        if found and count==proof.get('file_count') and total==proof.get('total_bytes'):return True
+    return False
+
+
 def receipt(root):
     root=Path(root).absolute();path=root/NAME
     if not path.exists():return None
@@ -21,9 +47,11 @@ def receipt(root):
     value=json.loads(path.read_text())
     source=Path(value.get('source_root',''))
     if (value.get('schema')!=SCHEMA or value.get('status')!='ready' or value.get('sample')!=root.name
-            or value.get('published_root')!=str(root) or not source.is_absolute() or source==Path('/')
+            or not Path(value.get('published_root','')).is_absolute() or not source.is_absolute() or source==Path('/')
             or source.name!=root.name or not isinstance(value.get('evidence_hashes'),dict)):
         raise ValueError('게시 영수증의 경로/샘플/상태 불일치')
+    if value['published_root']!=str(root) and not nas_location_verified(root,path):
+        raise ValueError('공유 게시 경로와 다르며 검증된 NAS 수신 위치도 아닙니다.')
     for relative,expected in value['evidence_hashes'].items():
         p=Path(relative)
         if p.is_absolute() or '..' in p.parts or p.parts[0] not in {'qc','metadata','compact'}:

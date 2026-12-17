@@ -253,6 +253,13 @@ class MondrianTests(unittest.TestCase):
         self.assertEqual(env['OUTPUT_ROOT'],local['output_root'])
         self.assertTrue(env['PIPELINE_MANIFEST'].startswith(local['state_root']))
 
+    def test_unverified_package_move_does_not_claim_training_eligibility(self):
+        fixture(self.source());pub.publish(self.c,self.row,self.source(),self.target())
+        unknown=self.base/'unknown/final_pileup/short_read_pileup/wgs_only/P/S1'
+        unknown.parent.mkdir(parents=True);shutil.copytree(self.target(),unknown)
+        from tools.package_paths import receipt
+        with self.assertRaises(ValueError):receipt(unknown)
+
     def successful_run(self):
         def worker(c,r,executor):
             self.assertEqual(executor,'condor')
@@ -278,6 +285,11 @@ class MondrianTests(unittest.TestCase):
         reply=dict(batch_id=batch['batch_id'],token=batch['token'],sample='S1',destination=item['destination'],
             inventory_sha256=item['inventory_sha256'],file_count=item['file_count'],total_bytes=item['total_bytes'],verification='sha256_all_files')
         done=nas.commit(self.c,[self.row],reply,remove_source=True)
+        records=self.base/'nas/final_pileup/_transfer_records'/batch['batch_id']
+        records.mkdir(parents=True)
+        shutil.copy2(item['inventory_path'],records/'S1.files.jsonl')
+        save(records/'S1.verified.json',reply)
+        self.assertTrue(nas.catalog_snapshot(dst,'P')['training_eligible'])
         self.assertEqual(done['status'],'archived');self.assertFalse((self.target()/'compact').exists())
         self.assertTrue((dst/'compact').is_dir())
         ledger=json.loads(space._path(self.c).read_text())

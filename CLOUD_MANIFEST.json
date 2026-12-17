@@ -341,7 +341,7 @@
     {
       "path": "SOURCE_MANIFEST.json",
       "size_bytes": 210706,
-      "sha256": "447eddeb7e81869bffd609ce4d217cc35f42f54dc53b2fbc4ddf04f6b95d676f"
+      "sha256": "6736993d9fa343824229ce243ac323b061e22c216aaf6c280497ffe6f32b53eb"
     },
     {
       "path": "TOOL_VERSIONS.tsv",
@@ -4475,8 +4475,8 @@
     },
     {
       "path": "tests/test_mondrian.py",
-      "size_bytes": 18314,
-      "sha256": "d4a20bb1daa580b634c93a32953ccf40e3a2d2f51dcb68c107861185cf33cafa"
+      "size_bytes": 19064,
+      "sha256": "f6cc2a1cc2873f0d45d6f35cf107b20157b2993c9635942171bda7c39ca6a196"
     },
     {
       "path": "tests/test_nas_transfer.py",
@@ -5135,8 +5135,8 @@
     },
     {
       "path": "tools/package_paths.py",
-      "size_bytes": 2730,
-      "sha256": "32fd77bd969417fe6889d8fe48a670cfaf4a7018adf854b16eb88067051312fc"
+      "size_bytes": 4345,
+      "sha256": "372950ad4f46d72afacf8413b6451fa1080f62f0341f25a6c4142c4ef81706b3"
     },
     {
       "path": "tools/perf_bigmem.env",
