@@ -381,8 +381,8 @@
     },
     {
       "path": "condor/몬드리안_사용법.md",
-      "size_bytes": 13482,
-      "source_sha256": "dbf4078d10a9dfeec30189b579ac1bddbebe2b0a2248cdf503a846c68eeaf961"
+      "size_bytes": 13803,
+      "source_sha256": "50be197ab0ab414e50f8bd5a7ee70cb3e688f5340b4853f08f6c43e91b1d2141"
     },
     {
       "path": "condor/사용법.md",
@@ -396,8 +396,8 @@
     },
     {
       "path": "docs/NAS_수동이관.md",
-      "size_bytes": 8634,
-      "source_sha256": "484b93fa3db195d84d668157a37628bcfdfe7f6dea0e441aa82f7eebeee60931"
+      "size_bytes": 9242,
+      "source_sha256": "e72ea745b9c72ffc5acf087040dcead59c41ae48962e3348c78ad5ebf7ad1927"
     },
     {
       "path": "docs/QC_근거와_보수성.md",
@@ -871,8 +871,8 @@
     },
     {
       "path": "handoff/nas_transfer.py",
-      "size_bytes": 16219,
-      "source_sha256": "56ba03c42db7511a1e93523599e381a7a99347917453c754819a3e0e37860928"
+      "size_bytes": 16635,
+      "source_sha256": "c2299a3ed8b669d8351ac02734c7740c9a1778b6f770835c263f15f67c8bce56"
     },
     {
       "path": "handoff/nas_verification.py",
@@ -3751,8 +3751,8 @@
     },
     {
       "path": "tests/test_copy_mode.py",
-      "size_bytes": 6160,
-      "source_sha256": "5b628e9b57f069541c517e884867df617dd1064c3964970759cb0646cad24caa"
+      "size_bytes": 6871,
+      "source_sha256": "f5a08eafac810da168ab77e14c513719465452305b82dd5ac1462f456ae5b172"
     },
     {
       "path": "tests/test_cpu_actual_usage.py",

@@ -341,7 +341,7 @@
     {
       "path": "SOURCE_MANIFEST.json",
       "size_bytes": 212084,
-      "sha256": "e7625599a1c8373628c565e38b17075d6b9952140a344b54c203d83a0bcff444"
+      "sha256": "43995a01060df9e6f628e8d82eea1e59ae498a7f928fb391917adc13c94be97b"
     },
     {
       "path": "TOOL_VERSIONS.tsv",
@@ -410,8 +410,8 @@
     },
     {
       "path": "condor/몬드리안_사용법.md",
-      "size_bytes": 13482,
-      "sha256": "dbf4078d10a9dfeec30189b579ac1bddbebe2b0a2248cdf503a846c68eeaf961"
+      "size_bytes": 13803,
+      "sha256": "50be197ab0ab414e50f8bd5a7ee70cb3e688f5340b4853f08f6c43e91b1d2141"
     },
     {
       "path": "condor/사용법.md",
@@ -470,8 +470,8 @@
     },
     {
       "path": "docs/NAS_수동이관.md",
-      "size_bytes": 8921,
-      "sha256": "059676b96beb1c788b564cf78e71fcc2ea91ad6300f5e7b1e9473de1ec683449"
+      "size_bytes": 9242,
+      "sha256": "e72ea745b9c72ffc5acf087040dcead59c41ae48962e3348c78ad5ebf7ad1927"
     },
     {
       "path": "docs/QC_근거와_보수성.md",
@@ -1130,8 +1130,8 @@
     },
     {
       "path": "handoff/nas_transfer.py",
-      "size_bytes": 16219,
-      "sha256": "56ba03c42db7511a1e93523599e381a7a99347917453c754819a3e0e37860928"
+      "size_bytes": 16635,
+      "sha256": "c2299a3ed8b669d8351ac02734c7740c9a1778b6f770835c263f15f67c8bce56"
     },
     {
       "path": "handoff/nas_verification.py",
@@ -4115,8 +4115,8 @@
     },
     {
       "path": "tests/test_copy_mode.py",
-      "size_bytes": 6160,
-      "sha256": "5b628e9b57f069541c517e884867df617dd1064c3964970759cb0646cad24caa"
+      "size_bytes": 6871,
+      "sha256": "f5a08eafac810da168ab77e14c513719465452305b82dd5ac1462f456ae5b172"
     },
     {
       "path": "tests/test_cpu_actual_usage.py",
@@ -5085,8 +5085,8 @@
     },
     {
       "path": "to_tgil/code/07_NAS이관/handoff/nas_transfer.py",
-      "size_bytes": 16219,
-      "sha256": "56ba03c42db7511a1e93523599e381a7a99347917453c754819a3e0e37860928"
+      "size_bytes": 16635,
+      "sha256": "c2299a3ed8b669d8351ac02734c7740c9a1778b6f770835c263f15f67c8bce56"
     },
     {
       "path": "to_tgil/code/07_NAS이관/handoff/nas_verification.py",
@@ -5111,7 +5111,7 @@
     {
       "path": "to_tgil/파일목록.csv",
       "size_bytes": 35828,
-      "sha256": "d9a4716e91dc2c5c91996bddbf9a241710055cb960608333d37d79acb1364a8a"
+      "sha256": "9c94177f558b17e2c1705f6d3ee6c9136a3af88db69b81936a1108bdaf62ec87"
     },
     {
       "path": "tools/__init__.py",

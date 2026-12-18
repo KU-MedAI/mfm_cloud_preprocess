@@ -73,14 +73,16 @@ def catalog_snapshot(root, project):
     return module.scan_sample(root, project, {}, {})
 
 
-def inventories(root, output):
+def inventories(root, output, verification='sha256_all_files'):
     count = total = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(output.name + '.tmp')
     with temporary.open('w') as stream:
         for path, relative in files(root):
             before = path.stat()
-            sha = archive_receipt.digest(path)
+            # 복사확인 모드는 본문을 준비 단계에서도 다시 읽지 않는다.
+            body = PurePosixPath(relative).parts[0] in PAYLOADS
+            sha = None if verification=='rsync_copy_v1' and body else archive_receipt.digest(path)
             after = path.stat()
             if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
                     after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
@@ -191,7 +193,9 @@ def prepare(config, rows, destination_root, batch_size=10, allow_partial=False, 
                         mode=completion_mode(config,row),relative_destination=relative,
                         model_bytes=json.loads((Path(config['state_root'])/'samples'/(sample+'.json')).read_text())['model_bytes'],
                         catalog_snapshot=catalog_snapshot(root,row['project_id']))
-            item.update(inventories(root,path.parent/(sample+'.files.jsonl')))
+            if value['verification']=='rsync_copy_v1':
+                item.update(inventories(root,path.parent/(sample+'.files.jsonl'),verification='rsync_copy_v1'))
+            else:item.update(inventories(root,path.parent/(sample+'.files.jsonl')))
             if locked(config['state_root'],sample):
                 raise ValueError('목록 생성 중 샘플이 실행됨')
             item['retained_hashes'] = {name:archive_receipt.digest(root/name)

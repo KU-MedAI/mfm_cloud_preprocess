@@ -107,3 +107,13 @@ class CopyModeTests(unittest.TestCase):
         self.assertEqual(archive_receipt.read(self.sample('S1'))['status'],'nas_copied')
         transfer.commit(self.config,self.rows,self.receipt(b),True)
         self.assertEqual(archive_receipt.read(self.sample('S1'))['status'],'archived')
+
+    def test_copy_prepare_does_not_read_payload_for_SHA(self):
+        original=archive_receipt.digest
+        def no_payload(p):
+            if '/compact/' in str(p) or '/rna_personal/' in str(p):raise AssertionError('준비 중 본문 SHA')
+            return original(p)
+        with patch.object(archive_receipt,'digest',side_effect=no_payload):b=self.batch()
+        entries=[json.loads(line) for line in Path(b['samples'][0]['inventory_path']).read_text().splitlines()]
+        self.assertTrue(all(x['sha256'] is None for x in entries if x['path'].startswith(('compact/','rna_personal/'))))
+        self.assertTrue(all(len(x['sha256'])==64 for x in entries if x['path'].startswith(('qc/','metadata/'))))
