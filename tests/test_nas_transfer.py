@@ -30,6 +30,7 @@ class NasTransferTests(unittest.TestCase):
         (self.state/'samples').mkdir(parents=True)
         self.config=dict(state_root=str(self.state),output_root=str(self.output),data_root=str(self.base/'raw'),
             run_id='test',selection_fingerprint='a'*64,model_target_bytes=10**12,cleanup_shared_fasta=False,
+            nas_verification='sha256_all_files',
             cpu_pool_limit=4,memory_limit_bytes=10**12,sample_cpus=2,local_jobs=2,download_jobs=1,
             pipeline_env={'MFM_SHORT_READ_OUTPUT_MODE':'pileup_feature','MFM_RNA_OUTPUT_MODE':'full',
                           'WINDOW_STORAGE_POLICY':'annotated_acgtn_v1','CLEAN_INTERMEDIATES_ON_SUCCESS':'1'})

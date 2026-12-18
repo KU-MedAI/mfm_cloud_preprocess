@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pysam
 
-from .haplotag_resources import reserve_tail
+from .haplotag_resources import reserve_tail, chromosome_plan
 
 
 TAG_HEADER = b"#readname\thaplotype\tphaseset\tchromosome\n"
@@ -29,26 +29,31 @@ TAG_HEADER = b"#readname\thaplotype\tphaseset\tchromosome\n"
 class ChromosomeBudget:
     """공유 CPU 풀의 동일 임대를 잠금 아래 증액·반환한다."""
 
-    def __init__(self, cpus: int, count: int):
+    def __init__(self, cpus: int, count: int, maximum: int | None = None,
+                 memory_capacity: int | None = None):
         value = os.environ.get("MFM_CPU_POOL_LEASE_FILE")
         self.path = Path(value) if value else None
         self.remaining = count
         self.initial = cpus
+        self.maximum = maximum
+        self.memory_capacity = memory_capacity
+        self.active_memory = self.peak_memory = 0
         self.active = self.peak = 0
         self.lock = threading.Lock()
         self.memory_slots = None
-        from .low_memory import enabled,chromosome_jobs
-        if enabled():
-            if self.path:
-                memory_bytes=json.loads(self.path.read_text())['memory_bytes']
-            else:
-                from .memory_policy import memory_limit,GIB
-                memory_bytes=memory_limit()*9//10-4*GIB
-            self.memory_slots=chromosome_jobs(cpus,memory_bytes)
+        if Path(__file__).with_name('low_memory.py').is_file():
+            from .low_memory import enabled,chromosome_jobs
+            if enabled():
+                if self.path:
+                    memory_bytes=json.loads(self.path.read_text())['memory_bytes']
+                else:
+                    from .memory_policy import memory_limit,GIB
+                    memory_bytes=memory_limit()*9//10-4*GIB
+                self.memory_slots=chromosome_jobs(cpus,memory_bytes)
 
     def capacity(self, grow: bool) -> int:
         if self.path is None:
-            return min(self.initial, max(1, self.remaining), self.memory_slots or self.initial)
+            return min(self.initial, max(1, self.remaining), self.maximum or self.initial, self.memory_slots or self.initial)
         root = self.path.parent.parent
         with (root / "pool.lock").open("a+") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
@@ -67,6 +72,8 @@ class ChromosomeBudget:
                             pass
                 free_for_us = max(0, int(row["total_cpus"]) - other)
                 capacity = max(capacity, min(self.remaining, free_for_us))
+            if self.maximum is not None:
+                capacity = min(capacity, self.maximum)
             if self.memory_slots is not None:
                 capacity=min(capacity,self.memory_slots)
             row["cpus"] = capacity
@@ -76,18 +83,24 @@ class ChromosomeBudget:
             os.replace(candidate, self.path)
             return capacity
 
-    def acquire(self):
+    def acquire(self, memory_bytes=0):
+        if memory_bytes < 0 or (self.memory_capacity is not None and memory_bytes > self.memory_capacity):
+            raise MemoryError('염색체 예상 RAM이 샘플 내부 계산 예산을 초과함')
         while True:
             with self.lock:
-                if self.active < self.capacity(grow=True):
+                fits = self.memory_capacity is None or self.active_memory + memory_bytes <= self.memory_capacity
+                if fits and self.active < self.capacity(grow=True):
                     self.active += 1
                     self.peak = max(self.peak, self.active)
+                    self.active_memory += memory_bytes
+                    self.peak_memory = max(self.peak_memory, self.active_memory)
                     return
             time.sleep(0.1)
 
-    def release(self):
+    def release(self, memory_bytes=0):
         with self.lock:
             self.active -= 1
+            self.active_memory -= memory_bytes
             self.remaining -= 1
             self.capacity(grow=False)
 
@@ -111,15 +124,21 @@ def run_parallel(config, sample: str, alignment: Path, tag_vcf: Path,
             populated = set(source.references)
         contigs = [c for c in source.references if c in populated and c in vcf_contigs]
         source_header = source.header.to_dict()
-    jobs = min(cpus, max(1, len(contigs)))
-    budget = ChromosomeBudget(cpus, len(contigs))
-    if budget.memory_slots is not None:
-        jobs=min(jobs,budget.memory_slots)
+    counts = {s.contig: s.total for s in statistics if s.contig in contigs}
+    if alignment.suffix.lower() == '.cram' or any(counts.get(c, 0) < 1 for c in contigs):
+        counts = None
+    resources = chromosome_plan(cpus, len(contigs), counts)
+    jobs = resources['jobs']
+    budget = ChromosomeBudget(cpus, len(contigs), resources['max_jobs'],
+                              resources.get('memory_capacity_bytes'))
+    if budget.memory_slots is not None:jobs=min(jobs,budget.memory_slots)
     report = {"schema": "mfm_parallel_haplotag_v1", "sample": sample,
               "input_alignment": str(alignment), "cpus": cpus, "jobs": jobs,
               "contigs": contigs, "status": "running", "started": time.time(),
               "tag_supplementary": config.tag_supplementary,
+              "resource_plan": resources,
               "ignore_read_groups": contract["ignore_read_groups"]}
+    print('[HAPLOTAG-PLAN] ' + json.dumps(resources, ensure_ascii=False), flush=True)
 
     def save() -> None:
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
@@ -127,11 +146,12 @@ def run_parallel(config, sample: str, alignment: Path, tag_vcf: Path,
     save()
 
     def shard(item):
-        budget.acquire()
+        cost = resources.get('chromosome_memory_bytes', {}).get(item[1], 0)
+        budget.acquire(cost)
         try:
             return run_shard(item)
         finally:
-            budget.release()
+            budget.release(cost)
 
     def run_shard(item):
         i, chrom = item
@@ -159,8 +179,8 @@ def run_parallel(config, sample: str, alignment: Path, tag_vcf: Path,
     try:
         # 공유 임대가 있는 경우 여유 코어가 생기면 미실행 염색체를 즉시 추가한다.
         max_workers = max(1, len(contigs)) if budget.path else jobs
-        if budget.memory_slots is not None:
-            max_workers=min(max_workers,budget.memory_slots)
+        if resources['max_jobs'] is not None:
+            max_workers = min(max_workers, resources['max_jobs'])
         with ThreadPoolExecutor(max_workers=max_workers) as pool:
             shards = list(pool.map(shard, enumerate(contigs)))
         reserve_tail(config, sample, "combine_and_tags")
@@ -194,6 +214,7 @@ def run_parallel(config, sample: str, alignment: Path, tag_vcf: Path,
         os.replace(candidate_tags, taglist)
         os.replace(candidate, output_bam)
         report.update(status="success", finished=time.time(), peak_concurrent=budget.peak,
+                      peak_estimated_worker_memory_bytes=budget.peak_memory,
                       output_bam=str(output_bam), taglist=str(taglist))
         save()
         return report

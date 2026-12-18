@@ -27,7 +27,10 @@
     "MFM_EXTERNAL_CLEANUP_UNOWNED": "0",
     "MFM_SCRATCH_ROOT": "",
     "MFM_SCRATCH_MIN_FREE_BYTES": "500000000000",
-    "MFM_RESOURCE_RESERVATIONS": "0"
+    "MFM_RESOURCE_RESERVATIONS": "0",
+    "MFM_HAPLOTAG_MAX_JOBS": "auto",
+    "MFM_HAPLOTAG_MEMORY_PER_RECORD_BYTES": "320",
+    "MFM_HAPLOTAG_WORKER_MEMORY_BYTES": "34359738368"
   },
   "slurm": {
     "partition": "",
@@ -41,7 +44,7 @@
   },
   "bundled_assets_root": null,
   "download_jobs": "auto",
-  "memory_limit_bytes": 1650000000000,
+  "memory_limit_bytes": 128000000000,
   "cpu_pool_limit": 32,
   "acceleration": {
     "mode": "cpu",
@@ -55,7 +58,7 @@
   "run_id": "mondrian_wgs_pileup",
   "condor": {
     "cpus": 32,
-    "memory_mib": 229376,
+    "memory_mib": 120000,
     "disk_mib": 819200,
     "max_jobs": 9,
     "retries": 0,
@@ -71,7 +74,12 @@
     "paths_configured": false,
     "shared_root": null,
     "completed_high_bytes": 1000000000000,
-    "completed_low_bytes": 500000000000
+    "completed_low_bytes": 500000000000,
+    "pipeline_cpus_by_read_type": {
+      "short_read": 24,
+      "long_read": 26
+    }
   },
-  "output_layout": "run_root"
+  "output_layout": "run_root",
+  "nas_verification": "rsync_copy_v1"
 }

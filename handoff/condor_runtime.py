@@ -102,7 +102,7 @@ def read_ad(path):
     return result
 
 
-def allocated_config(c,job_ad,machine_ad,affinity=None,memory_bytes=None,quota=None,local_root=None):
+def allocated_config(c,job_ad,machine_ad,affinity=None,memory_bytes=None,quota=None,local_root=None,row=None):
     opts=options(c)
     cpus=min(positive(job_ad.get('RequestCpus'),'RequestCpus'),
              positive(machine_ad.get('Cpus'),'Machine.Cpus'),opts['cpus'])
@@ -118,12 +118,17 @@ def allocated_config(c,job_ad,machine_ad,affinity=None,memory_bytes=None,quota=N
     if opts.get('controller_host')==socket.gethostname():
         cpus=max(1,cpus-2)
         memory=max(0,memory-8*1024**3)
+    slot_cpus=cpus
+    if row is not None:
+        cpus=min(cpus,opts.get('pipeline_cpus_by_read_type',{}).get(row.get('read_type'),cpus))
     budget=int(memory*0.9)
+    # 몬드리안은 memory_policy의90%여유를 적용할 원래 할당량을 전달한다.
+    memory_limit=memory if opts.get('storage_mode')=='mondrian' else budget
     if cpus < 1 or budget < 4*1024**3:
         raise ValueError('실제 Condor CPU/RAM 배정이 전처리 최소 요구량보다 작습니다.')
     updated=copy.deepcopy(c)
     updated.update(local_jobs=1,elastic_max_jobs=1,sample_cpus=cpus,cpu_pool_limit=cpus,
-                   effective_cpu_budget=cpus,memory_limit_bytes=budget,cpu_allocation_mode='fixed_sample')
+                   effective_cpu_budget=cpus,memory_limit_bytes=memory_limit,cpu_allocation_mode='fixed_sample')
     updated['resource_resolution']=dict(executor='condor',elastic_enabled=False,
                                          effective_total_cpu_budget=cpus)
     root=Path(local_root or opts['scratch_root'])
@@ -132,11 +137,11 @@ def allocated_config(c,job_ad,machine_ad,affinity=None,memory_bytes=None,quota=N
     pool=root/'condor_pools'/job_id
     env=updated.setdefault('pipeline_env',{})
     env.update(MFM_CPU_POOL_DIR=str(pool),MFM_CPU_BUDGET=str(cpus),MFM_SAMPLE_CPU_BUDGET=str(cpus),
-               MFM_RAM_LIMIT_BYTES=str(budget),MFM_LOCAL_JOBS='1',MFM_CPU_ALLOCATION_MODE='fixed_sample',
+               MFM_RAM_LIMIT_BYTES=str(memory_limit),MFM_LOCAL_JOBS='1',MFM_CPU_ALLOCATION_MODE='fixed_sample',
                MFM_RESOURCE_RESERVATIONS='0',MFM_SCRATCH_ROOT=str(root/'scratch'),
                MFM_SCRATCH_MIN_FREE_BYTES=str(opts['scratch_min_free_bytes']))
     updated['_condor_allocation']=dict(host=socket.gethostname(),cluster=job_ad.get('ClusterId'),
-        process=job_ad.get('ProcId'),allocated_cpus=cpus,requested_memory_bytes=memory,
+        process=job_ad.get('ProcId'),allocated_cpus=cpus,slot_allocated_cpus=slot_cpus,requested_memory_bytes=memory,
         memory_budget_bytes=budget,pool_dir=str(pool),pid=os.getpid())
     updated['_worker_resource_policy']=dict(executor='condor',**updated['_condor_allocation'])
     return updated
@@ -210,7 +215,7 @@ def sample(c,row,api=None):
     job_path=os.environ.get('_CONDOR_JOB_AD');machine_path=os.environ.get('_CONDOR_MACHINE_AD')
     if not job_path or not machine_path:
         raise ValueError('Condor job/machine ad가 없습니다. sample 실행은 Condor가 시작해야 합니다.')
-    c=allocated_config(c,read_ad(job_path),read_ad(machine_path))
+    c=allocated_config(c,read_ad(job_path),read_ad(machine_path),row=row)
     sample_id=row['sample_id'];directory=Path(c['state_root'])/'condor'
     if min(free_bytes(c['data_root']),free_bytes(c['output_root'])) < max(opts['shared_min_free_bytes'],int(c.get('min_output_free_bytes',0))):
         raise Deferred('실행 직전 공유공간이 보호 임계값보다 작습니다.')
