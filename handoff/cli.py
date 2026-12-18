@@ -163,7 +163,7 @@ def prepare(c,rows):
     if binding.exists() and binding.read_text().strip()!=c['selection_fingerprint']:raise ValueError('기존 배치와 선택 샘플이 다릅니다. 별도 state_root를 사용하세요.')
     binding.write_text(c['selection_fingerprint']+'\n')
     lease_dir=data/'references';lease_dir.mkdir(exist_ok=True)
-    with (lease_dir/'active_samples.lock').open('a') as lease:
+    with (lease_dir/'active_samples.lock').open('a+') as lease:
         fcntl.flock(lease,fcntl.LOCK_SH)
         from .references import needs_hgsvc_reference
         refs=prepare_refs(c,ROOT,any(rna_required(c,r) for r in rows),any(r['platform']=='illumina' for r in rows),
@@ -269,7 +269,7 @@ def worker(c,row,executor='local'):
         lease_root=Path(c['data_root'])/'references';lease_root.mkdir(parents=True,exist_ok=True)
         from integrate_wgs_rna.gpu_compare_resources import sample_slot
         from integrate_wgs_rna.sample_cpu import sample_slot as cpu_sample_slot
-        with (lease_root/'active_samples.lock').open('a') as lease, sample_slot(c,sample), cpu_sample_slot(c,sample) as fixed_cpu:
+        with (lease_root/'active_samples.lock').open('a+') as lease, sample_slot(c,sample), cpu_sample_slot(c,sample) as fixed_cpu:
             fcntl.flock(lease,fcntl.LOCK_SH)
             try:
                 resources=sample_downloads(c,row,sample_resources(ROOT,row))

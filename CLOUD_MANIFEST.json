@@ -5,8 +5,8 @@
   "files": [
     {
       "path": ".dockerignore",
-      "size_bytes": 532,
-      "sha256": "6952a9c5cd65ea99aae925733c506de829652acd70e6bc6564fe0e283d422c35"
+      "size_bytes": 545,
+      "sha256": "2a11313e0a648ab9f52edc7de5afaf066dccd440b84fc9a3be7996a704abbdb2"
     },
     {
       "path": ".gitattributes",
@@ -410,8 +410,8 @@
     },
     {
       "path": "condor/몬드리안_사용법.md",
-      "size_bytes": 13803,
-      "sha256": "50be197ab0ab414e50f8bd5a7ee70cb3e688f5340b4853f08f6c43e91b1d2141"
+      "size_bytes": 14719,
+      "sha256": "4128742746bfcc6ac94c9e944f4e9610eabca66f72c9d2fcfe95c3e172cbd473"
     },
     {
       "path": "condor/사용법.md",
@@ -1000,8 +1000,8 @@
     },
     {
       "path": "handoff/cli.py",
-      "size_bytes": 41500,
-      "sha256": "08a4652a48d5b9eebf26febd60a0335c44f4a06a737c573b3677809bd07a68d2"
+      "size_bytes": 41502,
+      "sha256": "fdf2d059d6d5f7bc115a9b24ae30bcbfa8a7698e3b7bad0c1bca909bf44215c1"
     },
     {
       "path": "handoff/completion_cleanup.py",
@@ -4732,6 +4732,11 @@
       "path": "tests/test_reference_iupac.py",
       "size_bytes": 3959,
       "sha256": "e7f40ccc365dbc6fec834dec53fffac016667d0bbc7c2cd76f51861bc62198ef"
+    },
+    {
+      "path": "tests/test_reference_lease.py",
+      "size_bytes": 4460,
+      "sha256": "da0abf9d89ed728db3756bf9d88e2f37adf92635ea45c8e7c5e4fd4a1be760cc"
     },
     {
       "path": "tests/test_replay_commands.py",
