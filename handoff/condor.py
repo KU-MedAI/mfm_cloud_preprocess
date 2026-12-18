@@ -47,6 +47,9 @@ def options(config):
         raise ValueError('실행 VM의 단일 전체 CPU 슬롯을 구성한 뒤 condor.one_slot_per_vm_confirmed=true를 설정하세요.')
     if opts.get('controller_host') is not None and not isinstance(opts['controller_host'],str):
         raise ValueError('condor.controller_host는 hostname 문자열이어야 합니다.')
+    for key,value in opts.get('pipeline_cpus_by_read_type',{}).items():
+        if key not in {'short_read','long_read'} or positive(value,'계산 CPU')>opts['cpus']:
+            raise ValueError('계산 CPU는 노드 할당 이내의 short_read/long_read 값이어야 합니다.')
     return opts
 
 

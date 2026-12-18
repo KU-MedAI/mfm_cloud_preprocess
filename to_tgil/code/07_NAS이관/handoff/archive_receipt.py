@@ -24,10 +24,12 @@ def read(root):
     if not path.exists():
         return None
     value = json.loads(path.read_text())
-    if (value.get('schema') != SCHEMA or value.get('status') not in {'nas_verified', 'archived'}
+    if (value.get('schema') != SCHEMA or value.get('status') not in {'nas_copied', 'nas_verified', 'archived'}
             or value.get('sample') != root.name or value.get('source_root') != str(root)
             or not Path(value.get('destination', '')).is_absolute()
-            or value.get('verification') != 'sha256_all_files'
+            or value.get('verification') not in {'sha256_all_files','rsync_copy_v1'}
+            or (value.get('verification')=='rsync_copy_v1' and
+                (value.get('copy_confirmed') is not True or type(value.get('rsync_exit_code')) is not int or value.get('rsync_exit_code') != 0))
             or len(value.get('inventory_sha256', '')) != 64
             or set(value.get('retained_hashes', {})) != RETAINED):
         raise ValueError('NAS 이관 영수증 계약 불일치: ' + str(path))
@@ -36,7 +38,7 @@ def read(root):
         raise ValueError('NAS 이관 배치 경로 불일치')
     batch = json.loads(batch_path.read_text())
     item = next((row for row in batch['samples'] if row['sample'] == root.name), None)
-    if (item is None or batch.get('schema') != 'mfm_nas_batch_v1'
+    if (item is None or value.get('verification') != batch.get('verification','sha256_all_files') or batch.get('schema') != 'mfm_nas_batch_v1'
             or any(value.get(key) != item.get(key) for key in
                    ['source_root', 'destination', 'inventory_sha256', 'retained_hashes'])
             or any(value.get(key) != batch.get(key) for key in ['run_id', 'selection_fingerprint'])):

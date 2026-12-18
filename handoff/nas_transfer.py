@@ -14,6 +14,7 @@ import sys
 import time
 
 from . import archive_receipt
+from .nas_verification import verification_mode, verify_copy
 
 ROOT = Path(__file__).resolve().parents[1]
 PAYLOADS = {'compact', 'rna_personal'}
@@ -72,19 +73,22 @@ def catalog_snapshot(root, project):
     return module.scan_sample(root, project, {}, {})
 
 
-def inventories(root, output):
+def inventories(root, output, verification='sha256_all_files'):
     count = total = 0
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_name(output.name + '.tmp')
     with temporary.open('w') as stream:
         for path, relative in files(root):
             before = path.stat()
-            sha = archive_receipt.digest(path)
+            # 복사확인 모드는 본문을 준비 단계에서도 다시 읽지 않는다.
+            body = PurePosixPath(relative).parts[0] in PAYLOADS
+            sha = None if verification=='rsync_copy_v1' and body else archive_receipt.digest(path)
             after = path.stat()
             if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
                     after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns):
                 raise ValueError('목록 생성 중 파일 변경: ' + relative)
-            stream.write(json.dumps(dict(path=relative, size=after.st_size, sha256=sha),
+            stream.write(json.dumps(dict(path=relative, size=after.st_size, sha256=sha,
+                     source_stat=[after.st_dev,after.st_ino,after.st_mtime_ns,after.st_ctime_ns]),
                                     ensure_ascii=False) + '\n')
             count += 1
             total += after.st_size
@@ -127,7 +131,7 @@ def destination_relative(row):
     return '/'.join(parts)
 
 
-def prepare(config, rows, destination_root, batch_size=10, allow_partial=False, batch_id=None):
+def prepare(config, rows, destination_root, batch_size=10, allow_partial=False, batch_id=None, verification=None):
     from . import cli
     from .sequence_mode import completion_mode
     from .local_queue import locked
@@ -172,7 +176,8 @@ def prepare(config, rows, destination_root, batch_size=10, allow_partial=False, 
         value = dict(schema='mfm_nas_batch_v1',status='preparing',batch_id=identity,
                      token=secrets.token_hex(24),run_id=config['run_id'],
                      selection_fingerprint=config['selection_fingerprint'],
-                     destination_root=str(destination_root),created=time.time(),samples=[])
+                     destination_root=str(destination_root),created=time.time(),samples=[],
+                     verification=verification_mode(verification or 'sha256_all_files'))
         for row in selected:
             sample = row['sample_id']
             if not re.fullmatch(r'[A-Za-z0-9_-]+', sample):
@@ -188,7 +193,9 @@ def prepare(config, rows, destination_root, batch_size=10, allow_partial=False, 
                         mode=completion_mode(config,row),relative_destination=relative,
                         model_bytes=json.loads((Path(config['state_root'])/'samples'/(sample+'.json')).read_text())['model_bytes'],
                         catalog_snapshot=catalog_snapshot(root,row['project_id']))
-            item.update(inventories(root,path.parent/(sample+'.files.jsonl')))
+            if value['verification']=='rsync_copy_v1':
+                item.update(inventories(root,path.parent/(sample+'.files.jsonl'),verification='rsync_copy_v1'))
+            else:item.update(inventories(root,path.parent/(sample+'.files.jsonl')))
             if locked(config['state_root'],sample):
                 raise ValueError('목록 생성 중 샘플이 실행됨')
             item['retained_hashes'] = {name:archive_receipt.digest(root/name)
@@ -222,7 +229,8 @@ def commit(config, rows, receipt, remove_source=False):
     path=batch_path(config,receipt.get('batch_id',''))
     with lock(path.parent/'commit.lock'):
         batch=json.loads(path.read_text())
-        if (receipt.get('token')!=batch['token'] or receipt.get('verification')!='sha256_all_files'
+        mode=verification_mode(batch.get('verification', 'sha256_all_files'))
+        if (receipt.get('token')!=batch['token'] or receipt.get('verification')!=mode
                 or batch['run_id']!=config['run_id']
                 or batch['selection_fingerprint']!=config['selection_fingerprint']):
             raise ValueError('다른 실행/배치의 NAS 검증 결과임')
@@ -246,10 +254,17 @@ def commit(config, rows, receipt, remove_source=False):
             raise ValueError('현재 완료/QC/출력 정책과 준비한 패키지가 다름')
         if previous is not None:
             archive_receipt.matches(config,row,root)
-        observed=verify_source(root,inventory,allow_missing=previous is not None)
-        record=dict(item,schema=archive_receipt.SCHEMA,status='nas_verified',batch_id=batch['batch_id'],batch_file=str(path),
+        if mode == 'rsync_copy_v1':
+            if type(receipt.get('rsync_exit_code')) is not int or receipt.get('rsync_exit_code') != 0 or receipt.get('copy_confirmed') is not True:
+                raise ValueError('rsync 복사 성공 증빙이 없습니다.')
+            observed=verify_copy(root,inventory,item,source_snapshot=True,allow_missing=previous is not None)
+        else:
+            observed=verify_source(root,inventory,allow_missing=previous is not None)
+        record=dict(item,schema=archive_receipt.SCHEMA,status=('nas_copied' if mode=='rsync_copy_v1' else 'nas_verified'),batch_id=batch['batch_id'],batch_file=str(path),
                     run_id=batch['run_id'],selection_fingerprint=batch['selection_fingerprint'],
-                    verification='sha256_all_files',verified_at=receipt.get('verified_at',time.time()),
+                    verification=mode,verified_at=receipt.get('verified_at') if mode=='sha256_all_files' else None,
+                    copy_confirmed=mode=='rsync_copy_v1',rsync_exit_code=receipt.get('rsync_exit_code'),
+                    copied_at=receipt.get('copied_at'),
                     receiver=receipt.get('receiver',''),local_payload_removed=False)
         if previous is not None and previous['status']=='archived':
             record=previous
@@ -279,7 +294,7 @@ def commit(config, rows, receipt, remove_source=False):
         info.update(archive_status=record['status'],artifact_location='nas',artifact_root=item['destination'])
         save(info_path,info)
         item['archive_status']=record['status']
-        if all(r.get('archive_status') in {'nas_verified','archived'} for r in batch['samples']):
+        if all(r.get('archive_status') in {'nas_copied','nas_verified','archived'} for r in batch['samples']):
             batch['status']='complete'
         save(path,batch)
         return record
@@ -293,6 +308,7 @@ def main():
     parser.add_argument('--batch-size',type=int,default=10)
     parser.add_argument('--allow-partial',action='store_true')
     parser.add_argument('--batch')
+    parser.add_argument('--verification',choices=['sha256_all_files','rsync_copy_v1'])
     parser.add_argument('--remove-source',action='store_true')
     args=parser.parse_args()
     config=json.loads(Path(args.effective_config).read_text())
@@ -300,7 +316,7 @@ def main():
         rows=list(csv.DictReader(stream,delimiter='\t'))
     if args.action=='prepare':
         if not args.destination_root:parser.error('--destination-root 필요함')
-        result=prepare(config,rows,args.destination_root,args.batch_size,args.allow_partial,args.batch)
+        result=prepare(config,rows,args.destination_root,args.batch_size,args.allow_partial,args.batch,verification=args.verification)
     else:
         result=commit(config,rows,json.load(sys.stdin),args.remove_source)
     print(json.dumps(result,ensure_ascii=False))

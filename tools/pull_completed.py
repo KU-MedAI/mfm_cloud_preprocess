@@ -4,6 +4,7 @@ from pathlib import Path, PurePosixPath
 import argparse
 import fcntl
 import hashlib
+import importlib.util
 import json
 import os
 import shlex
@@ -12,6 +13,7 @@ import socket
 import subprocess
 import sys
 import time
+import tempfile
 
 
 def log(message):
@@ -58,7 +60,28 @@ def remote(args, action, **options):
     return [*args.ssh,args.source,shlex.join(command)]
 
 
+def write_receipt(path, receipt):
+    if path.is_symlink():raise ValueError('NAS 수신증빙 symlink 거부')
+    with tempfile.NamedTemporaryFile(mode='w',dir=path.parent,prefix=path.name+'.',delete=False) as stream:
+        temporary=Path(stream.name)
+        stream.write(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n');stream.flush();os.fsync(stream.fileno())
+    os.replace(temporary,path)
+    fd=os.open(path.parent,os.O_RDONLY|os.O_DIRECTORY)
+    try:os.fsync(fd)
+    finally:os.close(fd)
+
+
+def copy_verifier(directory, inventory, item):
+    path=Path(__file__).with_name('nas_verification.py')
+    spec=importlib.util.spec_from_file_location('nas_copy_checks',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module.verify_copy(directory,inventory,item)
+
+
 def receive(args,batch):
+    mode=batch.get('verification','sha256_all_files')
+    if mode not in {'sha256_all_files','rsync_copy_v1'}:raise ValueError('지원하지 않는 NAS 확인 방식')
+    check=copy_verifier if mode=='rsync_copy_v1' else verify
     root=Path(args.destination).resolve()
     records=root/'_transfer_records'/batch['batch_id'];records.mkdir(parents=True,exist_ok=True)
     progress='--info=stats2' if getattr(args,'watch',False) else '--info=progress2'
@@ -74,6 +97,15 @@ def receive(args,batch):
         for candidate in [final,staging]:
             if any(p.is_symlink() for p in [candidate,*candidate.parents] if p==root or root in p.parents):
                 raise ValueError('NAS 수신 경로 symlink 거부')
+        copied_started_at=time.time()
+        proof_path=records/(item['sample']+('.copied.json' if mode=='rsync_copy_v1' else '.verified.json'))
+        if proof_path.is_symlink():raise ValueError('NAS 수신증빙 symlink 거부')
+        if mode=='rsync_copy_v1' and final.is_dir() and proof_path.is_file():
+            previous=json.loads(proof_path.read_text())
+            if all(previous.get(k)==item.get(k) for k in ('sample','destination','inventory_sha256','file_count','total_bytes')) and previous.get('batch_id')==batch['batch_id'] and previous.get('copy_confirmed') is True and previous.get('rsync_exit_code')==0:
+                check(final,inventory,item)
+                subprocess.run(remote(args,'commit',remove_source=args.remove_source),input=json.dumps(previous),text=True,capture_output=True,check=True)
+                continue
         if not final.exists():
             staging.mkdir(parents=True,exist_ok=True)
             if shutil.disk_usage(root).free<item['total_bytes']:
@@ -81,28 +113,34 @@ def receive(args,batch):
             log('[NAS] '+item['sample']+' 복사')
             resume_options=['--checksum'] if any(staging.iterdir()) else []
             subprocess.run([*rsync,*resume_options,args.source+':'+item['source_root']+'/',str(staging)+'/'],check=True)
-            verify(staging,inventory,item)
+            check(staging,inventory,item)
             final.parent.mkdir(parents=True,exist_ok=True)
             os.rename(staging,final)
             descriptor=os.open(final.parent,os.O_RDONLY|os.O_DIRECTORY)
             try:os.fsync(descriptor)
             finally:os.close(descriptor)
         else:
-            verify(final,inventory,item)
+            if mode=='rsync_copy_v1':
+                subprocess.run([*rsync,'--checksum',args.source+':'+item['source_root']+'/',str(final)+'/'],check=True)
+            check(final,inventory,item)
         receipt={key:item[key] for key in ['sample','destination','inventory_sha256','file_count','total_bytes']}
-        receipt.update(batch_id=batch['batch_id'],token=batch['token'],verification='sha256_all_files',
-                       verified_at=time.time(),receiver=socket.gethostname())
+        receipt.update(batch_id=batch['batch_id'],token=batch['token'],verification=mode,receiver=socket.gethostname())
+        if mode=='rsync_copy_v1':
+            receipt.update(copy_confirmed=True,rsync_exit_code=0,copy_started_at=copied_started_at,copied_at=time.time())
+            log('[NAS] '+item['sample']+' 본문 복사 완료 / '+str(round(time.time()-copied_started_at,3))+'초')
+        else:receipt['verified_at']=time.time()
+        # 수신증빙을 NAS에 먼저 내구 저장한 뒤 송신본을 삭제한다.
+        write_receipt(proof_path,receipt)
         subprocess.run(remote(args,'commit',remove_source=args.remove_source),input=json.dumps(receipt),
                        text=True,capture_output=True,check=True)
-        path=records/(item['sample']+'.verified.json')
-        with path.open('w') as stream:
-            stream.write(json.dumps(receipt,ensure_ascii=False,indent=2)+'\n');stream.flush();os.fsync(stream.fileno())
-        log('[NAS] '+item['sample']+' 검증·이관 완료'+(' / 서버 payload 정리' if args.remove_source else ''))
+        receipt['source_commit_completed_at']=time.time()
+        write_receipt(proof_path,receipt)
+        log('[NAS] '+item['sample']+(' 복사확인·이관 완료' if mode=='rsync_copy_v1' else ' 검증·이관 완료')+(' / 서버 payload 정리' if args.remove_source else ''))
 
 
 def pull_once(args):
     response=subprocess.run(remote(args,'prepare',destination_root=str(Path(args.destination).resolve()),
-        batch_size=args.batch_size,allow_partial=args.allow_partial or args.watch,batch=args.batch),
+        batch_size=args.batch_size,allow_partial=args.allow_partial or args.watch,batch=args.batch,verification=getattr(args,'verification','rsync_copy_v1')),
         capture_output=True,text=True,check=True)
     batch=json.loads(response.stdout)
     if batch['status']=='waiting':
@@ -147,6 +185,7 @@ def main():
     parser.add_argument('--batch-size',type=int,default=10)
     parser.add_argument('--allow-partial',action='store_true')
     parser.add_argument('--batch')
+    parser.add_argument('--verification',choices=['sha256_all_files','rsync_copy_v1'],default='rsync_copy_v1')
     parser.add_argument('--remove-source',action='store_true')
     parser.add_argument('--watch',action='store_true',help='새 완료본을 반복 조회하며 10명 미만도 수신함')
     parser.add_argument('--cooperative-lock',action='store_true',help='다른 송신원과 목적지를 공유하며 수신 중에만 공통 잠금을 보유함')

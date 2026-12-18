@@ -22,11 +22,14 @@ def nas_location_verified(root,publication_path):
     records=area/'_transfer_records'
     if not records.is_dir():return False
     publication_sha=digest(publication_path)
-    for path in records.glob('*/'+root.name+'.verified.json'):
+    for path in [*records.glob('*/'+root.name+'.verified.json'),*records.glob('*/'+root.name+'.copied.json')]:
         if path.is_symlink():continue
         proof=json.loads(path.read_text())
         if (proof.get('sample')!=root.name or proof.get('destination')!=str(root)
-                or proof.get('batch_id')!=path.parent.name or proof.get('verification')!='sha256_all_files'):
+                or proof.get('batch_id')!=path.parent.name
+                or proof.get('verification') not in {'sha256_all_files','rsync_copy_v1'}
+                or (proof.get('verification')=='rsync_copy_v1' and
+                    (proof.get('copy_confirmed') is not True or type(proof.get('rsync_exit_code')) is not int or proof.get('rsync_exit_code')!=0))):
             continue
         inventory=path.parent/(root.name+'.files.jsonl')
         if inventory.is_symlink() or not inventory.is_file() or digest(inventory)!=proof.get('inventory_sha256'):

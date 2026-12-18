@@ -340,8 +340,8 @@
     },
     {
       "path": "SOURCE_MANIFEST.json",
-      "size_bytes": 210706,
-      "sha256": "6736993d9fa343824229ce243ac323b061e22c216aaf6c280497ffe6f32b53eb"
+      "size_bytes": 212084,
+      "sha256": "43995a01060df9e6f628e8d82eea1e59ae498a7f928fb391917adc13c94be97b"
     },
     {
       "path": "TOOL_VERSIONS.tsv",
@@ -405,13 +405,13 @@
     },
     {
       "path": "condor/mondrian.example.json",
-      "size_bytes": 2232,
-      "sha256": "2f7ca86521abc15744b8776f2c100f12e73fe939bbca9fd61ae55fc3f373c07f"
+      "size_bytes": 2502,
+      "sha256": "d22a86bec7ea207662268b67944b31324b21eaaed3281918b3f3713977c85590"
     },
     {
       "path": "condor/몬드리안_사용법.md",
-      "size_bytes": 11194,
-      "sha256": "6e838418f785d5d902d50abcdee9c146ed8aa036cb1ca950351968e1d497c29f"
+      "size_bytes": 13803,
+      "sha256": "50be197ab0ab414e50f8bd5a7ee70cb3e688f5340b4853f08f6c43e91b1d2141"
     },
     {
       "path": "condor/사용법.md",
@@ -470,8 +470,8 @@
     },
     {
       "path": "docs/NAS_수동이관.md",
-      "size_bytes": 7744,
-      "sha256": "240e4bf5e779b4fce3facbd2e2cd9a57248d78e4d7121145a8c451ff11d47aa1"
+      "size_bytes": 9242,
+      "sha256": "e72ea745b9c72ffc5acf087040dcead59c41ae48962e3348c78ad5ebf7ad1927"
     },
     {
       "path": "docs/QC_근거와_보수성.md",
@@ -970,8 +970,8 @@
     },
     {
       "path": "handoff/archive_receipt.py",
-      "size_bytes": 3856,
-      "sha256": "83c49009d3199a7d2d57bbe1c79451c53567626e90755797d72e0ad55e6ea4af"
+      "size_bytes": 4177,
+      "sha256": "dfb63dbe491cdd0dcbc59e07f1438a08e8d8dfa34a45149ee1d1c0bd57693b1a"
     },
     {
       "path": "handoff/asset_restore.py",
@@ -1010,8 +1010,8 @@
     },
     {
       "path": "handoff/condor.py",
-      "size_bytes": 11793,
-      "sha256": "0eb1b9075624d167d3c03bbad2d7cc77caea40020558aed9c5d3228bb2ce0c74"
+      "size_bytes": 12075,
+      "sha256": "b35adc9931b142925ccfc1ba40c9b5c7dd7ef432d44783e7d4ffb014163f3d3c"
     },
     {
       "path": "handoff/condor_publish.py",
@@ -1020,8 +1020,8 @@
     },
     {
       "path": "handoff/condor_runtime.py",
-      "size_bytes": 14113,
-      "sha256": "d69076f7f85f791bc36ef0795970e19b9f97c5d134ad105146b49ee1b1df17f8"
+      "size_bytes": 14482,
+      "sha256": "11b56f69efd121107f75e406d0a4d082427651a251976e187e4b55afa4b7e72c"
     },
     {
       "path": "handoff/condor_space.py",
@@ -1130,8 +1130,13 @@
     },
     {
       "path": "handoff/nas_transfer.py",
-      "size_bytes": 15147,
-      "sha256": "48e8034ba27ac476b15ab5f2567e82aa5c8dc7710928b7b23ec0e3a7e550d69f"
+      "size_bytes": 16635,
+      "sha256": "c2299a3ed8b669d8351ac02734c7740c9a1778b6f770835c263f15f67c8bce56"
+    },
+    {
+      "path": "handoff/nas_verification.py",
+      "size_bytes": 3365,
+      "sha256": "780fc0978ebda69fa7b8c5aebe363c243b11b9f009ce463899cf412d7d01ae76"
     },
     {
       "path": "handoff/planner.py",
@@ -3315,13 +3320,13 @@
     },
     {
       "path": "src/integrate_wgs_rna/haplotag_parallel.py",
-      "size_bytes": 9462,
-      "sha256": "d3f294b4d3df66ee7ead6f84c4f17775c5235da8fee6486124650e1ac9f74219"
+      "size_bytes": 11066,
+      "sha256": "a98c6c07f2c525d8f55b13ccf8bd7333db0fd6dc5e394dd6f29c3c4a51f69115"
     },
     {
       "path": "src/integrate_wgs_rna/haplotag_resources.py",
-      "size_bytes": 2117,
-      "sha256": "8b861cf41c6f978dc7bc4ac9b9ea4c94b83330a0ea86a4e82422dc2470116d5d"
+      "size_bytes": 5207,
+      "sha256": "6d9c8de08ad3fecb2eb6ee95623c43513a2494f82b86f645e4bdf47cf9972781"
     },
     {
       "path": "src/integrate_wgs_rna/igsr_ont_manifest.py",
@@ -4109,6 +4114,11 @@
       "sha256": "fd896c18f3231b1ea525740d66fe6b40f8f8e575dfd43819566d48ee5f46e21c"
     },
     {
+      "path": "tests/test_copy_mode.py",
+      "size_bytes": 6871,
+      "sha256": "f5a08eafac810da168ab77e14c513719465452305b82dd5ac1462f456ae5b172"
+    },
+    {
       "path": "tests/test_cpu_actual_usage.py",
       "size_bytes": 1424,
       "sha256": "463f3ccfff35bd9d02b180b619dfda502062ad8c7c71550976b0bcdcb2e67a26"
@@ -4345,8 +4355,8 @@
     },
     {
       "path": "tests/test_haplotag_parallel.py",
-      "size_bytes": 11938,
-      "sha256": "eee0a192bcc3ec45679465ccabf1538a46abed65904b060cde9ec804d944ce78"
+      "size_bytes": 14933,
+      "sha256": "47c0e13780b7a5605841c883d3ce8899881af107de7fea8f20568f953b4f3790"
     },
     {
       "path": "tests/test_haplotag_resources.py",
@@ -4479,9 +4489,14 @@
       "sha256": "f6cc2a1cc2873f0d45d6f35cf107b20157b2993c9635942171bda7c39ca6a196"
     },
     {
+      "path": "tests/test_mondrian128.py",
+      "size_bytes": 4843,
+      "sha256": "636050d03abdff99ee142a770a9be404cac68501ff26b2f470d5ee628bff1eb9"
+    },
+    {
       "path": "tests/test_nas_transfer.py",
-      "size_bytes": 20479,
-      "sha256": "9e9d7c30a4b7d4ac55c87026e2ff1bca8e5edcf631ecc1bcfbfaff6a61b6ac8f"
+      "size_bytes": 20528,
+      "sha256": "53fdfa3d2596fd3114b635db978f21809ae11103da06f9f2bbd63692c6f0fb97"
     },
     {
       "path": "tests/test_native_illumina_input.py",
@@ -5059,6 +5074,46 @@
       "sha256": "5333545be5a598dd986078e83ea300fe87f90990417d5d5c9ee7112d70c6123b"
     },
     {
+      "path": "to_tgil/README.md",
+      "size_bytes": 3733,
+      "sha256": "711a17188d61dcfba6f0dccad43e6825c00dababa726088232a380409f0a5dfd"
+    },
+    {
+      "path": "to_tgil/code/07_NAS이관/handoff/archive_receipt.py",
+      "size_bytes": 4177,
+      "sha256": "dfb63dbe491cdd0dcbc59e07f1438a08e8d8dfa34a45149ee1d1c0bd57693b1a"
+    },
+    {
+      "path": "to_tgil/code/07_NAS이관/handoff/nas_transfer.py",
+      "size_bytes": 16635,
+      "sha256": "c2299a3ed8b669d8351ac02734c7740c9a1778b6f770835c263f15f67c8bce56"
+    },
+    {
+      "path": "to_tgil/code/07_NAS이관/handoff/nas_verification.py",
+      "size_bytes": 3365,
+      "sha256": "780fc0978ebda69fa7b8c5aebe363c243b11b9f009ce463899cf412d7d01ae76"
+    },
+    {
+      "path": "to_tgil/code/07_NAS이관/tools/nas_verification.py",
+      "size_bytes": 3365,
+      "sha256": "780fc0978ebda69fa7b8c5aebe363c243b11b9f009ce463899cf412d7d01ae76"
+    },
+    {
+      "path": "to_tgil/code/07_NAS이관/tools/pull_completed.py",
+      "size_bytes": 12780,
+      "sha256": "8c075788fc1892ac703a0772c30a942aff420d22aecba0bbcd074a038a6b48e1"
+    },
+    {
+      "path": "to_tgil/docs/NAS_수동이관.md",
+      "size_bytes": 8921,
+      "sha256": "059676b96beb1c788b564cf78e71fcc2ea91ad6300f5e7b1e9473de1ec683449"
+    },
+    {
+      "path": "to_tgil/파일목록.csv",
+      "size_bytes": 35828,
+      "sha256": "9c94177f558b17e2c1705f6d3ee6c9136a3af88db69b81936a1108bdaf62ec87"
+    },
+    {
       "path": "tools/__init__.py",
       "size_bytes": 78,
       "sha256": "083d1c058f2bc60e46810709e2f909e08a0d4cd5d5d9e7b4c9f186eb2dd410aa"
@@ -5134,9 +5189,14 @@
       "sha256": "a9fbd92087d2e5b4bae41b7d523422528226f04f80512e0fd224b9f3bcebc13a"
     },
     {
+      "path": "tools/nas_verification.py",
+      "size_bytes": 3365,
+      "sha256": "780fc0978ebda69fa7b8c5aebe363c243b11b9f009ce463899cf412d7d01ae76"
+    },
+    {
       "path": "tools/package_paths.py",
-      "size_bytes": 4345,
-      "sha256": "372950ad4f46d72afacf8413b6451fa1080f62f0341f25a6c4142c4ef81706b3"
+      "size_bytes": 4647,
+      "sha256": "ca853bb4480cf46b17859aff39b0fe96e9fbbdbb3c96a0c48c96411586a75603"
     },
     {
       "path": "tools/perf_bigmem.env",
@@ -5155,8 +5215,8 @@
     },
     {
       "path": "tools/pull_completed.py",
-      "size_bytes": 10178,
-      "sha256": "7debb740d7981ab02701980378aa33a1f02d48ff44b118d9ae235e444f11468b"
+      "size_bytes": 12780,
+      "sha256": "8c075788fc1892ac703a0772c30a942aff420d22aecba0bbcd074a038a6b48e1"
     },
     {
       "path": "tools/rebalance_realign.py",

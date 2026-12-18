@@ -102,6 +102,28 @@ class ParallelHaplotagTest(unittest.TestCase):
     def test_real_bam_records_tags_order_and_unmapped_equal_serial(self):
         self.compare(self.bam)
 
+    def test_memory_limited_parallelism_keeps_all_records_tags_and_order(self):
+        self.compare(self.bam)
+        bam = self.root / 'limited.bam'
+        tags = self.root / 'limited.tags.tsv.gz'
+        with patch.dict(os.environ, {'MFM_HAPLOTAG_CPU_BUDGET': '3',
+                                    'MFM_HAPLOTAG_MAX_JOBS': '1',
+                                    'MFM_HAPLOTAG_WORKER_MEMORY_BYTES': str(4 * 1024**3),
+                                    'MFM_RAM_LIMIT_BYTES': '96000000000'}):
+            run_whatshap(self.config, 'S', self.bam, self.vcf, self.ref, bam, tags)
+        records = []
+        for path in [self.root / 'parallel.bam', bam]:
+            with pysam.AlignmentFile(str(path)) as handle:
+                records.append([read.to_string() for read in handle])
+        self.assertEqual(records[0], records[1])
+        with gzip.open(self.root / 'parallel.tags.tsv.gz', 'rb') as original, gzip.open(tags, 'rb') as limited:
+            self.assertEqual(original.read(), limited.read())
+        reports = [json.loads(p.read_text()) for p in
+                   (self.root / 'parallel_haplotag').glob('*/execution.json')]
+        report = next(r for r in reports if r.get('output_bam') == str(bam))
+        self.assertEqual(1, report['jobs'])
+        self.assertEqual(1, report['peak_concurrent'])
+
     def test_real_cram_records_tags_order_and_unmapped_equal_serial(self):
         cram = self.root / "input.cram"
         with pysam.AlignmentFile(str(self.bam)) as src:
@@ -112,30 +134,25 @@ class ParallelHaplotagTest(unittest.TestCase):
         pysam.index(str(cram))
         self.compare(cram)
 
-    def test_low_64GiB의_병렬2개상한과_실제직렬결과동등(self):
-        gib=1024**3
-        baseline=self.root/'baseline.bam';baseline_tags=self.root/'baseline.tags.tsv.gz'
-        with patch.dict(os.environ, MFM_HAPLOTAG_CPU_BUDGET='1'):
-            run_whatshap(self.config,'S',self.bam,self.vcf,self.ref,baseline,baseline_tags)
-        pool=self.root/'pool';(pool/'leases').mkdir(parents=True);(pool/'waiters').mkdir()
-        lease=pool/'leases/own.json'
-        lease.write_text(json.dumps({'cpus':16,'total_cpus':16,'memory_bytes':52*gib,'manager_pid':os.getpid()}))
-        env=dict(MFM_HAPLOTAG_CPU_BUDGET='16',MFM_CPU_POOL_LEASE_FILE=str(lease),
-                 MFM_MEMORY_PROFILE='low',MFM_MEMORY_PROFILE_RESOLVED='low',MFM_RAM_LIMIT_BYTES=str(64*gib))
-        output=self.root/'low.bam';tags=self.root/'low.tags.tsv.gz'
-        with patch.dict(os.environ,env):
-            run_whatshap(self.config,'S',self.bam,self.vcf,self.ref,output,tags)
-            self.assertEqual(ChromosomeBudget(16,22).memory_slots,2)
-        with pysam.AlignmentFile(baseline) as first,pysam.AlignmentFile(output) as second:
-            self.assertEqual([r.to_string() for r in first],[r.to_string() for r in second])
-        with gzip.open(baseline_tags,'rb') as first,gzip.open(tags,'rb') as second:
-            self.assertEqual(first.read(),second.read())
-        report=json.loads(next((self.root/'parallel_haplotag').glob('*/execution.json')).read_text())
-        self.assertEqual(report['jobs'],2)
-        self.assertLessEqual(report['peak_concurrent'],2)
-        with patch.dict(os.environ,dict(MFM_MEMORY_PROFILE='low',MFM_MEMORY_PROFILE_RESOLVED='low',
-                                      MFM_RAM_LIMIT_BYTES=str(64*gib)),clear=True):
-            self.assertEqual(ChromosomeBudget(16,22).capacity(True),2)
+    def test_weighted_index_plan_keeps_real_records_tags_and_order(self):
+        with patch.dict(os.environ, {'MFM_HAPLOTAG_MEMORY_PER_RECORD_BYTES': '320',
+                                    'MFM_HAPLOTAG_WORKER_MEMORY_BYTES': str(32 * 1024**3),
+                                    'MFM_RAM_LIMIT_BYTES': '160000000000'}):
+            self.compare(self.bam)
+        report = json.loads(next((self.root/'parallel_haplotag').glob('*/execution.json')).read_text())
+        self.assertEqual('index_records_v1', report['resource_plan']['memory_model'])
+        self.assertEqual({'chr2': 3, 'chr1': 3, 'chrX': 3},
+                         report['resource_plan']['chromosome_alignment_records'])
+        self.assertLessEqual(report['peak_estimated_worker_memory_bytes'],
+                             report['resource_plan']['memory_capacity_bytes'])
+
+    def test_weighted_model_uses_fixed_memory_fallback_for_cram(self):
+        with patch.dict(os.environ, {'MFM_HAPLOTAG_MEMORY_PER_RECORD_BYTES': '320',
+                                    'MFM_HAPLOTAG_WORKER_MEMORY_BYTES': str(32 * 1024**3),
+                                    'MFM_RAM_LIMIT_BYTES': '160000000000'}):
+            self.test_real_cram_records_tags_order_and_unmapped_equal_serial()
+        report = json.loads(next((self.root/'parallel_haplotag').glob('*/execution.json')).read_text())
+        self.assertIn('memory_fallback_reason', report['resource_plan'])
 
     def test_failure_preserves_partial_outputs_and_does_not_publish(self):
         output = self.root / "output.bam"
@@ -223,6 +240,32 @@ class ParallelHaplotagTest(unittest.TestCase):
         self.assertEqual(row['haplotag_initial_memory_bytes'],128*1024**3)
 
 
+
+    @unittest.skipUnless((Path(__file__).resolve().parents[1]/'src/integrate_wgs_rna/low_memory.py').is_file(), 'low 프로파일이 없는 운영본')
+    def test_low_64GiB의_병렬2개상한과_실제직렬결과동등(self):
+            gib=1024**3
+            baseline=self.root/'baseline.bam';baseline_tags=self.root/'baseline.tags.tsv.gz'
+            with patch.dict(os.environ, MFM_HAPLOTAG_CPU_BUDGET='1'):
+                run_whatshap(self.config,'S',self.bam,self.vcf,self.ref,baseline,baseline_tags)
+            pool=self.root/'pool';(pool/'leases').mkdir(parents=True);(pool/'waiters').mkdir()
+            lease=pool/'leases/own.json'
+            lease.write_text(json.dumps({'cpus':16,'total_cpus':16,'memory_bytes':52*gib,'manager_pid':os.getpid()}))
+            env=dict(MFM_HAPLOTAG_CPU_BUDGET='16',MFM_CPU_POOL_LEASE_FILE=str(lease),
+                     MFM_MEMORY_PROFILE='low',MFM_MEMORY_PROFILE_RESOLVED='low',MFM_RAM_LIMIT_BYTES=str(64*gib))
+            output=self.root/'low.bam';tags=self.root/'low.tags.tsv.gz'
+            with patch.dict(os.environ,env):
+                run_whatshap(self.config,'S',self.bam,self.vcf,self.ref,output,tags)
+                self.assertEqual(ChromosomeBudget(16,22).memory_slots,2)
+            with pysam.AlignmentFile(baseline) as first,pysam.AlignmentFile(output) as second:
+                self.assertEqual([r.to_string() for r in first],[r.to_string() for r in second])
+            with gzip.open(baseline_tags,'rb') as first,gzip.open(tags,'rb') as second:
+                self.assertEqual(first.read(),second.read())
+            report=json.loads(next((self.root/'parallel_haplotag').glob('*/execution.json')).read_text())
+            self.assertEqual(report['jobs'],2)
+            self.assertLessEqual(report['peak_concurrent'],2)
+            with patch.dict(os.environ,dict(MFM_MEMORY_PROFILE='low',MFM_MEMORY_PROFILE_RESOLVED='low',
+                                          MFM_RAM_LIMIT_BYTES=str(64*gib)),clear=True):
+                self.assertEqual(ChromosomeBudget(16,22).capacity(True),2)
 
 if __name__ == "__main__":
     unittest.main()
