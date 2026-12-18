@@ -5,8 +5,8 @@
   "files": [
     {
       "path": ".dockerignore",
-      "size_bytes": 532,
-      "sha256": "6952a9c5cd65ea99aae925733c506de829652acd70e6bc6564fe0e283d422c35"
+      "size_bytes": 545,
+      "sha256": "2a11313e0a648ab9f52edc7de5afaf066dccd440b84fc9a3be7996a704abbdb2"
     },
     {
       "path": ".gitattributes",
