@@ -654,6 +654,11 @@
       "sha256": "dc5f61cbb207c3726e173c6173a69621587f775eef481f53f16a6f6f6f1c3eef"
     },
     {
+      "path": "docs/몬드리안_NAS수신.md",
+      "size_bytes": 2550,
+      "sha256": "322a966e02204dd7a45888e6838d08a04bb1eb7303ce5e1cb7a70988fbb657cd"
+    },
+    {
       "path": "docs/실행과_출력구조.md",
       "size_bytes": 8136,
       "sha256": "4c31995fb8bcb01b3bc992442d98bd99fb7b539271bd77cc866dbe68851f97c6"
@@ -4494,6 +4499,11 @@
       "sha256": "636050d03abdff99ee142a770a9be404cac68501ff26b2f470d5ee628bff1eb9"
     },
     {
+      "path": "tests/test_mondrian_nas_start.py",
+      "size_bytes": 4223,
+      "sha256": "bca2afac59d793ed4b56264ca2312829ed15735aea325043d1fb0c1c54c734c8"
+    },
+    {
       "path": "tests/test_nas_transfer.py",
       "size_bytes": 20528,
       "sha256": "53fdfa3d2596fd3114b635db978f21809ae11103da06f9f2bbd63692c6f0fb97"
@@ -5212,6 +5222,11 @@
       "path": "tools/mondrian_trial10/prefetch10.py",
       "size_bytes": 15664,
       "sha256": "015c885d3b91b2dee6332ce44612d64eab85709a7600478d8ae9fdf1e75c1a1c"
+    },
+    {
+      "path": "tools/mondrian_trial10/start_nas_receiver.sh",
+      "size_bytes": 3359,
+      "sha256": "2ba0444f4921e21bb66cb1a83c25f392aeb56e0b3a9c755603523ce58ec31c29"
     },
     {
       "path": "tools/mondrian_trial10/test_install.py",
