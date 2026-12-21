@@ -33,6 +33,10 @@ REQUIRED = {
     'tools/nas_transfer.py', 'tools/pull_completed.py', 'docs/NAS_수동이관.md',
     'tools/pull_azure_completed.py', 'scripts/setup_azure_nas.sh',
     'examples/azure_nas/sources.tsv', 'docs/Azure_NAS자동수신.md',
+    'handoff/execution_allocation.py',
+    'manifests/클라우드_분담/aws_b200_allocation.csv',
+    'manifests/클라우드_분담/설정/b200_pileup.json',
+    'docs/AWS_B200_실행.md',
 }
 
 

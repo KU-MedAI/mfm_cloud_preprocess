@@ -60,10 +60,10 @@ class CloudTargetTests(unittest.TestCase):
         selection = self.base/'selection.tsv'; planner.write_tsv(selection, rows)
         return rows, c, effective, selection
 
-    def test_four_targets_cover_all_samples_without_overlap(self):
+    def test_targets_cover_all_samples_without_overlap(self):
         scopes = {name: self.selected(name) for name in cli.CLOUD_TARGETS}
         self.assertEqual({k: len(v) for k, v in scopes.items()},
-                         {'azure_poc': 228, 'azure_main': 1257, 'aws_main': 1257, 'server': 470})
+                         {'azure_poc': 228, 'azure_main': 1257, 'aws_main': 700, 'b200': 557, 'server': 470})
         ids = [r['sample_id'] for rows in scopes.values() for r in rows]
         self.assertEqual(len(ids), 3212)
         self.assertEqual(len(set(ids)), 3212)
@@ -72,7 +72,7 @@ class CloudTargetTests(unittest.TestCase):
         groups = {name: self.selected(name) for name in cli.CLOUD_TARGETS}
         counts = {name: sum(r['read_type'] == 'short_read' and r['data_group'] == 'wgs_rna_pair' for r in rows)
                   for name, rows in groups.items()}
-        self.assertEqual(counts, {'azure_poc': 228, 'azure_main': 0, 'aws_main': 0, 'server': 188})
+        self.assertEqual(counts, {'azure_poc': 228, 'azure_main': 0, 'aws_main': 0, 'b200': 0, 'server': 188})
         for name, expected in [('azure_main', 0), ('aws_main', 0), ('server', 221)]:
             self.assertEqual(sum(r['data_group'] == 'wgs_rna_pair' for r in groups[name]), expected)
 

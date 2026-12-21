@@ -15,7 +15,7 @@ from .downloads import sample_resources,fetch,fetch_or_index,remove_owned,safe_p
 
 ROOT=Path(__file__).resolve().parents[1]
 ORIGINAL_LAYOUT=(ROOT/"09_personal_fasta.sh").is_file()
-CLOUD_TARGETS=('azure_poc','azure_main','aws_main','server')
+CLOUD_TARGETS=('azure_poc','azure_main','aws_main','b200','server')
 
 def processing_complete(root,sample,mode,require_cleanup=False):
     from .archive_receipt import read as read_archive
@@ -98,8 +98,15 @@ def selection(args):
             raise ValueError('저장된 실행과 --target이 다릅니다.')
         if args.effective_config and not args.selection:
             raise ValueError('저장된 클라우드 실행에는 --selection 스냅샷이 필요합니다.')
-        allowed=planner.read_tsv(ROOT/'manifests/클라우드_분담'/f'{target}.tsv')
+        from . import execution_allocation
+        if target in execution_allocation.TARGETS:
+            allowed,allocation=execution_allocation.select(ROOT,target)
+            if args.effective_config:execution_allocation.validate_saved(effective,allocation)
+        else:
+            allowed=planner.read_tsv(ROOT/'manifests/클라우드_분담'/f'{target}.tsv')
         allowed_ids={r['sample_id'] for r in allowed}
+        if args.sample and (len(set(args.sample))!=len(args.sample) or set(args.sample)-allowed_ids):
+            raise ValueError('해당 클라우드 대상에 없는 샘플 또는 중복 샘플입니다.')
         if args.selection:
             rows=planner.read_tsv(args.selection)
             expected=set(effective.get('selection_scope_samples') or allowed_ids)
@@ -109,8 +116,6 @@ def selection(args):
         else:
             rows=allowed
             if args.sample and getattr(args,'command',None)!='resume':
-                if len(set(args.sample))!=len(args.sample) or set(args.sample)-allowed_ids:
-                    raise ValueError('해당 클라우드 대상에 없는 샘플 또는 중복 샘플입니다.')
                 rows=[r for r in rows if r['sample_id'] in args.sample]
     elif args.selection:
         rows=planner.read_tsv(args.selection)
@@ -138,6 +143,13 @@ def batch_config(c,rows):
     fingerprint=hashlib.sha256('\n'.join(r['sample_id'] for r in rows).encode()).hexdigest()
     if c.get('selection_target'):
         key='cloud_'+c['selection_target']
+        from . import execution_allocation
+        if c['selection_target'] in execution_allocation.TARGETS:
+            allowed,allocation=execution_allocation.select(ROOT,c['selection_target'])
+            if not {r['sample_id'] for r in rows}<={r['sample_id'] for r in allowed}:
+                raise ValueError('선택 목록에 다른 처리환경의 샘플이 있습니다.')
+            c['execution_allocation']=allocation
+            key+='_split_'+allocation['sha256'][:12]
         if c.get('selection_scope_samples'):
             key+='_'+rows[0]['sample_id'] if len(rows)==1 else '_subset_'+fingerprint[:12]
     else:
@@ -485,7 +497,7 @@ def main():
     for name in ['plan','doctor','dry-run','run','prepare','worker','finish','download','download-worker','download-finish','import-state','resume']:
         s=sub.add_parser(name)
         s.add_argument('--config');s.add_argument('--effective-config');s.add_argument('--selection')
-        s.add_argument('--target',choices=CLOUD_TARGETS,help='클라우드 분담 명단 전체 선택; --sample으로 대상 안의 샘플 선택 가능')
+        s.add_argument('--target',choices=CLOUD_TARGETS,help='분담 대상 전체 선택: aws_main=AWS, b200=B200; --sample은 해당 대상 안에서만 선택')
         s.add_argument('--lab',choices=['tgil','medai']);s.add_argument('--batch');s.add_argument('--sample',action='append')
         s.add_argument('--executor',choices=['local','slurm','condor'],default='local');s.add_argument('--task-index',type=int)
         s.add_argument('--resource-profile',choices=['auto','throughput','balanced','conservative'])

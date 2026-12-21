@@ -1,7 +1,7 @@
 {
-  "data_root": "../../../runtime/aws_main/input",
-  "output_root": "../../../runtime/aws_main/output",
-  "state_root": "../../../runtime/aws_main/state",
+  "data_root": "../../../runtime/aws700/input",
+  "output_root": "../../../runtime/aws700/output",
+  "state_root": "../../../runtime/aws700/state",
   "resource_profile": "auto",
   "cpu_utilization": "maximum",
   "sample_cpus": 16,
@@ -25,7 +25,8 @@
     "MFM_PILEUP_VALIDATION_BACKEND": "native",
     "WGS_START_AT": "01",
     "RNA_START_AT": "13",
-    "BLACKLIST_BED": "references/hg38_autosomes_blacklist_union.bed"
+    "BLACKLIST_BED": "references/hg38_autosomes_blacklist_union.bed",
+    "MFM_RESOURCE_RESERVATIONS": "0"
   },
   "slurm": {
     "partition": "",
@@ -50,7 +51,7 @@
   },
   "cpu_allocation_mode": "fixed_sample",
   "processing_buffers": {},
-  "run_id": "cloud_aws_main_261123",
+  "run_id": "aws700_261221",
   "output_layout": "run_root",
   "queue_policy": {
     "mode": "ready_first",

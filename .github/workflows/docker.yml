@@ -33,6 +33,24 @@ jobs:
             --lab tgil --batch 002 --sample NA18502 \
             --config /opt/mfm/docker/config.low64.example.json \
             --sample-cpus 2 --cpu-pool-limit 2 --local-jobs 1
+      - name: AWS700·B200557 분담과 재개 검사
+        run: |
+          docker run --rm --cpus 2 \
+            --entrypoint /opt/conda/envs/jj_mfm/bin/python \
+            mfm-preprocess:ci -m unittest discover -s /opt/mfm/tests -p test_execution_allocation.py -v
+          for target in aws_main b200; do
+            docker run --rm --cpus 2 mfm-preprocess:ci dry-run \
+              --target "$target" --config /opt/mfm/docker/config.pileup.example.json \
+              --sample-cpus 2 --cpu-pool-limit 2 --local-jobs 1 > "$target.json"
+          done
+          python3 - <<'PY'
+          import json
+          aws = json.load(open('aws_main.json'))
+          b200 = json.load(open('b200.json'))
+          assert aws['selected'] == 700 and b200['selected'] == 557
+          assert not set(aws['sample_ids']) & set(b200['sample_ids'])
+          assert len(set(aws['sample_ids']) | set(b200['sample_ids'])) == 1257
+          PY
       - name: 컨테이너 내부 소형 WGS·RNA 검사
         run: |
           docker run --rm --cpus 2 \

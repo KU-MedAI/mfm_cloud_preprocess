@@ -15,7 +15,7 @@ class BootstrapContractTests(unittest.TestCase):
     def test_preflight_works_without_installed_python_packages(self):
         commands = [['doctor']]
         commands += [['dry-run', '--target', name] for name in
-                     ['azure_poc', 'azure_main', 'aws_main', 'server']]
+                     ['azure_poc', 'azure_main', 'aws_main', 'b200', 'server']]
         commands += [['download', '--target', 'azure_poc', '--sample', 'HG00308', '--dry-run']]
         with tempfile.TemporaryDirectory() as home:
             env = {'PATH': os.defpath, 'HOME': home, 'PYTHONDONTWRITEBYTECODE': '1',
@@ -52,7 +52,8 @@ class BootstrapContractTests(unittest.TestCase):
                 (pool / 'policy.json').write_text(json.dumps({'memory_limit_bytes': gib * GIB}))
                 (pool / 'leases/parent.json').write_text(json.dumps({'memory_bytes': 4 * GIB}))
                 env = {'SLURM_JOB_ID': 'test-only', 'SLURM_MEM_PER_NODE': str(gib * 1024),
-                       'SLURM_CPUS_PER_TASK': str(config['slurm']['cpus'])}
+                       'SLURM_CPUS_PER_TASK': str(config['slurm']['cpus']),
+                       'MFM_RESOURCE_RESERVATIONS': '1'}
                 with patch.dict(os.environ, env, clear=True):
                     required = 2 * plan['memory_bytes'] + 4 * GIB
                     self.assertGreaterEqual(usable_memory(pool), required,

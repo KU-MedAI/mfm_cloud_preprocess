@@ -62,7 +62,7 @@ docker run "${MFM_DOCKER_ARGS[@]}" mfm-preprocess:261125-cpu \
   run --target azure_poc --config /config/job.json
 ```
 
-`--target`은 `azure_poc`, `azure_main`, `aws_main`, `server` 중 선택함. 선택한 대상 전체를 내장 큐로 처리함.
+`--target`은 `azure_poc`, `azure_main`, `aws_main`, `b200`, `server` 중 선택함. `aws_main`은 사용자 분담표의 AWS700명(Short564·Long136), `b200`은 나머지 Short557명을 선택함. 기존 `server`470명과 구분함. [AWS·B200 실행 방법과 분담표](docs/AWS_B200_실행.md)를 먼저 확인함.
 
 결과는 `$MFM_DOCKER_ROOT/data/output`, 실행 상태는 `$MFM_DOCKER_ROOT/data/state`에 저장함. 필요한 입력은 자동 수집하며 최종QC·정리 후 검증을 통과하면 중간파일과 해당 샘플의 소유 개인 입력 원본·인덱스를 정리하고 최종 결과 및 계속 사용하는 공통 자산은 보존함.
 
